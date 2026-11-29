@@ -1,0 +1,173 @@
+{
+  "body": {
+    "format": "html"
+  },
+  "build": {
+    "command": [
+      "bun",
+      "run",
+      "build"
+    ],
+    "output_dir": "build/client"
+  },
+  "edited": {
+    "app/articles/published.json": "35c74c2e22b3ccd222b09b8b63f16f3c9c1312e50fbdaff47ef8af563af95791"
+  },
+  "identity": {
+    "app_root": "",
+    "branch": "main",
+    "connection": "4d199668-81b2-404e-8714-786da762c0eb",
+    "generation": 2,
+    "repo": "MLAI-AUS-Inc/mlai-au",
+    "repository": 747450323
+  },
+  "kind": "site_recipe_v2",
+  "pinned": {
+    "app/lib/public-documents.ts": "9e8e0d47520bec065cf7ee5b5d011f9c7db96a4ff21946496809a50a6aac27a1",
+    "scripts/build-public-pages.ts": "a53465b5d59eafc532d2593630fa4d599d89d1f2cd6d2167f07d659412ab5792",
+    "scripts/lib/published-articles.ts": "b126b55b3181c6c8565ecfdd14f641bfa1b6a36b956637873f15c5ffbf580e49"
+  },
+  "proof": {
+    "bounds": {
+      "added_bytes": 10206,
+      "files_changed": 4,
+      "limits": {
+        "added_bytes": 60000,
+        "files": 15,
+        "modified_files": 5,
+        "removed_lines": 20
+      },
+      "new_external_origins": 0,
+      "success": true,
+      "violations": []
+    },
+    "build": {
+      "assembled": false,
+      "base_seconds": 195.7,
+      "command": [
+        "bun",
+        "run",
+        "build"
+      ],
+      "declared_ignored": [],
+      "framework": "vite",
+      "output_dir": "build/client",
+      "sources": {
+        "command": "declaration",
+        "install": "lockfile:bun.lock",
+        "output_dir": "declaration"
+      }
+    },
+    "builds_run": [
+      "proof-8"
+    ],
+    "candidate_sha256": "d1e17315131fbeda89e9760029e19722b48e327398cc7eb24d9e9d683c6ac640",
+    "check": "model_led_result_check",
+    "coverage": {
+      "detail_limit": 300,
+      "detailed": 86,
+      "hash_only": 529,
+      "masked_files": 59
+    },
+    "existing_files_modified": [
+      {
+        "lines_added": 11,
+        "lines_removed": 1,
+        "path": "app/lib/public-documents.ts"
+      },
+      {
+        "lines_added": 4,
+        "lines_removed": 2,
+        "path": "scripts/build-public-pages.ts"
+      }
+    ],
+    "findings": [],
+    "kind": "setup_result_proof",
+    "listing_route": "/articles/",
+    "points": {
+      "article_renders": true,
+      "builds": true,
+      "existing_unchanged": true,
+      "listing_shows": true
+    },
+    "proof_id": "931466dd578a400fb2ddc5da70857295",
+    "reasons": [],
+    "recipe_sha256": "53c26ec2c5c2172cf7813f6c734c364a2cc6d2875049849e4418a28a828f0a6c",
+    "route_counts": {
+      "html": 86,
+      "other": 529,
+      "total": 615
+    },
+    "shared_bundle_changed": [],
+    "stage": null,
+    "stop": null,
+    "success": true,
+    "test_articles": [
+      {
+        "article_prerendered": true,
+        "detail_status": 200,
+        "detail_url_path": "/articles/featured/onop8-eq1n9u",
+        "listing_links_entry": true,
+        "proof_id": "81489b22b7054d658ce8cdf1de52b082",
+        "sitemap_lists_entry": false,
+        "unknown_slug_marker_absent": true,
+        "unknown_slug_status": 404,
+        "unknown_url_path": "/articles/featured/fcoii-wa6h69"
+      },
+      {
+        "article_prerendered": true,
+        "detail_status": 200,
+        "detail_url_path": "/articles/featured/gb6t9-6uuoq0",
+        "listing_links_entry": true,
+        "proof_id": "bc6fb3e5b5ab4c009efef0fa19a53f0d",
+        "sitemap_lists_entry": false,
+        "unknown_slug_marker_absent": true,
+        "unknown_slug_status": 404,
+        "unknown_url_path": "/articles/featured/wg3ii-q399w4"
+      }
+    ],
+    "version": 1,
+    "worker_reader": {
+      "base_deployment": "b799732ba08bafbc62d8c4bf8d1f127baf4764b5dd28be036fd992006aec9f1b",
+      "baseline_observed_urls": 109,
+      "baseline_sitemap_routes": 78,
+      "candidate_deployment": "8eb9817dbd63af30d06f963c0cce4daccf1a3854bd0fd746bb7bfedb447ac100",
+      "listing_final_path": "/articles",
+      "listing_request_path": "/articles/",
+      "listing_request_status": 301,
+      "network": "none",
+      "proof_deployment": "416fd033117ae31e222269e96b60edc830ebd2f4ba7ddf1125507ee8e2cd4592",
+      "proof_observed_urls": 109,
+      "runtime_image": "sha256:2a0bcf4e7e450d7e5cbc37c11f8b979914ecba997491e76f7bf0b48f20045e1c"
+    }
+  },
+  "recipe_sha256": "cfa0ba460914b9cd7b29fdb78d6c5625d4e84622d434105abff564615372f95c",
+  "routes": {
+    "detail": "/articles/featured/{slug}",
+    "listing": "/articles/"
+  },
+  "schema_version": 2,
+  "source_sha": "fbeac4dbcb6c06746b923e68175121ac8b54c27f",
+  "steps": [
+    {
+      "op": "write_file",
+      "path": "app/articles/content/published/{slug}.html",
+      "template": "{{body_html|raw}}"
+    },
+    {
+      "entry": {
+        "author": "{{author}}",
+        "date": "{{date_iso}}",
+        "description": "{{description}}",
+        "image": "{{hero_image_url}}",
+        "imageAlt": "{{hero_image_alt}}",
+        "slug": "{{slug}}",
+        "title": "{{title}}"
+      },
+      "op": "json_append",
+      "path": "app/articles/published.json",
+      "pointer": "/articles",
+      "where": "end"
+    }
+  ]
+}
