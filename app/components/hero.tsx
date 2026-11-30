@@ -1,7 +1,46 @@
+import { useEffect, useState } from "react";
+import { publicApiOrigin } from "~/lib/api";
 import { memberSignInUrl } from "~/lib/member-entry";
 import DonationModal from "~/components/DonationModal";
 
 export default function Hero() {
+  // Static and cached copies always start with the public sign-in link.
+  const [memberInitial, setMemberInitial] = useState<string | null>(null);
+  useEffect(() => {
+    let pending: AbortController | undefined;
+    async function checkSession() {
+      pending?.abort();
+      const request = new AbortController();
+      pending = request;
+      try {
+        const origin = publicApiOrigin(window.location.hostname);
+        const response = await fetch(new URL("/api/v1/community-chat/auth/session/entry/", origin), {
+          credentials: "include", cache: "no-store", signal: request.signal,
+        });
+        const data = response.ok ? await response.json() as { signedIn?: unknown; initial?: unknown } | null : null;
+        if (!request.signal.aborted) {
+          setMemberInitial(data?.signedIn === true && typeof data.initial === "string" ? data.initial : null);
+        }
+      } catch {
+        if (!request.signal.aborted) setMemberInitial(null);
+      }
+    }
+    function onVisible() {
+      if (document.visibilityState === "visible") void checkSession();
+    }
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) void checkSession();
+    }
+    void checkSession();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      pending?.abort();
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
+
   return (
     <section
       id="hero"
@@ -11,15 +50,21 @@ export default function Hero() {
       <div className="w-full min-h-[calc(70vh-1rem)] lg:min-h-[calc(100vh-1.5rem)] border border-gray-400 rounded-2xl sm:rounded-[2.5rem] p-4 sm:p-8 lg:p-12 relative flex flex-col">
         {/* Top row - Action chips */}
         <div className="relative z-10 grid grid-cols-1 items-start justify-items-center gap-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
-          {/* Log in - Top Left */}
+          {/* Community member entry */}
           <a
             href={memberSignInUrl()}
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--brutalist-mint)] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#00e6c2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3 sm:px-6 sm:py-3 sm:text-base lg:justify-self-start"
           >
-            <svg className="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m3-6 3 3m0 0-3 3m3-3H3" />
-            </svg>
-            Log in
+            {memberInitial ? (
+              <span aria-hidden="true" data-clarity-mask="true" className="inline-grid h-6 w-6 place-items-center rounded-full bg-black text-sm font-semibold text-white">
+                {memberInitial}
+              </span>
+            ) : (
+              <svg className="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m3-6 3 3m0 0-3 3m3-3H3" />
+              </svg>
+            )}
+            {memberInitial === null ? "Sign into community" : "Open dashboard"}
           </a>
 
           <DonationModal />
