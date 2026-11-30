@@ -1,3 +1,8 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Window } from "happy-dom";
+import Hero from "../app/components/hero";
+import { memberSignInUrl } from "../app/lib/member-entry";
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +18,10 @@ describe("homepage donation modal", () => {
     const hero = source("app/components/hero.tsx");
 
     expect(hero).toContain('import DonationModal from "~/components/DonationModal"');
-    expect(hero).toContain('href="https://chat.mlai.au"');
+    const document = new Window().document;
+    document.body.innerHTML = renderToStaticMarkup(createElement(Hero));
+    const login = [...document.querySelectorAll("a")].find(link => link.textContent.includes("Log in"));
+    expect(login?.getAttribute("href")).toBe(memberSignInUrl());
     expect(hero.indexOf("Log in")).toBeLessThan(hero.indexOf("<DonationModal"));
     expect(hero.indexOf("<DonationModal")).toBeLessThan(hero.indexOf("See Events"));
     expect(hero).toContain("lg:grid-cols-[1fr_auto_1fr]");

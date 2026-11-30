@@ -225,3 +225,23 @@ test("serves built public HTML without sending browser credentials to the asset 
   const hidden = await worker.fetch(new Request(lookups[0].url), env, {} as ExecutionContext);
   expect(hidden.status).toBe(404);
 });
+
+
+test("static Join document preserves member-entry privacy while query variants use the router", async () => {
+  let renders = 0;
+  const assets: string[] = [];
+  const worker = createWebsiteWorker(async () => { renders++; return new Response("router", { headers: { "Cache-Control": "no-store" } }); }, () => new MemoryCache());
+  const env = { ASSETS: { fetch: async (request: Request) => { assets.push(new URL(request.url).pathname); return new Response("public Join"); } } } as unknown as Env;
+  const ctx = { waitUntil() {} } as unknown as ExecutionContext;
+  for (const method of ["GET", "HEAD"]) {
+    const response = await worker.fetch(new Request("https://mlai.au/join", { method }), env, ctx);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+    expect(await response.text()).toBe(method === "HEAD" ? "" : "public Join");
+  }
+  expect(assets).toEqual(["/__pages/join.snapshot", "/__pages/join.snapshot"]);
+  await worker.fetch(new Request("https://mlai.au/join?intent=startup"), env, ctx);
+  expect(renders).toBe(1);
+  expect(assets).toHaveLength(2);
+});

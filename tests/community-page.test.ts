@@ -1,3 +1,8 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Window } from "happy-dom";
+import CommunityPage from "../app/routes/community";
+import { memberSignInUrl } from "../app/lib/member-entry";
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,11 +24,14 @@ describe("MLAI Chat community entry point", () => {
   test("keeps every distribution destination operator-configurable", () => {
     const page = source("app/routes/community.tsx");
 
-    expect(page).toContain("VITE_MLAI_CHAT_WEB_URL");
+    expect(page).toContain("memberSignInUrl()");
     expect(page).toContain("VITE_MLAI_CHAT_DESKTOP_URL");
     expect(page).toContain("VITE_MLAI_CHAT_IOS_URL");
     expect(page).toContain("VITE_MLAI_CHAT_ANDROID_URL");
-    expect(page).toContain('"https://chat.mlai.au/"');
+    const document = new Window().document;
+    document.body.innerHTML = renderToStaticMarkup(createElement(CommunityPage));
+    expect([...document.querySelectorAll("a")].some(link => link.getAttribute("href") === memberSignInUrl())).toBe(true);
+    expect(memberSignInUrl("https://members.example.test")).toBe("https://members.example.test/home");
     expect(page).not.toContain("https://chat.mlai.au/chat");
     expect(page).toContain("signed standalone MLAI Chat release");
   });

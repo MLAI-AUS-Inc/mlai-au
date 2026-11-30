@@ -185,7 +185,7 @@ export default function Sidebar() {
           {/* Kangaroo image - larger and aligned to bottom, overlapping top */}
           <img
             className="h-[110%] w-auto object-contain object-bottom transition-transform duration-500 group-hover:scale-110 -mt-[40%]"
-            src="https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/Roo_MLAI.png?alt=media&token=10e962dd-6636-4dcc-9b49-9de4c62ebc82"
+            src="/press-kit/roo-mlai.png"
             alt="MLAI Kangaroo logo"
           />
         </a>
@@ -239,7 +239,7 @@ export default function Sidebar() {
             <a href="/" className="block w-16 h-16 rounded-lg bg-[var(--brutalist-mint)] overflow-hidden p-1 flex items-center justify-center">
               <img
                 className="h-full w-auto object-contain"
-                src="https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/Roo_MLAI.png?alt=media&token=10e962dd-6636-4dcc-9b49-9de4c62ebc82"
+                src="/press-kit/roo-mlai.png"
                 alt="MLAI logo"
               />
             </a>
