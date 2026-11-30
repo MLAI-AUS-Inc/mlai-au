@@ -6,8 +6,9 @@ import {
   ScrollRestoration,
   useLocation,
   useRevalidator,
+  useBlocker,
 } from "react-router";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Footer from "~/components/footer";
 
 import type { Route } from "./+types/root";
@@ -15,6 +16,15 @@ import "./app.css";
 import SectionMarkers from "./components/SectionMarkers";
 import Sidebar from "./components/sidebar";
 import { DocumentMeta } from "~/lib/document-metadata";
+import {
+  analyticsDocumentDestination,
+  analyticsDocumentNeedsReplacement,
+  canStartMarketingAnalytics,
+  installAnalyticsNavigationBoundary,
+  installMarketingAnalytics,
+  isAnalyticsPublicLocation,
+  publicPageView,
+} from "~/lib/analytics-privacy";
 
 // Stable reviewed integration identity; CI binds it to the exact tested commit.
 const MLAI_ARTICLES_ARTIFACT_DIGEST = "92f0f9158c4777eecafc06d068bf5764dbcaa8df5852ed78f9054a8e083f7ef9";
@@ -68,24 +78,73 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const shouldLoadThirdPartyAnalytics = import.meta.env.PROD && location.pathname !== "/roo/topup";
-  const pagePath = `${location.pathname}${location.search}`;
-  // The Random Hacks of Kindness page draws its own frame, rail and footer.
+  // The Random Hacks of Kindness page owns its frame, rail and footer.
   const isKindnessPage = location.pathname === "/kindness" || location.pathname.startsWith("/kindness/");
   const hideSiteChrome = isKindnessPage;
+  // Eligibility is fixed for this document. A private-origin SPA visit must
+  // never start recorders later just because it reaches a public screen.
+  const [analyticsDocument, setAnalyticsDocument] = useState(false);
+  const blocker = useBlocker(analyticsDocument);
+  const mustReplaceDocument = analyticsDocumentNeedsReplacement(analyticsDocument, location);
 
   useEffect(() => {
-    if (!shouldLoadThirdPartyAnalytics) return;
+    if (
+      import.meta.env.PROD &&
+      canStartMarketingAnalytics(window.location.href, document.referrer)
+    ) {
+      setAnalyticsDocument(true);
+    }
+  }, []);
 
+  useEffect(() => {
+    if (!analyticsDocument) return;
+    // Register before vendor listeners. Ordinary internal links/useNavigate
+    // replace the document. Loader revalidation redirects bypass blockers:
+    // reviewed public loaders must retain public-only canonical destinations.
+    return installAnalyticsNavigationBoundary(window);
+  }, [analyticsDocument]);
+
+  useEffect(() => {
+    if (!analyticsDocument || !isAnalyticsPublicLocation(location)) return;
+    if (
+      !installMarketingAnalytics(window, document, {
+        ga: GA_MEASUREMENT_ID,
+        clarity: CLARITY_TAG_ID,
+        pixel: "925764322445149",
+        ahrefs: "R27fA2BeFrzb0BXu5adbpQ",
+      })
+    ) return;
+    const payload = publicPageView(window.location.href, document.title);
     const gtag = (window as typeof window & { gtag?: (...args: unknown[]) => void }).gtag;
-    if (!gtag) return;
+    if (payload) gtag?.("event", "page_view", payload);
+  }, [analyticsDocument, location.pathname]);
 
-    gtag("event", "page_view", {
-      page_path: pagePath,
-      page_location: `${window.location.origin}${pagePath}`,
-      page_title: document.title,
-    });
-  }, [pagePath, shouldLoadThirdPartyAnalytics]);
+  useEffect(() => {
+    if (blocker.state === "blocked") {
+      const target = blocker.location;
+      window.location.assign(analyticsDocumentDestination(
+        window.location.href,
+        `${target.pathname}${target.search}${target.hash}`,
+      ));
+    } else if (mustReplaceDocument) {
+      // Protected DOM is withheld below. This fallback does not claim that an
+      // initialized SDK could not observe a URL changed by a bypassing redirect.
+      window.location.reload();
+    }
+  }, [blocker, mustReplaceDocument]);
+
+  if (mustReplaceDocument) {
+    return (
+      <html lang="en">
+        <head>
+          <meta charSet="utf-8" />
+          <meta name="referrer" content="no-referrer" />
+          <title>Opening MLAI</title>
+        </head>
+        <body><p>Opening your private page…</p></body>
+      </html>
+    );
+  }
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -95,34 +154,18 @@ export function Layout({ children }: { children: ReactNode }) {
 
         {/* Basic meta tags */}
         <meta name="application-name" content="MLAI-website" />
-        <meta name="referrer" content="origin-when-cross-origin" />
+        <meta
+          name="referrer"
+          content={isAnalyticsPublicLocation(location) ? "origin-when-cross-origin" : "no-referrer"}
+        />
         {/^\/articles(?:\/|$)/.test(location.pathname) ? (
           <meta name="mlai-artifact-digest" content={MLAI_ARTICLES_ARTIFACT_DIGEST} />
         ) : null}
 
         <DocumentMeta />
         <Links />
-
-        {shouldLoadThirdPartyAnalytics ? (
-          <script
-            src="https://analytics.ahrefs.com/analytics.js"
-            data-key="R27fA2BeFrzb0BXu5adbpQ"
-            async
-          ></script>
-        ) : null}
       </head>
       <body>
-        {shouldLoadThirdPartyAnalytics ? (
-          <noscript>
-            <img
-              alt=""
-              height="1"
-              width="1"
-              style={{ display: "none" }}
-              src="https://www.facebook.com/tr?id=925764322445149&ev=PageView&noscript=1"
-            />
-          </noscript>
-        ) : null}
         {hideSiteChrome ? null : (
           <>
             <Sidebar />
@@ -135,64 +178,6 @@ export function Layout({ children }: { children: ReactNode }) {
         {hideSiteChrome ? null : <Footer />}
         <ScrollRestoration />
 
-        {shouldLoadThirdPartyAnalytics ? (
-          <>
-            {/* Google Analytics */}
-            <script
-              async
-              defer
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-            />
-            <script
-              id="google-analytics"
-              async
-              suppressHydrationWarning={true}
-              dangerouslySetInnerHTML={{
-                __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });
-            `,
-              }}
-            />
-
-            {/* Microsoft Clarity */}
-            <script
-              id="microsoft-clarity"
-              dangerouslySetInnerHTML={{
-                __html: `
-              (function(c,l,a,r,i,t,y){
-                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-              })(window, document, "clarity", "script", "${CLARITY_TAG_ID}");
-            `,
-              }}
-            />
-
-            {/* Meta Pixel Code */}
-            <script
-              id="meta-pixel"
-              async
-              defer
-              dangerouslySetInnerHTML={{
-                __html: `
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '925764322445149');
-            fbq('track', 'PageView');
-            `,
-              }}
-            />
-          </>
-        ) : null}
         <Scripts />
       </body>
     </html>

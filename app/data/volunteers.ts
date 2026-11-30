@@ -1,7 +1,7 @@
 /* ============================================================
    MLAI VOLUNTEERS — content model
    Ported from the Claude Design handoff (public/volunteers/README.md
-   + Volunteers.dc.html). All copy is final/approved.
+   + Volunteers.dc.html). Recruitment follows the existing member portal and current approval rules.
    ============================================================ */
 
 export const SLACK_INVITE =
@@ -35,10 +35,10 @@ export const STATS: Stat[] = [
 
 export type Step = { n: string; title: string; body: string; bg: string; fg: string; pillBg: string };
 export const STEPS: Step[] = [
-  { n: "STEP 01", title: "Join the Slack", body: "The community lives in Slack. Jump in — that's where Roo, the team and every task live.", bg: "#00ffd7", fg: "#1a1a1a", pillBg: "rgba(0,0,0,.12)" },
-  { n: "STEP 02", title: "Introduce yourself", body: "Post a quick intro in #_start-here — who you are, what you're building, how you'd like to help. That's +2 Roo Points.", bg: "#fefc22", fg: "#1a1a1a", pillBg: "rgba(0,0,0,.1)" },
-  { n: "STEP 03", title: "Pick a role or task", body: "Claim something that fits your time from the roles below — an event shift, a post, a mentoring slot.", bg: "#ff3c00", fg: "#fff", pillBg: "rgba(255,255,255,.16)" },
-  { n: "STEP 04", title: "Do it & tag @Roo", body: "Do the work, tag @Roo and an MLAI Team member, and ask for your Roo Points. They approve — Roo logs it.", bg: "#3637dc", fg: "#fff", pillBg: "rgba(255,255,255,.16)" },
+  { n: "STEP 01", title: "Join MLAI", body: "Verify your email and complete the short community joining step. Already a member? Use the same account.", bg: "#00ffd7", fg: "#1a1a1a", pillBg: "rgba(0,0,0,.12)" },
+  { n: "STEP 02", title: "Explore opportunities", body: "Open Volunteer in the member app. Read the opportunity, event details and ways you can help.", bg: "#fefc22", fg: "#1a1a1a", pillBg: "rgba(0,0,0,.1)" },
+  { n: "STEP 03", title: "Express interest", body: "Open the opportunity conversation, review the suggested message and send it when you are ready. Expressing interest does not reserve a shift or assign a task.", bg: "#ff3c00", fg: "#fff", pillBg: "rgba(255,255,255,.16)" },
+  { n: "STEP 04", title: "Agree your contribution", body: "Coordinate the work with the organiser. Follow your contribution history in My journey; recognition and any points follow the current review and award rules.", bg: "#3637dc", fg: "#fff", pillBg: "rgba(255,255,255,.16)" },
 ];
 
 export type Role = { emoji: string; name: string; blurb: string; color: string; fg: string; chipBg: string; tasks: string[] };
@@ -89,8 +89,8 @@ export const FAQS: { q: string; a: string }[] = [
   { q: "Do I need experience to volunteer?", a: "No. Most roles need reliability and good vibes, not credentials. Pick something small first — an intro, an event shift, a #link-love boost — and grow from there." },
   { q: "How much time does it take?", a: "As much or as little as you want. One shift, one post or one mentoring slot all count. There is no minimum commitment — Roo Points reward momentum, not busywork." },
   { q: "Is volunteering paid?", a: "No. MLAI is a not-for-profit, volunteer-run community. You earn Roo Points (which are not money and have no cash value) plus real reputation. Consistent contributors can be considered for paid work when relevant roles exist — but it is never automatic." },
-  { q: "How do I earn Roo Points as a volunteer?", a: "Do organised work, then tag @Roo and the relevant MLAI Team member in Slack and ask for X points for doing Y. They approve it and Roo logs the award. Roughly 1 point reflects about 10 minutes of meaningful contribution." },
+  { q: "How do I earn Roo Points as a volunteer?", a: "Agree organised work with the relevant MLAI Team member. Recognition and any points depend on the current review and award rules. Opening an opportunity or sending an expression of interest does not itself award points." },
   { q: "What's the difference between a volunteer and the MLAI Team?", a: "Volunteers help out on tasks and events. The MLAI Team posts and assigns work, approves Roo Points, and keeps things accountable. Volunteers who show up consistently often get invited deeper — including into Team roles." },
-  { q: "Can students volunteer?", a: "Absolutely — students are very welcome. Volunteering is one of the best ways to build skills, meet founders and operators, and find a way into AI and startups in Australia." },
-  { q: "Where do I apply?", a: "There is no long form. Join the MLAI Slack, post an intro in #_start-here, and let the team know how you would like to help. Tap any 'I want to volunteer' button on this page to get started." },
+  { q: "Can students volunteer?", a: "Students are welcome, subject to the community's current eligibility and joining requirements. Explore an opportunity that fits your interests and coordinate participation with its organiser." },
+  { q: "Where do I apply?", a: "Start with Join MLAI, then open Volunteer in the member app. Explore an opportunity and send an expression of interest when you are ready. Organisers confirm any work or participation separately; Slack is also available for community conversations." },
 ];

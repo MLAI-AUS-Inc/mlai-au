@@ -1,3 +1,4 @@
+import { memberSignInUrl } from "~/lib/member-entry";
 import DonationModal from "~/components/DonationModal";
 
 export default function Hero() {
@@ -12,7 +13,7 @@ export default function Hero() {
         <div className="relative z-10 grid grid-cols-1 items-start justify-items-center gap-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
           {/* Log in - Top Left */}
           <a
-            href="https://chat.mlai.au"
+            href={memberSignInUrl()}
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--brutalist-mint)] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#00e6c2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3 sm:px-6 sm:py-3 sm:text-base lg:justify-self-start"
           >
             <svg className="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
@@ -47,7 +48,7 @@ export default function Hero() {
           >
             <img
               className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[130%] w-auto object-contain"
-              src="https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/Roo_MLAI.png?alt=media&token=10e962dd-6636-4dcc-9b49-9de4c62ebc82"
+              src="/press-kit/roo-mlai.png"
               alt="MLAI Kangaroo logo"
               fetchPriority="high"
             />
