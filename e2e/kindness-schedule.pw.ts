@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 test('Kindness timetable is readable from the ticket entry point and keeps existing controls', async ({ page }, testInfo) => {
+  // With scripts disabled the motion switch is unavailable. Use the page's
+  // supported reduced-motion mode so CSS artwork cannot destabilise actions.
+  if (testInfo.project.use.javaScriptEnabled === false) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  }
   await page.goto('/kindness');
   await expect(page).toHaveTitle(/Hacks of Kindness/);
   await page.getByRole('link', { name: 'Skip to tickets', exact: true }).focus();
