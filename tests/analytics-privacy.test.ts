@@ -95,7 +95,7 @@ describe("analytics document navigation boundary", () => {
     expect(new URL(href).hash).toBe("#token=proof");
     expect(isAnalyticsPublicLocation(new URL(href))).toBe(false);
   });
-  test("installed capture handler prevents React navigation before starting a private document", () => {
+  test("installed capture handler cancels router default but preserves delegated attribution before document replacement", async () => {
     const listeners = new Map<string, { handler: (event: any) => void; capture: boolean }[]>();
     const navigations: string[] = [];
     let reloads = 0, reactCalls = 0;
@@ -111,7 +111,9 @@ describe("analytics document navigation boundary", () => {
     const event = { ...click, target: { closest: () => ({ href: `${origin}/join?intent=startup`, target: "", getAttribute: () => null }) }, preventDefault: () => { prevented = true; }, stopImmediatePropagation: () => { stopped = true; } };
     for (const listener of [...listeners.get("click")!].sort((a, b) => Number(b.capture) - Number(a.capture))) { if (!stopped) listener.handler(event); }
     expect(prevented).toBe(true);
-    expect(reactCalls).toBe(0);
+    expect(reactCalls).toBe(1);
+    expect(navigations).toEqual([]);
+    await new Promise(resolve => setTimeout(resolve, 5));
     expect(navigations).toEqual([`${origin}/join?intent=startup`]);
     win.location.href = `${origin}/platform/login?token=proof`;
     listeners.get("popstate")![0].handler({ stopImmediatePropagation: () => { stopped = true; } });

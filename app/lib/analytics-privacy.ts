@@ -93,8 +93,10 @@ export function installAnalyticsNavigationBoundary(target: Window) {
     const destination = analyticsLinkDestination(event, { href: anchor.href, target: anchor.target, download: anchor.getAttribute("download") }, target.location.href);
     if (!destination) return;
     event.preventDefault();
-    event.stopImmediatePropagation();
-    target.location.assign(destination);
+    // Cancel the router/browser default, but let React click/capture handlers
+    // record their bounded public attribution before replacing this document.
+    // A task (rather than a microtask) runs after the complete event dispatch.
+    setTimeout(() => target.location.assign(destination), 0);
   };
   const onPop = (event: PopStateEvent | HashChangeEvent) => {
     const current = new URL(target.location.href), original = new URL(documentHref);
