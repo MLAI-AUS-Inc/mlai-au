@@ -32,7 +32,7 @@ export const facts = {
   grandFinalDate: "2026-12-07",
   /** Optional countdown clock. Keep disabled on the statically published page. */
   fridayStartAt: null as string | null,
-  /** Confirmed shared briefing kickoff, not the earlier in-person arrival time. */
+  /** Confirmed shared onboarding kickoff, not the later challenge reveal. */
   fridayKickoffAt: "2026-12-04T18:30:00+11:00",
   /** Confirmed attendee venues. */
   venues: {
@@ -166,7 +166,7 @@ export const hero = {
       "For-purpose businesses bring real problems. You bring your laptop.",
       "Finalists pitch on stage at AI Engineer Sydney on Mon 7 Dec.",
     ],
-    teamNotice: "Team formation happens only in person in Sydney and Melbourne. Online attendees should organise a team beforehand.",
+    teamNotice: "Team formation on Friday 4 Dec is in person only, in Sydney or Melbourne. Virtual ticket holders who need team help can find email instructions in the attendee guide.",
     stepByStep: { label: "Times, venues and tracks", arrow: "↓", href: "#kindness-schedule" },
     slack: { label: "Join the Slack", arrow: "→", href: facts.slackUrl },
   },
@@ -284,7 +284,7 @@ export const whatYouDo = {
     {
       n: "01",
       title: "HEAR THE BRIEF",
-      body: "Friday at 6:30 pm AEDT, in person or online. Hear the challenge briefs from for-purpose businesses, get onboarded and plan.",
+      body: "Friday onboarding starts at 6:30 pm AEDT, in person or online. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
       /** The "●" is drawn by CSS (a pinging dot); only the words are rendered. */
       badge: "● REAL PROBLEM" as string | null,
       art: { src: "/kindness/card-brief.webp", alt: "", width: 720, height: 482 },
@@ -322,7 +322,7 @@ export const briefs = {
   /** Visually hidden status read after each zine's number (the stamp is decorative). */
   statusSr: "sealed",
   title: ["SEALED UNTIL", "FRIDAY NIGHT."],
-  body: "Every brief comes from a for-purpose business with a real problem and a real person to answer your questions. We open them together on Friday 4 December at 6:30 pm AEDT, in person and online.",
+  body: "Every brief comes from a for-purpose business with a real problem and a real person to answer your questions. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
   /** Four sealed briefs. Cause areas are not confirmed yet. */
   items: [
     { n: "01", label: "BRIEF 01", causeArea: null as string | null, cover: "/kindness/brief-01.webp" },
@@ -343,8 +343,8 @@ export const briefs = {
     prefix: "> briefs open in",
     openedLine: "> briefs are open",
     openedSr: "The briefs are open.",
-    pendingLine: "> briefs open fri 4 dec" as string | null,
-    pendingSr: "Briefs open on Friday 4 December.",
+    pendingLine: "> briefs open after friday team formation" as string | null,
+    pendingSr: "Challenges are revealed at the end of team formation on Friday night.",
   },
   pitch: {
     question: "Work at a for-purpose business?",
@@ -374,7 +374,7 @@ const inPersonDays = [
       { at: "17:30", time: "5:30 pm", activity: "Arrive from" },
       { at: "18:30", time: "6:30 pm", activity: "Kickoff" },
     ],
-    body: "Hear challenge briefs, get onboarded, form teams in person and plan. Dinner is provided.",
+    body: "Get onboarded and form teams in person. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away. Dinner is provided.",
   },
   {
     date: facts.saturdayDate, title: "Saturday 5 December",
@@ -428,8 +428,8 @@ export const hopIn = {
         name: "Join the Slack and say g'day.",
         link: { label: "Join the Slack", arrow: "→", href: facts.slackUrl },
       },
-      { name: "Friday night: hear the briefs", time: facts.fridayKickoffAt },
-      { name: "Pick a brief and plan with your team.", detail: "team formation is only in person in Sydney and Melbourne; online attendees should organise a team beforehand" },
+      { name: "Friday night: get onboarded", time: facts.fridayKickoffAt },
+      { name: "Start your challenge on Friday night.", detail: "challenges are revealed at the end of team formation; virtual ticket holders can find team-help email instructions in the attendee guide" },
       { name: "Saturday: build", detail: "with mentors and technical support, in person or online" },
       { name: "Demo, judging, handover." },
     ] as HopInStep[],
@@ -460,8 +460,20 @@ export const hopIn = {
     schedule: {
       title: "Times, venues and tracks",
       note: "Friday 4 and Saturday 5 December 2026. All times are AEDT for Sydney, Melbourne and online.",
-      teamNotice: "Team formation happens only in person in Sydney and Melbourne. Online attendees should organise a team beforehand.",
-      fridayNote: "Friday is optional if you already have a team, but encouraged for the briefing and meeting mentors. The online briefing and onboarding still happen on Friday.",
+      virtualTickets: {
+        title: "Virtual tickets & team formation",
+        formationBefore: "Team formation on Friday 4 Dec is ",
+        formationEmphasis: "in person only",
+        formationAfter: ", in Sydney or Melbourne. There’s no online team formation.",
+        helpBefore: "If you have a virtual ticket and need help finding a team, email us at ",
+        email: "yana@mlai.au",
+        deadlineBefore: " by ",
+        deadline: "Friday 4 Dec",
+        helpAfter: ". Any remaining team gaps will be sorted on Saturday morning.",
+        revealEmphasis: "Challenges are revealed at the end of team formation on Friday night",
+        revealAfter: ", so you can start working on them straight away.",
+      },
+      fridayNote: "Friday is optional if you already have a team, but encouraged for onboarding and meeting mentors. Online onboarding still happens on Friday.",
       tracks: [
         { id: "sydney", title: "Sydney", venue: facts.venues.sydney, days: inPersonDays, bring: "Bring your laptop, charger, ideas and your team if you already have one." },
         { id: "melbourne", title: "Melbourne", venue: facts.venues.melbourne, days: inPersonDays, bring: "Bring your laptop, charger, ideas and your team if you already have one." },
@@ -473,7 +485,7 @@ export const hopIn = {
             {
               date: facts.fridayDate, title: "Friday 4 December",
               entries: [{ at: "18:30", time: "6:30 pm", activity: "Kickoff" }],
-              body: "Hear challenge briefs, get onboarded and plan with your team. Organise a team beforehand; team formation is only available in person in Sydney and Melbourne.",
+              body: "Join the Friday onboarding. There’s no online team formation. For team help, see the email instructions above. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
             },
             {
               date: facts.saturdayDate, title: "Saturday 5 December",
@@ -512,13 +524,13 @@ export const faq = {
     },
     {
       q: "Do I need a team?",
-      a: "Team formation happens only in person in Sydney and Melbourne on Friday. You can bring your existing team. Online attendees should organise a team beforehand.",
+      a: "You can bring your existing team. Team formation on Friday 4 Dec is in person only, in Sydney or Melbourne. There’s no online team formation. If you have a virtual ticket and need help finding a team, use the email link in the attendee guide by Friday 4 Dec. Any remaining team gaps will be sorted on Saturday morning.",
       /** Team-size rule. Not confirmed yet; appended when set. */
       extra: null as string | null,
     },
     {
       q: "Do I need to attend Friday?",
-      a: "Friday is optional if you already have a team, but encouraged for the briefing and meeting mentors. Kickoff is at 6:30 pm AEDT in Sydney, Melbourne and online. In-person arrivals start at 5:30 pm AEDT. Online attendees should organise a team beforehand.",
+      a: "Friday is optional if you already have a team, but encouraged for onboarding and meeting mentors. Kickoff is at 6:30 pm AEDT in Sydney, Melbourne and online. In-person arrivals start at 5:30 pm AEDT. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
     },
     {
       q: "What does it cost?",

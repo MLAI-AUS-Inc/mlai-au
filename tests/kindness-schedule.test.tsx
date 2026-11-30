@@ -36,16 +36,38 @@ test("three attendee tracks show confirmed venues and only confirmed AEDT times"
   expect(schedule.textContent).not.toMatch(/trivia|workshop|breakfast|submission deadline|winners ceremony|pack.down|TBC/i);
 });
 
-test("team formation is scoped in the hero, steps, schedule and FAQ; Friday still includes online", () => {
+test("virtual ticket guidance preserves the approved wording, emphasis and usable email link", () => {
   const document = page();
-  for (const selector of [".rk-where__team", ".rk-schedule__notice", "#faq"]) {
-    expect(document.querySelector(selector)!.textContent).toContain("Team formation happens only in person in Sydney and Melbourne");
-    expect(document.querySelector(selector)!.textContent).toContain("Online attendees should organise a team beforehand");
+  const notice = document.querySelector("#kindness-virtual-tickets")!;
+  expect(notice.querySelector("h4")!.textContent).toBe("Virtual tickets & team formation");
+  expect([...notice.querySelectorAll("p")].map(p => p.textContent)).toEqual([
+    "Team formation on Friday 4 Dec is in person only, in Sydney or Melbourne. There’s no online team formation.",
+    "If you have a virtual ticket and need help finding a team, email us at yana@mlai.au by Friday 4 Dec. Any remaining team gaps will be sorted on Saturday morning.",
+    "Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
+  ]);
+  expect([...notice.querySelectorAll("strong")].map(el => el.textContent)).toEqual([
+    "in person only", "yana@mlai.au", "Friday 4 Dec", "Challenges are revealed at the end of team formation on Friday night",
+  ]);
+  const email = notice.querySelector("a")!;
+  expect(email.getAttribute("href")).toBe("mailto:yana@mlai.au");
+  expect(email.textContent).toBe("yana@mlai.au");
+  expect(email.hasAttribute("target")).toBe(false);
+  expect(notice.textContent).not.toMatch(/[\[\]]|\d:\d{2}/);
+});
+
+test("Friday onboarding stays timed while reveals and team help are harmonized across the page", () => {
+  const document = page();
+  expect(document.querySelector(".rk-where__team")!.textContent).toContain("in person only, in Sydney or Melbourne");
+  expect(document.querySelector("#run-sheet")!.textContent).toContain("challenges are revealed at the end of team formation");
+  const kickoff = document.querySelector('#run-sheet time[datetime="2026-12-04T18:30:00+11:00"]')!;
+  expect(kickoff.closest("li")!.textContent).toContain("Friday night: get onboarded");
+  for (const selector of ["#briefs", "#what-you-do", "#faq", ".rk-schedule__track"]) {
+    expect(document.querySelector(selector)!.textContent).toContain("Challenges are revealed at the end of team formation on Friday night");
   }
-  expect(document.querySelector("#run-sheet")!.textContent).toContain("team formation is only in person");
-  expect(document.querySelector("#kindness-schedule")!.textContent).toContain("The online briefing and onboarding still happen on Friday");
+  expect(document.querySelector("#kindness-schedule")!.textContent).toContain("Online onboarding still happens on Friday");
+  expect(document.querySelector("#faq")!.textContent).toContain("Any remaining team gaps will be sorted on Saturday morning");
   expect(document.querySelector("#faq")!.textContent).toContain("Friday is optional if you already have a team");
-  expect(document.body.textContent).not.toMatch(/5:45 pm|10:00 am|7:05 pm|7:35 pm|8:05 pm|11:45 am|1:30 pm|2:00 pm|5:15 pm|6:20 pm|find a team|team matching|fully catered/i);
+  expect(document.body.textContent).not.toMatch(/organise a team beforehand|Friday night: hear the briefs|We open them together|Hear challenge briefs, get onboarded|5:45 pm|10:00 am|7:05 pm|7:35 pm|8:05 pm|11:45 am|1:30 pm|2:00 pm|5:15 pm|6:20 pm|team matching|fully catered/i);
 });
 
 test("the separate Monday stage and registration remain, with the finalist travel requirement", () => {
@@ -55,7 +77,7 @@ test("the separate Monday stage and registration remain, with the finalist trave
   expect(document.querySelector(".rk-schedule__monday")!.textContent).toContain("At least one person from each finalist team must be in Sydney in person to pitch, including Melbourne and online teams");
   expect(document.querySelector(".rk-schedule__monday")!.textContent).toContain("livestream audience");
   expect(document.querySelectorAll('a[href="https://luma.com/n6q3mp7y"]').length).toBeGreaterThan(0);
-  expect(facts.fridayKickoffAt).toBe("2026-12-04T18:30:00+11:00"); // Briefing kickoff, not doors.
+  expect(facts.fridayKickoffAt).toBe("2026-12-04T18:30:00+11:00"); // Onboarding kickoff, not the challenge reveal.
   expect(facts.fridayStartAt).toBeNull(); // Do not freeze a relative countdown into the static document.
   expect(document.querySelector("[data-rk-countdown]")).toBeNull();
   expect(meta.description).toContain("Sydney, Melbourne and online");

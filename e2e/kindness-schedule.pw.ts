@@ -21,9 +21,18 @@ test('Kindness timetable is readable from the ticket entry point and keeps exist
   await expect(schedule).toContainText('5:30 pm AEDT');
   await expect(schedule).toContainText('6:30 pm AEDT');
   await expect(schedule).toContainText('9:00 am AEDT');
-  await expect(schedule).toContainText('Online attendees should organise a team beforehand');
+  const virtual = schedule.locator('#kindness-virtual-tickets');
+  await expect(virtual.getByRole('heading', { name: 'Virtual tickets & team formation' })).toBeVisible();
+  await expect(virtual).toContainText('There’s no online team formation.');
+  await expect(virtual).toContainText('Any remaining team gaps will be sorted on Saturday morning.');
+  await expect(virtual).toContainText('Challenges are revealed at the end of team formation on Friday night');
+  const email = virtual.getByRole('link', { name: 'yana@mlai.au', exact: true });
+  await expect(email).toHaveAttribute('href', 'mailto:yana@mlai.au');
+  await email.click({ trial: true }); // Verify clickability without launching a mail client.
+  await email.focus();
+  await expect(email).toBeFocused();
   await expect(schedule).toContainText('including Melbourne and online teams');
-  await expect(page.locator('.rk-where__team')).toContainText('Team formation happens only in person');
+  await expect(page.locator('.rk-where__team')).toContainText('Team formation on Friday 4 Dec is in person only');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Sydney, Melbourne and online/);
   const heroOverflow = await page.locator('.rk-where').evaluate(element =>
     [...element.querySelectorAll('p')].filter(row => row.scrollWidth > row.clientWidth + 1).map(row => row.textContent));

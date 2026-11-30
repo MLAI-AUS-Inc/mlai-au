@@ -216,7 +216,18 @@ function Weekend() {
       <section id="kindness-schedule" className="rk-schedule" aria-labelledby="kindness-schedule-title">
         <h3 id="kindness-schedule-title">{weekend.schedule.title}</h3>
         <p className="rk-schedule__note">{weekend.schedule.note}</p>
-        <p className="rk-schedule__notice"><strong>{weekend.schedule.teamNotice}</strong></p>
+        <section id="kindness-virtual-tickets" className="rk-schedule__notice" aria-labelledby="kindness-virtual-tickets-title">
+          <h4 id="kindness-virtual-tickets-title">{weekend.schedule.virtualTickets.title}</h4>
+          <p>
+            {weekend.schedule.virtualTickets.formationBefore}<strong>{weekend.schedule.virtualTickets.formationEmphasis}</strong>{weekend.schedule.virtualTickets.formationAfter}
+          </p>
+          <p>
+            {weekend.schedule.virtualTickets.helpBefore}
+            <strong><a href={`mailto:${weekend.schedule.virtualTickets.email}`}>{weekend.schedule.virtualTickets.email}</a></strong>
+            {weekend.schedule.virtualTickets.deadlineBefore}<strong>{weekend.schedule.virtualTickets.deadline}</strong>{weekend.schedule.virtualTickets.helpAfter}
+          </p>
+          <p><strong>{weekend.schedule.virtualTickets.revealEmphasis}</strong>{weekend.schedule.virtualTickets.revealAfter}</p>
+        </section>
         <p className="rk-schedule__note">{weekend.schedule.fridayNote}</p>
         <div className="rk-schedule__tracks">
           {weekend.schedule.tracks.map(track => (
