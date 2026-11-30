@@ -30,8 +30,10 @@ export const facts = {
   fridayDate: "2026-12-04",
   saturdayDate: "2026-12-05",
   grandFinalDate: "2026-12-07",
-  /** Shared Friday briefing kickoff, not the earlier in-person arrival time. */
-  fridayStartAt: "2026-12-04T18:30:00+11:00" as string | null,
+  /** Optional countdown clock. Keep disabled on the statically published page. */
+  fridayStartAt: null as string | null,
+  /** Confirmed shared briefing kickoff, not the earlier in-person arrival time. */
+  fridayKickoffAt: "2026-12-04T18:30:00+11:00",
   /** Confirmed attendee venues. */
   venues: {
     sydney: "UTS Central (Building 2), Level 6, Room 150 (CB02.06.150), 61 Broadway, Ultimo NSW 2007",
@@ -426,7 +428,7 @@ export const hopIn = {
         name: "Join the Slack and say g'day.",
         link: { label: "Join the Slack", arrow: "→", href: facts.slackUrl },
       },
-      { name: "Friday night: hear the briefs", time: facts.fridayStartAt },
+      { name: "Friday night: hear the briefs", time: facts.fridayKickoffAt },
       { name: "Pick a brief and plan with your team.", detail: "team formation is only in person in Sydney and Melbourne; online attendees should organise a team beforehand" },
       { name: "Saturday: build", detail: "with mentors and technical support, in person or online" },
       { name: "Demo, judging, handover." },

@@ -55,7 +55,9 @@ test("the separate Monday stage and registration remain, with the finalist trave
   expect(document.querySelector(".rk-schedule__monday")!.textContent).toContain("At least one person from each finalist team must be in Sydney in person to pitch, including Melbourne and online teams");
   expect(document.querySelector(".rk-schedule__monday")!.textContent).toContain("livestream audience");
   expect(document.querySelectorAll('a[href="https://luma.com/n6q3mp7y"]').length).toBeGreaterThan(0);
-  expect(facts.fridayStartAt).toBe("2026-12-04T18:30:00+11:00"); // Briefing kickoff, not doors.
+  expect(facts.fridayKickoffAt).toBe("2026-12-04T18:30:00+11:00"); // Briefing kickoff, not doors.
+  expect(facts.fridayStartAt).toBeNull(); // Do not freeze a relative countdown into the static document.
+  expect(document.querySelector("[data-rk-countdown]")).toBeNull();
   expect(meta.description).toContain("Sydney, Melbourne and online");
   expect(document.body.innerHTML).not.toContain("docs.google.com/spreadsheets");
 });
