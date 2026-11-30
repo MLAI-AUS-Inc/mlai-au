@@ -23,9 +23,11 @@ test('Kindness timetable is readable from the ticket entry point and keeps exist
   await expect(page.locator('.rk-weekend__days time[datetime="2026-12-07"]')).toBeVisible();
   await expect(page.getByRole('link', { name: 'FREE TICKET', exact: true })).toHaveAttribute('href', 'https://luma.com/n6q3mp7y');
   const question = page.locator('#faq summary').first();
-  await question.click();
+  await question.focus();
+  await question.press('Enter');
   await expect(page.locator('#faq details').first()).not.toHaveAttribute('open');
-  await question.click();
+  await question.focus();
+  await question.press('Enter');
   await expect(page.locator('#faq details').first()).toHaveAttribute('open', '');
   if (testInfo.project.use.javaScriptEnabled !== false) {
     const motion = page.locator('.rk-motion-btn');
