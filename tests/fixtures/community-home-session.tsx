@@ -33,13 +33,13 @@ async function revisit() {
 }
 reply = () => Response.json({ signedIn: true, initial: "C" });
 await revisit();
-assert.match(entry.textContent, /Open dashboard/);
+assert.match(entry.textContent, /Open MLAI Portal/);
 assert.equal(entry.querySelector('span[aria-hidden="true"]')?.textContent, "C");
 assert.equal(entry.getAttribute("href"), "https://chat.mlai.au/home");
 
 reply = () => Response.json({ signedIn: true, initial: "" });
 await revisit();
-assert.match(entry.textContent, /Open dashboard/);
+assert.match(entry.textContent, /Open MLAI Portal/);
 reply = () => Response.json({ signedIn: false });
 await revisit();
 assert.match(entry.textContent, /Sign into community/);
