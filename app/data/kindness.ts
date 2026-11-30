@@ -430,10 +430,42 @@ export const hopIn = {
     /** `when` is split on " · " into the day and the part of day; `date` feeds the time element. */
     days: [
       { when: "FRI 4 DEC · EVENING", what: "DOORS, BRIEFS, TEAMS", date: facts.fridayDate },
-      { when: "SAT 5 DEC · MORNING", what: "BUILD", date: facts.saturdayDate },
-      { when: "SAT 5 DEC · ARVO", what: "DEMOS + JUDGING", date: facts.saturdayDate },
+      { when: "SAT 5 DEC · DAY", what: "TEAM MATCHING + HACKING", date: facts.saturdayDate },
+      { when: "SAT 5 DEC · EVENING", what: "JUDGING + FINAL PITCHES", date: facts.saturdayDate },
       { when: "MON 7 DEC", what: "FINALISTS ON THE BIG STAGE", date: facts.grandFinalDate },
     ],
+    schedule: {
+      title: "Planned Sydney timetable",
+      note: "All times are AEDT and apply to Sydney only. Melbourne and online details will be shared through confirmed registration information as announced.",
+      days: [
+        {
+          date: facts.fridayDate,
+          title: "Friday 4 December 2026: team formation night",
+          entries: [
+            { at: "17:45", time: "5:45 pm", activity: "Doors and check-in, welcome and networking" },
+            { at: "18:30", time: "6:30 pm", activity: "Trivia" },
+            { at: "19:05", time: "7:05 pm", activity: "Dinner" },
+            { at: "19:35", time: "7:35 pm", activity: "More trivia" },
+            { at: "20:05", time: "8:05 pm", until: "21:00", end: "9:00 pm", activity: "Networking and team formation" },
+          ],
+        },
+        {
+          date: facts.saturdayDate,
+          title: "Saturday 5 December 2026: hack day",
+          entries: [
+            { at: "10:00", time: "10:00 am", activity: "Doors and check-in" },
+            { at: "10:30", time: "10:30 am", activity: "Opening and challenge briefing" },
+            { at: "11:00", time: "11:00 am", activity: "Final team matching" },
+            { at: "11:45", time: "11:45 am", activity: "Hacking" },
+            { at: "13:30", time: "1:30 pm", activity: "Lunch" },
+            { at: "14:00", time: "2:00 pm", activity: "Hacking resumes" },
+            { at: "17:15", time: "5:15 pm", activity: "Semifinal judging" },
+            { at: "18:00", time: "6:00 pm", activity: "Break and finalists announced" },
+            { at: "18:20", time: "6:20 pm", until: "19:00", end: "7:00 pm", activity: "Final pitches and judging" },
+          ],
+        },
+      ],
+    },
     /** The perched Roo on the first card (IMG-02, the 280px copy), decorative. */
     roo: {
       src: "/kindness/roo-bust-280.webp",
