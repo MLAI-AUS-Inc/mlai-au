@@ -14,15 +14,15 @@ function source(path: string) {
 }
 
 describe("homepage donation modal", () => {
-  test("places a Donate action between Log in and Events", () => {
+  test("places a Donate action between community entry and Events", () => {
     const hero = source("app/components/hero.tsx");
 
     expect(hero).toContain('import DonationModal from "~/components/DonationModal"');
     const document = new Window().document;
     document.body.innerHTML = renderToStaticMarkup(createElement(Hero));
-    const login = [...document.querySelectorAll("a")].find(link => link.textContent.includes("Log in"));
+    const login = [...document.querySelectorAll("a")].find(link => link.textContent.includes("Sign into community"));
     expect(login?.getAttribute("href")).toBe(memberSignInUrl());
-    expect(hero.indexOf("Log in")).toBeLessThan(hero.indexOf("<DonationModal"));
+    expect(hero.indexOf("Sign into community")).toBeLessThan(hero.indexOf("<DonationModal"));
     expect(hero.indexOf("<DonationModal")).toBeLessThan(hero.indexOf("See Events"));
     expect(hero).toContain("lg:grid-cols-[1fr_auto_1fr]");
     expect(hero).toContain('className="relative z-10 grid grid-cols-1');

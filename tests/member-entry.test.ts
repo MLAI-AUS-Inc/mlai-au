@@ -72,3 +72,11 @@ describe("public join request normalization", () => {
     expect(headers()["Cache-Control"]).toBe("no-store");
   });
 });
+
+test("the homepage reflects the current Chat browser session on return", async () => {
+  const child = Bun.spawn([process.execPath, "tests/fixtures/community-home-session.tsx"], {
+    stdout: "pipe", stderr: "pipe",
+  });
+  const [stderr, exit] = await Promise.all([new Response(child.stderr).text(), child.exited]);
+  expect({ exit, stderr }).toEqual({ exit: 0, stderr: "" });
+});
