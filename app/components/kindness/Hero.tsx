@@ -173,6 +173,7 @@ export default function Hero() {
                 </span>
               ))}
             </p>
+            <p className="rk-where__team"><strong>{where.teamNotice}</strong></p>
             <p className="rk-where__links">
               {[where.stepByStep, where.slack].map(link =>
                 link.href ? (

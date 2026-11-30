@@ -1274,7 +1274,7 @@
   }
 }
 
-/* Public Sydney timetable, within the existing weekend section. */
+/* Attendee tracks, within the existing weekend section. */
 .rk-schedule {
   margin-top: 44px;
   scroll-margin-top: 80px;
@@ -1294,7 +1294,7 @@
   line-height: 1.6;
 }
 
-.rk-schedule__days {
+.rk-schedule__tracks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -1302,7 +1302,7 @@
   margin-top: 24px;
 }
 
-.rk-schedule__day {
+.rk-schedule__track {
   min-width: 0;
   padding: clamp(16px, 2.5vw, 28px);
   border: 2px solid var(--rk-quest-border, var(--rk-ink));
@@ -1311,7 +1311,7 @@
   box-shadow: 5px 5px 0 var(--rk-quest-shadow, var(--rk-ink));
 }
 
-.rk-schedule__day h4 {
+.rk-schedule h4 {
   margin: 0 0 18px;
   font-family: var(--rk-display);
   font-size: 24px;
@@ -1344,8 +1344,27 @@
   margin: 0;
 }
 
-@media (min-width: 901px) {
-  .rk-schedule__days {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 1100px) {
+  .rk-schedule__tracks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.rk-schedule__track p,
+.rk-schedule__monday p {
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.rk-schedule__notice {
+  margin-top: 20px;
+  padding: 16px;
+  border-left: 5px solid var(--rk-ink);
+  background: var(--rk-quest-card, var(--rk-cream));
+  font-size: 18px;
+  line-height: 1.5;
+}
+.rk-schedule__day { margin-top: 24px; }
+.rk-schedule__day h5 { margin: 0 0 12px; font-size: 18px; line-height: 1.4; }
+.rk-schedule__bring { margin-top: 24px; }
+.rk-schedule__monday { margin-top: 32px; max-width: 80ch; }

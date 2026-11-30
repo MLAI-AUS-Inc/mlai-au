@@ -216,26 +216,36 @@ function Weekend() {
       <section id="kindness-schedule" className="rk-schedule" aria-labelledby="kindness-schedule-title">
         <h3 id="kindness-schedule-title">{weekend.schedule.title}</h3>
         <p className="rk-schedule__note">{weekend.schedule.note}</p>
-        <div className="rk-schedule__days">
-          {weekend.schedule.days.map(day => (
-            <section className="rk-schedule__day" key={day.date} aria-labelledby={`schedule-${day.date}`}>
-              <h4 id={`schedule-${day.date}`}>{day.title}</h4>
-              <dl>
-                {day.entries.map(entry => (
-                  <div className="rk-schedule__entry" key={entry.at}>
-                    <dt>
-                      <time dateTime={`${day.date}T${entry.at}:00+11:00`}>{entry.time}</time>
-                      {"until" in entry ? (
-                        <> to <time dateTime={`${day.date}T${entry.until}:00+11:00`}>{entry.end}</time></>
-                      ) : null}
-                    </dt>
-                    <dd>{entry.activity}</dd>
-                  </div>
-                ))}
-              </dl>
+        <p className="rk-schedule__notice"><strong>{weekend.schedule.teamNotice}</strong></p>
+        <p className="rk-schedule__note">{weekend.schedule.fridayNote}</p>
+        <div className="rk-schedule__tracks">
+          {weekend.schedule.tracks.map(track => (
+            <section className="rk-schedule__track" key={track.id} aria-labelledby={`schedule-${track.id}`}>
+              <h4 id={`schedule-${track.id}`}>{track.title}</h4>
+              <p>{track.venue}</p>
+              {track.days.map(day => (
+                <section className="rk-schedule__day" key={day.date} aria-labelledby={`schedule-${track.id}-${day.date}`}>
+                  <h5 id={`schedule-${track.id}-${day.date}`}>{day.title}</h5>
+                  <dl>
+                    {day.entries.map(entry => (
+                      <div className="rk-schedule__entry" key={entry.at}>
+                        <dt><time dateTime={`${day.date}T${entry.at}:00+11:00`}>{entry.time}</time> AEDT</dt>
+                        <dd>{entry.activity}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p>{day.body}</p>
+                </section>
+              ))}
+              <p className="rk-schedule__bring"><strong>{track.bring}</strong></p>
             </section>
           ))}
         </div>
+        <section className="rk-schedule__monday" aria-labelledby="schedule-monday">
+          <h4 id="schedule-monday">{weekend.schedule.monday.title}</h4>
+          <p>{weekend.schedule.monday.body}</p>
+        </section>
+        <p className="rk-schedule__note">{weekend.schedule.help}</p>
       </section>
     </div>
   );

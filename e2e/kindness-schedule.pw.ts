@@ -12,14 +12,25 @@ test('Kindness timetable is readable from the ticket entry point and keeps exist
   await page.getByRole('link', { name: 'Skip to tickets', exact: true }).press('Enter');
   const schedule = page.locator('#kindness-schedule');
   await schedule.scrollIntoViewIfNeeded();
-  await expect(schedule.getByRole('heading', { name: 'Planned Sydney timetable' })).toBeVisible();
-  await expect(schedule.locator('.rk-schedule__entry')).toHaveCount(14);
-  await expect(schedule).toContainText('All times are AEDT and apply to Sydney only');
-  await expect(schedule).toContainText('8:05 pm to 9:00 pm');
-  await expect(schedule).toContainText('6:20 pm to 7:00 pm');
+  await expect(schedule.getByRole('heading', { name: 'Times, venues and tracks' })).toBeVisible();
+  await expect(schedule.locator('.rk-schedule__track')).toHaveCount(3);
+  await expect(schedule.locator('.rk-schedule__entry')).toHaveCount(8);
+  await expect(schedule).toContainText('All times are AEDT');
+  await expect(schedule).toContainText('CB02.06.150');
+  await expect(schedule).toContainText('121 King St');
+  await expect(schedule).toContainText('5:30 pm AEDT');
+  await expect(schedule).toContainText('6:30 pm AEDT');
+  await expect(schedule).toContainText('9:00 am AEDT');
+  await expect(schedule).toContainText('Online attendees should organise a team beforehand');
+  await expect(schedule).toContainText('including Melbourne and online teams');
+  await expect(page.locator('.rk-where__team')).toContainText('Team formation happens only in person');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Sydney, Melbourne and online/);
+  const heroOverflow = await page.locator('.rk-where').evaluate(element =>
+    [...element.querySelectorAll('p')].filter(row => row.scrollWidth > row.clientWidth + 1).map(row => row.textContent));
+  expect(heroOverflow).toEqual([]);
   const overflow = await schedule.evaluate(element => ({
     page: document.documentElement.scrollWidth > innerWidth,
-    rows: [...element.querySelectorAll('h3, h4, dt, dd')].filter(row => {
+    rows: [...element.querySelectorAll('h3, h4, h5, p, dt, dd')].filter(row => {
       const rect = row.getBoundingClientRect();
       return rect.left < 0 || rect.right > innerWidth || row.scrollWidth > row.clientWidth + 1;
     }).map(row => row.textContent),

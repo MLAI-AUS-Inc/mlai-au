@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Window } from "happy-dom";
 import KindnessPage from "../app/components/kindness/KindnessPage";
-import { facts } from "../app/data/kindness";
+import { facts, meta } from "../app/data/kindness";
 
 function page() {
   const window = new Window();
@@ -10,45 +10,52 @@ function page() {
   return window.document;
 }
 
-test("the public Sydney timetable renders all confirmed activities in order with AEDT instants", () => {
+test("three attendee tracks show confirmed venues and only confirmed AEDT times", () => {
   const document = page();
   const schedule = document.querySelector("#kindness-schedule")!;
-  expect(schedule.textContent).toContain("Planned Sydney timetable");
-  expect(schedule.textContent).toContain("All times are AEDT and apply to Sydney only");
-  expect(schedule.textContent).toContain("Melbourne and online details will be shared through confirmed registration information as announced");
-  const days = [...schedule.querySelectorAll(".rk-schedule__day")];
-  expect(days).toHaveLength(2);
-  const rows = days.map(day => [...day.querySelectorAll(".rk-schedule__entry")].map(row => [
-    row.querySelector("dt")!.textContent, row.querySelector("dd")!.textContent,
-  ]));
-  expect(rows).toEqual([
-    [
-      ["5:45 pm", "Doors and check-in, welcome and networking"],
-      ["6:30 pm", "Trivia"], ["7:05 pm", "Dinner"], ["7:35 pm", "More trivia"],
-      ["8:05 pm to 9:00 pm", "Networking and team formation"],
-    ],
-    [
-      ["10:00 am", "Doors and check-in"], ["10:30 am", "Opening and challenge briefing"],
-      ["11:00 am", "Final team matching"], ["11:45 am", "Hacking"], ["1:30 pm", "Lunch"],
-      ["2:00 pm", "Hacking resumes"], ["5:15 pm", "Semifinal judging"],
-      ["6:00 pm", "Break and finalists announced"], ["6:20 pm to 7:00 pm", "Final pitches and judging"],
-    ],
-  ]);
-  for (const [index, day] of days.entries()) {
-    const times = [...day.querySelectorAll("time")].map(time => time.getAttribute("datetime")!);
-    for (const time of times) expect(time).toMatch(new RegExp(`^2026-12-0${index + 4}T\\d{2}:\\d{2}:00\\+11:00$`));
-    expect(times.map(Date.parse)).toEqual(times.map(Date.parse).toSorted((a, b) => a - b));
+  const tracks = [...schedule.querySelectorAll(".rk-schedule__track")];
+  expect(tracks.map(track => track.querySelector("h4")!.textContent)).toEqual(["Sydney", "Melbourne", "Online"]);
+  expect(tracks[0].textContent).toContain("UTS Central (Building 2), Level 6, Room 150 (CB02.06.150), 61 Broadway, Ultimo NSW 2007");
+  expect(tracks[1].textContent).toContain("Stone & Chalk (MLAI space), 121 King St, Melbourne VIC 3000");
+  for (const [index, track] of tracks.entries()) {
+    expect([...track.querySelectorAll("time")].map(time => time.getAttribute("datetime"))).toEqual([
+      ...(index < 2 ? ["2026-12-04T17:30:00+11:00"] : []),
+      "2026-12-04T18:30:00+11:00", "2026-12-05T09:00:00+11:00",
+    ]);
+    for (const dt of track.querySelectorAll("dt")) expect(dt.textContent).toContain("AEDT");
   }
-  expect(schedule.textContent).not.toMatch(/workshop|breakfast|submission deadline|winners ceremony|pack.down|TBC/i);
+  for (const track of tracks.slice(0, 2)) {
+    expect(track.textContent).toContain("Dinner is provided");
+    expect(track.textContent).toContain("Lunch and early dinner");
+    expect(track.textContent).toContain("charger");
+  }
+  expect(tracks[2].textContent).toContain("registered online participants");
+  expect(tracks[2].textContent).toContain("Online teams pitch to judges via Google Meet");
+  expect(tracks[2].textContent).toContain("working mic and camera");
+  expect(tracks[2].querySelector("a")).toBeNull();
+  expect(schedule.textContent).not.toMatch(/trivia|workshop|breakfast|submission deadline|winners ceremony|pack.down|TBC/i);
 });
 
-test("the schedule keeps Friday briefs, the separate Monday stage and registration unchanged", () => {
+test("team formation is scoped in the hero, steps, schedule and FAQ; Friday still includes online", () => {
   const document = page();
-  expect(document.body.textContent).toContain("Friday night. A for-purpose business tells you what's broken");
+  for (const selector of [".rk-where__team", ".rk-schedule__notice", "#faq"]) {
+    expect(document.querySelector(selector)!.textContent).toContain("Team formation happens only in person in Sydney and Melbourne");
+    expect(document.querySelector(selector)!.textContent).toContain("Online attendees should organise a team beforehand");
+  }
+  expect(document.querySelector("#run-sheet")!.textContent).toContain("team formation is only in person");
+  expect(document.querySelector("#kindness-schedule")!.textContent).toContain("The online briefing and onboarding still happen on Friday");
+  expect(document.querySelector("#faq")!.textContent).toContain("Friday is optional if you already have a team");
+  expect(document.body.textContent).not.toMatch(/5:45 pm|10:00 am|7:05 pm|7:35 pm|8:05 pm|11:45 am|1:30 pm|2:00 pm|5:15 pm|6:20 pm|find a team|team matching|fully catered/i);
+});
+
+test("the separate Monday stage and registration remain, with the finalist travel requirement", () => {
+  const document = page();
   expect(document.body.textContent).toContain("Finalists pitch on stage at AI Engineer Sydney on Monday 7 December");
   expect(document.querySelector('.rk-weekend__days time[datetime="2026-12-07"]')).not.toBeNull();
+  expect(document.querySelector(".rk-schedule__monday")!.textContent).toContain("At least one person from each finalist team must be in Sydney in person to pitch, including Melbourne and online teams");
+  expect(document.querySelector(".rk-schedule__monday")!.textContent).toContain("livestream audience");
   expect(document.querySelectorAll('a[href="https://luma.com/n6q3mp7y"]').length).toBeGreaterThan(0);
-  expect(facts.fridayStartAt).toBeNull(); // Sydney doors must not become a shared brief-release clock.
+  expect(facts.fridayStartAt).toBe("2026-12-04T18:30:00+11:00"); // Briefing kickoff, not doors.
+  expect(meta.description).toContain("Sydney, Melbourne and online");
   expect(document.body.innerHTML).not.toContain("docs.google.com/spreadsheets");
-  expect(document.querySelector(".rk-weekend__days")!.textContent).not.toMatch(/MORNING|ARVO/);
 });
