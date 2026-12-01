@@ -568,7 +568,7 @@ export const faq = {
     },
     {
       q: "What happens after Saturday?",
-      a: "Semi-finals and finals happen on Saturday 5 Dec, and the three winning teams are announced on the day. Winners record a short video on Sunday and submit their video pitches for the conference. Their videos are shown on stage at AI Engineer Sydney on Monday 7 December. No one needs to travel to Sydney. If you win and happen to be in Sydney, you get a free conference ticket. Everyone's build goes home with the for-purpose business that it was made for.",
+      a: "Semi-finals and finals happen on Saturday 5 Dec, and the three winning teams are announced on the day. Winners record a short video on Sunday and submit their video pitches for the conference. Their videos are shown on stage at AI Engineer Sydney on Monday 7 December. No one needs to travel to Sydney. If you win and happen to be in Sydney, you get a free conference ticket.",
     },
     {
       q: "Are there tool credits?",
