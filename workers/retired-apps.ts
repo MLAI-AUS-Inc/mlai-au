@@ -14,6 +14,8 @@ export function retiredAppResponse(request: Request): Response | null {
   const reject = (status: number) => new Response(null, { status, headers });
   let destination: string;
   if (path === "/founder-tools/start" || path === "/vibe-raising") return null;
+  // Hacks of Kindness sign-in links are verified on this site (routes/kindness.verify-email.tsx).
+  if (path === "/verify-email" && request.method === "GET" && url.searchParams.get("app") === "kindness") return null;
   if (path === "/founder-tools/link-roo") {
     // Chat captures this one-time capability before displaying account confirmation.
     const tokens = url.searchParams.getAll("token");

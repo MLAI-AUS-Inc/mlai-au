@@ -68,10 +68,15 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const shouldLoadThirdPartyAnalytics = import.meta.env.PROD && location.pathname !== "/roo/topup";
+  // Sign-in links carry one-time tokens in the query, so they are never reported to analytics.
+  const shouldLoadThirdPartyAnalytics = import.meta.env.PROD
+    && location.pathname !== "/roo/topup"
+    && location.pathname !== "/verify-email";
   const pagePath = `${location.pathname}${location.search}`;
   // The Random Hacks of Kindness page draws its own frame, rail and footer.
-  const isKindnessPage = location.pathname === "/kindness" || location.pathname.startsWith("/kindness/");
+  // /verify-email only renders for Hacks of Kindness sign-in; other apps are handed off to Chat.
+  const isKindnessPage = location.pathname === "/kindness" || location.pathname.startsWith("/kindness/")
+    || location.pathname === "/verify-email";
   const hideSiteChrome = isKindnessPage;
 
   useEffect(() => {
