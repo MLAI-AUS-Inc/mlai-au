@@ -474,10 +474,10 @@ export const hopIn = {
         formationBefore: "Team formation on Friday 4 Dec is ",
         formationEmphasis: "in person only",
         formationAfter: ", in Sydney or Melbourne. There’s no online team formation.",
-        helpBefore: "If you have a virtual ticket and need help finding a team, email us at ",
+        helpBefore: "If you need help finding a team, email us at ",
         email: "yana@mlai.au",
-        deadlineBefore: " by ",
-        deadline: "Friday 4 Dec",
+        deadlineBefore: " before ",
+        deadline: "Friday team formation",
         helpAfter: ". Any remaining team gaps will be sorted on Saturday morning.",
         revealEmphasis: "Challenges are revealed at the end of team formation on Friday night",
         revealAfter: ", so you can start working on them straight away.",
@@ -489,7 +489,7 @@ export const hopIn = {
         {
           id: "online",
           title: "Online",
-          venue: "Join via Google Meet. The joining link will be shared with registered online participants. Check your event email.",
+          venue: "Join via Google Meet. Joining details will be emailed to registered online participants before Friday. Check your event email.",
           days: [
             {
               date: facts.fridayDate, title: "Friday 4 December",
@@ -512,7 +512,7 @@ export const hopIn = {
         title: "Monday 7 December: winners’ video showcase",
         body: "The three winning teams are announced after Saturday’s semi-finals and finals. Winners record a short video on Sunday and submit their video pitches for AI Engineer Sydney. Their videos are shown on stage on Monday 7 December in front of 800 engineers, founders and AI leaders, plus a livestream audience. No one needs to travel to Sydney. Winners who can be in Sydney are welcome to attend.",
       },
-      help: "For dietary requirements or cancellation, check your registration email.",
+      help: "For dietary requirements, reply to your event email. If you cannot attend, cancel your registration on Luma.",
     },
     /** The perched Roo on the first card (IMG-02, the 280px copy), decorative. */
     roo: {
@@ -531,22 +531,28 @@ export const faq = {
   /** A card whose answer is null is not rendered. */
   items: [
     {
+      q: "When and where is it?",
+      a: `Friday 4 and Saturday 5 December 2026. All times are AEDT. Friday is in person only in Sydney and Melbourne: doors open at 5:30 pm and kick-off is at 6:30 pm. Saturday is build day from 9:00 am, in person and online. The opening briefing is at 9:30 am, live in Sydney and streamed into Melbourne and online. Sydney: ${facts.venues.sydney}. Melbourne: ${facts.venues.melbourne}.`,
+    },
+    {
       q: "I can't code. Can I come?",
       a: "Yes. Good fixes need designers, writers, researchers, organisers and people who ask annoying questions. With AI tools, everyone can build.",
     },
     {
       q: "Do I need a team?",
-      a: "You can bring your existing team. Team formation on Friday 4 Dec is in person only, in Sydney or Melbourne. There’s no online team formation. If you have a virtual ticket and need help finding a team, use the email link in the attendee guide by Friday 4 Dec. Any remaining team gaps will be sorted on Saturday morning.",
-      /** Team-size rule. Not confirmed yet; appended when set. */
-      extra: null as string | null,
+      a: "Teams can have up to six people. Aim for a mix of hustler, hipster and hacker skills: business, design and technology. Solo participants are welcome at the Friday mixer in Sydney or Melbourne. Otherwise, email yana@mlai.au before Friday team formation for help finding a team. Any remaining team gaps will be sorted on Saturday morning. Solo participation is allowed, but we encourage teaming up. There’s no online team formation on Friday.",
     },
     {
       q: "Do I need to attend Friday?",
-      a: "Friday’s program is in Sydney and Melbourne only, with doors at 5:30 pm and kickoff at 6:30 pm AEDT. There is no online program on Friday. In-person Friday attendance is optional if you already have a team, but encouraged for onboarding and meeting mentors. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
+      a: "Friday is for meeting people, forming teams and hearing the challenges; Saturday is for building. In-person Friday attendance is optional if you already have a team. Dinner is provided. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away. If you miss Friday, you miss the mixer and early look at the challenges; briefs will be emailed at the end of the night. There is no online program on Friday.",
     },
     {
-      q: "What does it cost?",
-      a: "Nothing. It's free. In Sydney and Melbourne, dinner is provided on Friday, with lunch and early dinner on Saturday. Places are limited, so we approve tickets by hand.",
+      q: "What does it cost, and does everyone need a ticket?",
+      a: "The hackathon is free. Every teammate must register separately on Luma, including anyone joining an existing team. In-person capacity is capped, and a virtual option is available; check Luma for current availability or waitlist status. There are no plus-ones because of venue security. Friends must register independently.",
+    },
+    {
+      q: "Can I join remotely or from overseas?",
+      a: "Yes. Remote participants, including those overseas, can join the Saturday online program. All event times are AEDT. Online joining details will be emailed before Friday. There is no online program on Friday; briefs will be emailed at the end of Friday night.",
     },
     {
       q: "Who are the for-purpose businesses?",
@@ -554,16 +560,31 @@ export const faq = {
     },
     {
       q: "Who owns what I build?",
-      /** Not confirmed with the organisers yet, so this card is hidden. */
       a: null as string | null,
     },
     {
       q: "How do teams pitch?",
-      a: "All teams pitch through an online meeting room, whether on site or remote. Every team pitches its semi-final on Google Meet: a 3-minute pitch followed by 4–5 minutes of questions. Semi-finals and finals happen on Saturday 5 Dec. The opening briefing is at 9:30 am AEDT, live in Sydney and streamed into Melbourne and online, after 9:00 am doors or start.",
+      a: "All teams pitch through an online meeting room, whether on site or remote. Semi-finals are around 3 pm and finals around 5 pm on Saturday 5 December AEDT. These are approximate times, not assigned slots. Every team pitches its semi-final on Google Meet: a 3-minute pitch followed by 4–5 minutes of questions. Pitches are three minutes, and slots and meeting links will be sent on the day.",
     },
     {
       q: "What happens after Saturday?",
-      a: "Semi-finals and finals happen on Saturday 5 Dec, and the three winning teams are announced on the day. Winners record a short video on Sunday and submit their video pitches for the conference. Their videos are shown on stage at AI Engineer Sydney on Monday 7 December. No one needs to travel to Sydney. Winners who can be in Sydney are welcome to attend. Everyone's build goes home with the for-purpose business that it was made for.",
+      a: "Semi-finals and finals happen on Saturday 5 Dec, and the three winning teams are announced on the day. Winners record a short video on Sunday and submit their video pitches for the conference. Their videos are shown on stage at AI Engineer Sydney on Monday 7 December. No one needs to travel to Sydney. If you win and happen to be in Sydney, you get a free conference ticket. Everyone's build goes home with the for-purpose business that it was made for.",
+    },
+    {
+      q: "Are there tool credits?",
+      a: "Credits are available from Exa, Prune and Autohand. A claim page will be shared.",
+    },
+    {
+      q: "What food is provided?",
+      a: "In-person participants get dinner on Friday, then lunch and early dinner on Saturday. Reply to your event email with any dietary requirements.",
+    },
+    {
+      q: "What if I booked the wrong city or cannot attend?",
+      a: "Email yana@mlai.au to ask the organisers to switch your city. If you cannot attend, cancel your registration on Luma. Friends must register independently; your ticket does not cover a plus-one.",
+    },
+    {
+      q: "What should I bring?",
+      a: "Bring your laptop, charger and ideas. Online participants also need a working microphone and camera.",
     },
   ] as Array<{ q: string; a: string | null; extra?: string | null }>,
   ask: {

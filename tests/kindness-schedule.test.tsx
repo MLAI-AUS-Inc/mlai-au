@@ -46,11 +46,11 @@ test("virtual ticket guidance preserves the approved wording, emphasis and usabl
   expect(notice.querySelector("h4")!.textContent).toBe("Virtual tickets & team formation");
   expect([...notice.querySelectorAll("p")].map(p => p.textContent)).toEqual([
     "Team formation on Friday 4 Dec is in person only, in Sydney or Melbourne. There’s no online team formation.",
-    "If you have a virtual ticket and need help finding a team, email us at yana@mlai.au by Friday 4 Dec. Any remaining team gaps will be sorted on Saturday morning.",
+    "If you need help finding a team, email us at yana@mlai.au before Friday team formation. Any remaining team gaps will be sorted on Saturday morning.",
     "Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
   ]);
   expect([...notice.querySelectorAll("strong")].map(el => el.textContent)).toEqual([
-    "in person only", "yana@mlai.au", "Friday 4 Dec", "Challenges are revealed at the end of team formation on Friday night",
+    "in person only", "yana@mlai.au", "Friday team formation", "Challenges are revealed at the end of team formation on Friday night",
   ]);
   const email = notice.querySelector("a")!;
   expect(email.getAttribute("href")).toBe("mailto:yana@mlai.au");
@@ -90,4 +90,41 @@ test("Saturday judging and Monday winning videos replace live conference pitches
   expect(document.body.textContent).toContain("Winners who can be in Sydney are welcome to attend");
   expect(document.body.textContent).not.toMatch(/finalists pitch|every finalist|must be in Sydney|grand final|online onboarding|in person or online\. Challenges/i);
   expect(document.querySelector('a[href="/kindness/app/team"]')).not.toBeNull();
+});
+
+
+test("FAQ consolidates attendee guidance without widening ticket or timing promises", () => {
+  const document = page();
+  const cards = [...document.querySelectorAll("#faq details")];
+  const questions = cards.map(card => card.querySelector(".rk-qa__text")!.textContent);
+  expect(new Set(questions).size).toBe(questions.length);
+  const answer = (question: string) => cards.find(card => card.querySelector(".rk-qa__text")!.textContent === question)!;
+  expect(answer("When and where is it?").textContent).toContain(facts.venues.sydney);
+  expect(answer("When and where is it?").textContent).toContain(facts.venues.melbourne);
+  const team = answer("Do I need a team?");
+  expect(team.textContent).toContain("up to six people");
+  expect(team.textContent).toContain("Solo participation is allowed");
+  expect(team.textContent).toContain("before Friday team formation");
+  expect(team.querySelector('a[href="mailto:yana@mlai.au"]')).not.toBeNull();
+  expect(answer("Do I need to attend Friday?").textContent).toContain("briefs will be emailed at the end of the night");
+  const tickets = answer("What does it cost, and does everyone need a ticket?");
+  expect(tickets.textContent).toContain("Every teammate must register separately");
+  expect(tickets.textContent).toContain("current availability or waitlist status");
+  expect(tickets.textContent).toContain("no plus-ones");
+  expect(tickets.querySelector('a[href="https://luma.com/n6q3mp7y"]')).not.toBeNull();
+  expect(answer("Can I join remotely or from overseas?").textContent).toContain("joining details will be emailed before Friday");
+  const pitch = answer("How do teams pitch?");
+  expect(pitch.textContent).toContain("around 3 pm and finals around 5 pm");
+  expect(pitch.textContent).toContain("approximate times, not assigned slots");
+  expect(pitch.textContent).toContain("3-minute pitch followed by 4–5 minutes of questions");
+  expect(pitch.querySelector("time")).toBeNull();
+  const winners = answer("What happens after Saturday?");
+  expect(winners.textContent).toContain("If you win and happen to be in Sydney, you get a free conference ticket");
+  expect(winners.textContent).toContain("No one needs to travel to Sydney");
+  expect(answer("Are there tool credits?").textContent).toContain("Exa, Prune and Autohand");
+  expect(answer("Are there tool credits?").querySelector("a")).toBeNull();
+  expect(answer("What food is provided?").textContent).toContain("Reply to your event email");
+  expect(answer("What if I booked the wrong city or cannot attend?").textContent).toContain("cancel your registration on Luma");
+  expect(answer("What should I bring?").textContent).toContain("working microphone and camera");
+  expect(document.querySelector('script[type="application/ld+json"]')).toBeNull(); // This route has no separate FAQ schema to drift.
 });

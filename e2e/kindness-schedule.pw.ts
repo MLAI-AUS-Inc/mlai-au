@@ -67,3 +67,38 @@ test('Kindness timetable is readable from the ticket entry point and keeps exist
     await expect(motion).not.toHaveText(label);
   }
 });
+
+
+test('Kindness FAQ answers and links work from the page navigation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/kindness');
+  const faqLink = page.getByRole('link', { name: 'FAQ', exact: true });
+  if (await faqLink.isVisible()) {
+    await faqLink.focus();
+    await faqLink.press('Enter');
+  }
+  const faq = page.locator('#faq');
+  await faq.scrollIntoViewIfNeeded();
+  const team = faq.locator('details').filter({ hasText: 'Do I need a team?' });
+  await expect(team).toContainText('up to six people');
+  const email = team.getByRole('link', { name: 'yana@mlai.au', exact: true });
+  await expect(email).toHaveAttribute('href', 'mailto:yana@mlai.au');
+  await email.click({ trial: true });
+  const pitching = faq.locator('details').filter({ hasText: 'How do teams pitch?' });
+  await pitching.locator('summary').focus();
+  await pitching.locator('summary').press('Enter');
+  await expect(pitching).not.toHaveAttribute('open');
+  await pitching.locator('summary').press('Enter');
+  await expect(pitching).toContainText('approximate times, not assigned slots');
+  await expect(pitching).toHaveAttribute('open', '');
+  const winners = faq.locator('details').filter({ hasText: 'What happens after Saturday?' });
+  await expect(winners).toContainText('If you win and happen to be in Sydney, you get a free conference ticket');
+  for (const link of await faq.getByRole('link', { name: /Luma/ }).all()) {
+    await expect(link).toHaveAttribute('href', 'https://luma.com/n6q3mp7y');
+  }
+  const overflow = await faq.evaluate(el => ({
+    page: document.documentElement.scrollWidth > innerWidth,
+    text: [...el.querySelectorAll('.rk-qa__a')].filter(p => p.scrollWidth > p.clientWidth + 1).map(p => p.textContent),
+  }));
+  expect(overflow).toEqual({ page: false, text: [] });
+});
