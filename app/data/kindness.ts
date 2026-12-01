@@ -384,7 +384,7 @@ const inPersonDays = [
       { at: "09:00", time: "9:00 am", activity: "Doors open" },
       { at: "09:30", time: "9:30 am", activity: "Opening briefing, live in Sydney and streamed into Melbourne and online" },
     ],
-    body: "Build with mentors and technical support. Lunch and early dinner are provided. Every team pitches its semi-final on Google Meet: a 3-minute pitch followed by 4–5 minutes of questions, whether on site or remote. Semi-finals and finals happen on Saturday 5 Dec, with the three winning teams announced on the day. Then enjoy a drink and time to unwind.",
+    body: "Build with mentors and technical support. Lunch and early dinner are provided. Every team pitches its semi-final on Zoom: a 3-minute pitch followed by 4–5 minutes of questions, whether on site or remote. Semi-finals and finals happen on Saturday 5 Dec, with the three winning teams announced on the day. Then enjoy a drink and time to unwind.",
   },
 ];
 
@@ -502,7 +502,7 @@ export const hopIn = {
                 { at: "09:00", time: "9:00 am", activity: "Start" },
                 { at: "09:30", time: "9:30 am", activity: "Opening briefing streamed live from Sydney" },
               ],
-              body: "Build with mentors and technical support, followed by submissions and judging. Every team pitches its semi-final on Google Meet: a 3-minute pitch followed by 4–5 minutes of questions. Semi-finals and finals happen on Saturday 5 Dec, with the three winning teams announced on the day.",
+              body: "Build with mentors and technical support, followed by submissions and judging. Every team pitches its semi-final on Zoom: a 3-minute pitch followed by 4–5 minutes of questions. Semi-finals and finals happen on Saturday 5 Dec, with the three winning teams announced on the day.",
             },
           ],
           bring: "Bring your laptop with a working mic and camera, plus your ideas.",
@@ -564,7 +564,7 @@ export const faq = {
     },
     {
       q: "How do teams pitch?",
-      a: "All teams pitch through an online meeting room, whether on site or remote. Semi-finals are around 3 pm and finals around 5 pm on Saturday 5 December AEDT. These are approximate times, not assigned slots. Every team pitches its semi-final on Google Meet: a 3-minute pitch followed by 4–5 minutes of questions. Pitches are three minutes, and slots and meeting links will be sent on the day.",
+      a: "All teams pitch through an online meeting room, whether on site or remote. Semi-finals are around 3 pm and finals around 5 pm on Saturday 5 December AEDT. These are approximate times, not assigned slots. Every team pitches its semi-final on Zoom: a 3-minute pitch followed by 4–5 minutes of questions. Pitches are three minutes, and slots and meeting links will be sent on the day.",
     },
     {
       q: "What happens after Saturday?",

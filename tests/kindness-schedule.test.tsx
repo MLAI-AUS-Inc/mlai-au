@@ -30,7 +30,7 @@ test("three attendee tracks show confirmed venues and only confirmed AEDT times"
     expect(track.textContent).toContain("charger");
   }
   expect(tracks[2].textContent).toContain("registered online participants");
-  expect(tracks[2].textContent).toContain("Every team pitches its semi-final on Google Meet");
+  expect(tracks[2].textContent).toContain("Every team pitches its semi-final on Zoom");
   expect(tracks[2].textContent).toContain("working mic and camera");
   expect(tracks[2].querySelector("a")).toBeNull();
   for (const track of tracks) {
