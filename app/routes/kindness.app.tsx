@@ -1,6 +1,6 @@
-import { data, Form, NavLink, Outlet, useLoaderData } from "react-router";
+import { data, Form, isRouteErrorResponse, NavLink, Outlet, useLoaderData } from "react-router";
 import type { Route } from "./+types/kindness.app";
-import { kindnessAppLinks, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
+import { KindnessGround, kindnessAppLinks, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
 import { displayName, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 
 export const links: Route.LinksFunction = kindnessAppLinks;
@@ -45,5 +45,21 @@ export default function KindnessAppLayout() {
         </main>
       </div>
     </div>
+  );
+}
+
+/** Keeps a crash inside the signed-in area on-brand instead of the bare root error page. */
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  if (!isRouteErrorResponse(error)) console.error("Kindness app error", error);
+  return (
+    <KindnessGround>
+      <h1 className="ka-title">Something went wrong</h1>
+      <div className="ka-card" role="alert">
+        <p>That page didn't load. Try again in a moment, or let an organiser know if it keeps happening.</p>
+        <p>
+          <a className="ka-link" href="/kindness/app">Back to the hackathon</a>
+        </p>
+      </div>
+    </KindnessGround>
   );
 }

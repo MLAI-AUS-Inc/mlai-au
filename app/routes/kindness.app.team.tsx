@@ -17,16 +17,28 @@ import {
 export const headers: Route.HeadersFunction = kindnessHeaders;
 export const meta: Route.MetaFunction = () => kindnessAppMeta("Your team");
 
+type TeamStatus = "open" | "closed" | "failed";
+
 const NO_REQUESTS: KindnessJoinRequests = { incoming: [], outgoing: [] };
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
-  const [team, requests] = await Promise.all([
-    getCurrentTeam(ctx),
+  // A 404 means the `kindness` hackathon doesn't exist in the backend yet.
+  const [loaded, requests] = await Promise.all([
+    getCurrentTeam(ctx).then(
+      team => ({ team, status: "open" as TeamStatus }),
+      (error: unknown) => {
+        const closed = error instanceof BackendError && error.status === 404;
+        if (!closed) console.warn("Kindness team load failed", error instanceof BackendError ? error.status : error);
+        return { team: null, status: (closed ? "closed" : "failed") as TeamStatus };
+      },
+    ),
     getJoinRequests(ctx).catch(() => NO_REQUESTS),
   ]);
-  return data({ userId: user.id, team, requests }, { headers: responseHeaders(ctx) });
+  return data({ userId: user.id, team: loaded.team, requests, status: loaded.status }, { headers: responseHeaders(ctx) });
 }
+
+const CLOSED_MESSAGE = "Team registration isn't open yet. Check back soon.";
 
 type ActionResult = { ok: string } | { error: string };
 
@@ -75,7 +87,13 @@ export async function action({ request }: Route.ActionArgs) {
     result = { ok: SUCCESS[intent] };
   } catch (error) {
     const message =
-      error instanceof BackendError ? backendMessage(error.data) : error instanceof Error ? error.message : null;
+      error instanceof BackendError
+        ? error.status === 404 && intent !== "accept_request" && intent !== "reject_request" && intent !== "cancel_request"
+          ? CLOSED_MESSAGE
+          : backendMessage(error.data)
+        : error instanceof Error
+          ? error.message
+          : null;
     if (error instanceof BackendError) console.warn("Kindness team action failed", intent, error.status);
     result = { error: message || "That didn't work. Try again." };
   }
@@ -83,7 +101,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function KindnessAppTeam() {
-  const { userId, team, requests } = useLoaderData<typeof loader>();
+  const { userId, team, requests, status } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
   const isLeader = Boolean(team && team.leader_id === userId);
@@ -102,7 +120,16 @@ export default function KindnessAppTeam() {
       {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
       {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}
 
-      {team ? (
+      {status !== "open" ? (
+        <section className="ka-card">
+          <h2>{status === "closed" ? "Not open yet" : "Something went wrong"}</h2>
+          <p>
+            {status === "closed"
+              ? CLOSED_MESSAGE
+              : "We couldn't load your team just now. Refresh the page to try again."}
+          </p>
+        </section>
+      ) : team ? (
         <>
           <section className="ka-card" aria-labelledby="team-name">
             <p className="ka-eyebrow">Registered team</p>
