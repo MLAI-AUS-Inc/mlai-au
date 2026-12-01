@@ -3,6 +3,7 @@ import type { Route } from "./+types/kindness.app._index";
 import { ResourceCard, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
 import { requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 import { getCurrentTeam, getResources, type KindnessResource } from "~/lib/kindness-app/teams.server";
+import { isInfo, isReleased } from "~/lib/kindness-app/resources";
 
 export const headers: Route.HeadersFunction = kindnessHeaders;
 export const meta: Route.MetaFunction = () => kindnessAppMeta("Home");
@@ -11,17 +12,18 @@ const INFO_CATEGORIES = ["schedule", "judging"] as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
-  const [team, resources] = await Promise.all([
+  const [team, all] = await Promise.all([
     getCurrentTeam(ctx).catch(() => null),
     getResources(ctx).catch((): KindnessResource[] => []),
   ]);
+  const resources = all.filter(item => isReleased(item));
   const byCategory = (category: string) => resources.filter(item => (item.category || "").toLowerCase() === category);
   return data(
     {
       firstName: user.first_name || null,
       team: team ? { name: team.team_name, code: team.code, members: team.member_count } : null,
       sections: INFO_CATEGORIES.map(category => ({ category, items: byCategory(category) })),
-      briefCount: resources.filter(item => !INFO_CATEGORIES.includes((item.category || "").toLowerCase() as never)).length,
+      briefCount: resources.filter(item => !isInfo(item)).length,
     },
     { headers: responseHeaders(ctx) },
   );

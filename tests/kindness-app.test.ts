@@ -8,6 +8,7 @@ import {
   safeKindnessNext,
 } from "../app/lib/kindness-app/backend.server";
 import { youtubeEmbedUrl } from "../app/lib/kindness-app/youtube";
+import { isInfo, isPdfLink, isReleased } from "../app/lib/kindness-app/resources";
 import { isPrivateSearchPath } from "../app/lib/response-indexing-policy";
 
 const realFetch = globalThis.fetch;
@@ -115,4 +116,19 @@ test("the signed-in area is never indexed, but the public page is", () => {
     expect(isPrivateSearchPath(path)).toBe(true);
   }
   expect(isPrivateSearchPath("/kindness")).toBe(false);
+});
+
+test("release times decide what counts as released", () => {
+  const now = Date.parse("2026-12-04T20:00:00+11:00");
+  expect(isReleased({ release_at: null }, now)).toBe(true);
+  expect(isReleased({ release_at: "2026-12-04T19:59:59+11:00" }, now)).toBe(true);
+  expect(isReleased({ release_at: "2026-12-04T20:00:01+11:00" }, now)).toBe(false);
+  expect(isInfo({ category: "Schedule" })).toBe(true);
+  expect(isInfo({ category: "brief" })).toBe(false);
+});
+
+test("PDF links are recognised, including private storage links", () => {
+  expect(isPdfLink("https://firebasestorage.googleapis.com/v0/b/bucket/o/generic-hackathons%2Fkindness%2Fresources%2Fabc%2Fpausentry.pdf?alt=media&token=t")).toBe(true);
+  expect(isPdfLink("https://example.com/brief.PDF")).toBe(true);
+  for (const link of [null, "", "https://youtu.be/abc", "not a url", "https://example.com/pdf"]) expect(isPdfLink(link)).toBe(false);
 });

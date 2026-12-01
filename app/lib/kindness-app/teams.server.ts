@@ -83,3 +83,8 @@ export function transferLead(ctx: BackendContext, memberId: number) {
 export function disbandTeam(ctx: BackendContext) {
   return callBackend(ctx, appPath("team/disband/"), { method: "POST", body: {} });
 }
+
+/** Staff only: release sealed resources now, by id or all at once. */
+export function releaseResources(ctx: BackendContext, target: { ids: number[] } | { all: true }) {
+  return callBackend<{ released: number }>(ctx, appPath("resources/release/"), { method: "POST", body: target });
+}

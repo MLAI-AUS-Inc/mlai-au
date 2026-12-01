@@ -3,6 +3,7 @@ import tokensCss from "~/styles/kindness/tokens.css?url";
 import shellCss from "~/styles/kindness/shell.css?url";
 import appCss from "~/styles/kindness/app.css?url";
 import { youtubeEmbedUrl } from "~/lib/kindness-app/youtube";
+import { isPdfLink } from "~/lib/kindness-app/resources";
 import type { KindnessResource } from "~/lib/kindness-app/teams.server";
 
 export const kindnessAppLinks = () => [tokensCss, shellCss, appCss].map(href => ({ rel: "stylesheet", href }));
@@ -75,7 +76,7 @@ export function Button({
   );
 }
 
-const releaseFormat = new Intl.DateTimeFormat("en-AU", {
+export const releaseFormat = new Intl.DateTimeFormat("en-AU", {
   timeZone: "Australia/Sydney",
   weekday: "short",
   day: "numeric",
@@ -110,12 +111,19 @@ export function ResourceCard({ resource }: { resource: KindnessResource }) {
       ) : null}
       {resource.body ? <div className="ka-body">{resource.body}</div> : null}
       {resource.url && !embed ? (
-        <p>
-          <a className="ka-link" href={resource.url} target="_blank" rel="noopener noreferrer">
-            Open {resource.title}
-            <span className="rk-sr"> (opens in a new tab)</span>
+        isPdfLink(resource.url) ? (
+          <a className="rk-btn rk-btn--small" href={resource.url} target="_blank" rel="noopener noreferrer">
+            <span className="rk-btn__label">Download brief (PDF)</span>
+            <span className="rk-sr"> {resource.title}, opens in a new tab</span>
           </a>
-        </p>
+        ) : (
+          <p>
+            <a className="ka-link" href={resource.url} target="_blank" rel="noopener noreferrer">
+              Open {resource.title}
+              <span className="rk-sr"> (opens in a new tab)</span>
+            </a>
+          </p>
+        )
       ) : null}
     </article>
   );
