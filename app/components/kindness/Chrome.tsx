@@ -102,8 +102,9 @@ export function CornerButton() {
 
 /** Top links: three side doors that scroll away with the hero. */
 export function TopLinks() {
-  const { society, problem, mlai } = chrome.topLinks;
+  const { enter, society, problem, mlai } = chrome.topLinks;
   const links = [
+    { ...enter, href: enter.href, variant: "enter" as const },
     sections.crew.show ? { ...society, href: society.href, variant: undefined } : null,
     problem.href ? { ...problem, href: problem.href, variant: undefined } : null,
     mlai.href ? { ...mlai, href: mlai.href, variant: "quiet" as const } : null,

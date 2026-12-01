@@ -130,6 +130,8 @@ export const chrome = {
   cornerButton: "FREE TICKET",
   /** Each top link: label, arrow glyph, resting tilt in degrees (Top links). */
   topLinks: {
+    /** Into the signed-in area: sign in, register a team, get the briefs. */
+    enter: { label: "ENTER THE HACKATHON", arrow: "→", rot: 1, href: "/kindness/app" },
     society: { label: "BRING YOUR SOCIETY", arrow: "↗", rot: -2, href: "#crew" },
     /** No destination yet, so this chip is not rendered. */
     problem: { label: "GOT A PROBLEM TO SOLVE?", arrow: "↗", rot: 1.5, href: facts.pitchProblemUrl },
