@@ -65,7 +65,7 @@ const footerNavigation = {
 };
 
 const footerBrandImage =
-  "https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/MLAI_Logo%20(1).png?alt=media&token=00b60b5c-0aae-4f08-b970-f3d773699a66";
+  "/press-kit/footer-kangaroo.png";
 
 export default function Events() {
   return (
@@ -175,7 +175,7 @@ export default function Events() {
               <div className="flex justify-center items-center order-1 sm:order-2">
                 <img
                   className="h-auto w-20 sm:w-24"
-                  src="https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/committee-photos%2Ftext_logo.png?alt=media&token=0857f467-d3f9-4dbe-aad0-7a7331295100"
+                  src="/press-kit/text-logo.png"
                   alt="MLAI text logo"
                 />
               </div>

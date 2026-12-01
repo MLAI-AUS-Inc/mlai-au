@@ -30,6 +30,10 @@ export function createWebsiteWorker(render: RenderRequest, getCache: () => Homep
         const asset = await env.ASSETS.fetch(new Request(new URL(documentAssetPath(route), url.origin), { method: request.method }));
         if (asset.status === 200) {
           const headers = new Headers({ "Content-Type": "text/html; charset=utf-8", "X-MLAI-Document-Render": "complete", "X-MLAI-Revision": revision });
+          if (route === "/join") {
+            headers.set("Cache-Control", "no-store");
+            headers.set("Referrer-Policy", "no-referrer");
+          }
           return new Response(request.method === "HEAD" ? null : asset.body, { headers });
         }
       }
