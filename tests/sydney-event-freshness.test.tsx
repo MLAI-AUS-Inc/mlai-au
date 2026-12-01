@@ -26,9 +26,9 @@ test("all eight reviewed groups retain event-specific source records", () => {
   expect(new Set(sessions.map(e => e.id)).size).toBe(12);
   for (const e of sessions) {
     expect(e.sourceUrl.startsWith("https://")).toBe(true);
-    expect(["2026-09-10", "2026-10-29"]).toContain(e.checkedAt.slice(0, 10));
+    expect(["2026-09-10", "2026-10-29", "2026-12-01"]).toContain(e.checkedAt.slice(0, 10));
     expect(Date.parse(e.reviewAfter)).toBeGreaterThan(Date.parse(e.checkedAt));
-    expect(sydneyEventStatus(e, now)).not.toBe("unknown");
+    expect(sydneyEventStatus(e, Math.max(now, Date.parse(e.checkedAt)))).not.toBe("unknown");
   }
 });
 
@@ -37,7 +37,7 @@ test("past source labels cannot create current matches", () => {
     expect(sydneyEventStatus(get(id), now)).toBe("past");
     expect(currentSydneySessions(now).map(e => e.id)).not.toContain(id);
   }
-  expect(currentSydneySessions(now)).toHaveLength(5);
+  expect(currentSydneySessions(now)).toHaveLength(4);
 });
 
 test("conflicting finish times stop matches at the earliest published finish", () => {
@@ -83,7 +83,7 @@ test("source expiry applies even to distant future events; passed dates remain h
 
 test("free, format and goal are all eligibility filters, not just ranking bonuses", () => {
   expect(selectSydneySessions({ now, cost: "free", preference: "online" }).map(e => e.id)).toEqual(["sydney-ai-october"]);
-  expect(selectSydneySessions({ now, cost: "free", preference: "sydney", goal: "build" }).map(e => e.id)).toEqual(["sydney-hackathon"]);
+  expect(selectSydneySessions({ now: Date.parse("2026-12-01T01:00:00Z"), cost: "free", preference: "sydney", goal: "build" }).map(e => e.id)).toEqual(["sydney-hackathon"]);
   expect(selectSydneySessions({ now, cost: "paid", preference: "online" }).map(e => e.id)).toEqual(["ai-engineer-sydney"]);
   expect(selectSydneySessions({ now, preference: "melbourne" })).toEqual([]);
   expect(selectSydneySessions({ now, goal: "web" }).map(e => e.id)).toEqual([]);
@@ -101,7 +101,10 @@ test("preference and filter parsers reject duplicate or inherited keys", () => {
 
 test("server rendering uses the same source status in finder and table; metadata is aligned", () => {
   const html = render(<Article.default />);
-  expect(html).toContain('data-sydney-match="sydney-hackathon"');
+  expect(html).not.toContain('data-sydney-match="sydney-hackathon"');
+  const updated = render(<Article.default />, "", "2026-12-01T01:00:00Z");
+  expect(updated).toContain('data-sydney-match="sydney-hackathon"');
+  expect(updated).toContain("No Sydney travel required");
   expect(html).toContain('data-sydney-source="gdg-september" data-date-status="past"');
   expect(html).toContain('data-sydney-source="cursor-august" data-date-status="past"');
   expect(html).toContain('method="get"');

@@ -29,10 +29,10 @@ export const facts = {
   /** ISO dates with the Melbourne and Sydney summer offset. */
   fridayDate: "2026-12-04",
   saturdayDate: "2026-12-05",
-  grandFinalDate: "2026-12-07",
+  showcaseDate: "2026-12-07",
   /** Optional countdown clock. Keep disabled on the statically published page. */
   fridayStartAt: null as string | null,
-  /** Confirmed shared onboarding kickoff, not the later challenge reveal. */
+  /** Confirmed in-person onboarding kickoff, not the later challenge reveal. */
   fridayKickoffAt: "2026-12-04T18:30:00+11:00",
   /** Confirmed attendee venues. */
   venues: {
@@ -74,7 +74,7 @@ export const phase = {
 export const meta = {
   title: "Hacks of Kindness: build in one day for a for-purpose business",
   description:
-    "A free hackathon in Sydney, Melbourne and online, 4 to 5 December 2026. Build with tech and AI for a for-purpose business. See your track’s attendee guide.",
+    "A free hackathon: Friday 4 Dec in Sydney and Melbourne only, Saturday 5 Dec in Sydney, Melbourne and online. Build for a for-purpose business.",
   image: "https://mlai.au/kindness/social-card.jpg",
   imageAlt:
     "Hacks of Kindness: Roo the kangaroo in pixel sunglasses over a teal hand-lettered wordmark. Sydney and Melbourne, 4 to 5 December 2026. Free.",
@@ -166,9 +166,9 @@ export const hero = {
     lines: [
       "Free. Meals provided in person. Places are limited.",
       "For-purpose businesses bring real problems. You bring your laptop.",
-      "Finalists pitch on stage at AI Engineer Sydney on Mon 7 Dec.",
+      "Semi-finals and finals are on Sat 5 Dec. Three winning teams’ videos are shown at AI Engineer Sydney on Mon 7 Dec.",
     ],
-    teamNotice: "Team formation on Friday 4 Dec is in person only, in Sydney or Melbourne. Virtual ticket holders who need team help can find email instructions in the attendee guide.",
+    teamNotice: "Friday’s program and team formation are in person only, in Sydney or Melbourne. There is no online program on Friday. Virtual ticket holders who need team help can find email instructions in the attendee guide.",
     stepByStep: { label: "Times, venues and tracks", arrow: "↓", href: "#kindness-schedule" },
     slack: { label: "Join the Slack", arrow: "→", href: facts.slackUrl },
   },
@@ -208,14 +208,14 @@ export const whatsInIt = {
     countTo: null as number | null,
   },
   ribbon: {
-    /** The chip above the line: the grand final's date (facts.grandFinalDate). Empty string removes it. */
+    /** The chip above the line: the video showcase date (facts.showcaseDate). Empty string removes it. */
     lead: "MON 7 DEC",
-    line: "FINALISTS PITCH TO 800 AT AI ENGINEER SYDNEY",
+    line: "WINNERS’ VIDEOS ON STAGE AT AI ENGINEER SYDNEY",
   },
   perks: [
-    { text: "A ticket to AI Engineer Sydney for every finalist." },
+    { text: "Three winning teams are announced on Saturday 5 Dec, after the semi-finals and finals." },
     {
-      text: "Your build in front of 800 engineers, founders and AI leaders, plus a livestream audience. At least one person from every finalist team must be in Sydney in person to pitch, including Melbourne and online teams.",
+      text: "Winners record a short video on Sunday and submit it for the conference. Their videos are shown on stage on Monday 7 Dec to 800 engineers, founders and AI leaders, plus a livestream audience. No one needs to travel to Sydney. Winners who can be in Sydney are welcome to attend.",
     },
     {
       text: "Prizes from our partners.",
@@ -286,7 +286,7 @@ export const whatYouDo = {
     {
       n: "01",
       title: "HEAR THE BRIEF",
-      body: "Friday onboarding starts at 6:30 pm AEDT, in person or online. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
+      body: "Friday doors open at 5:30 pm AEDT, with onboarding from 6:30 pm in Sydney and Melbourne only. There is no online program on Friday. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
       /** The "●" is drawn by CSS (a pinging dot); only the words are rendered. */
       badge: "● REAL PROBLEM" as string | null,
       art: { src: "/kindness/card-brief.webp", alt: "", width: 720, height: 482 },
@@ -294,14 +294,14 @@ export const whatYouDo = {
     {
       n: "02",
       title: "BUILD THE FIX",
-      body: "Saturday from 9:00 am AEDT. Ship something small that works, with mentors and technical support.",
+      body: "Saturday starts at 9:00 am AEDT. The 9:30 am opening briefing is live in Sydney and streamed into Melbourne and online. Build with mentors and technical support.",
       badge: null as string | null,
       art: { src: "/kindness/card-build.webp", alt: "", width: 720, height: 481 },
     },
     {
       n: "03",
       title: "HAND IT OVER",
-      body: "Demo it, get judged, and leave it with the people who will use it.",
+      body: "Every team pitches through an online meeting room, whether on site or remote. Semi-finals and finals are on Saturday. Leave your build with the people who will use it.",
       badge: null as string | null,
       art: { src: "/kindness/card-handover.webp", alt: "", width: 720, height: 572 },
     },
@@ -334,7 +334,7 @@ export const briefs = {
   ],
   causeAreaLabel: "CAUSE AREA",
   stamp: "SEALED",
-  grand: ["GRAND FINAL", "MON 7 DEC", "AI ENGINEER SYDNEY"],
+  grand: ["WINNERS’ VIDEOS", "MON 7 DEC", "AI ENGINEER SYDNEY"],
   /**
    * Countdown to the Friday evening opening (facts.fridayStartAt). With a time
    * set, the line reads "> briefs open in 18d 04h 12m_", computed when the page
@@ -380,8 +380,11 @@ const inPersonDays = [
   },
   {
     date: facts.saturdayDate, title: "Saturday 5 December",
-    entries: [{ at: "09:00", time: "9:00 am", activity: "Doors open" }],
-    body: "Build with mentors and technical support. Lunch and early dinner are provided, followed by submissions, demos and judging, then a drink and time to unwind.",
+    entries: [
+      { at: "09:00", time: "9:00 am", activity: "Doors open" },
+      { at: "09:30", time: "9:30 am", activity: "Opening briefing, live in Sydney and streamed into Melbourne and online" },
+    ],
+    body: "Build with mentors and technical support. Lunch and early dinner are provided. Every team pitches its semi-final on Google Meet: a 3-minute pitch followed by 4–5 minutes of questions, whether on site or remote. Semi-finals and finals happen on Saturday 5 Dec, with the three winning teams announced on the day. Then enjoy a drink and time to unwind.",
   },
 ];
 
@@ -430,7 +433,7 @@ export const hopIn = {
         name: "Join the Slack and say g'day.",
         link: { label: "Join the Slack", arrow: "→", href: facts.slackUrl },
       },
-      { name: "Friday night: get onboarded", time: facts.fridayKickoffAt },
+      { name: "Friday night: get onboarded in Sydney or Melbourne", time: facts.fridayKickoffAt },
       {
         name: "Start your challenge on Friday night.",
         detail: "challenges are revealed at the end of team formation; virtual ticket holders can find team-help email instructions in the attendee guide",
@@ -458,10 +461,10 @@ export const hopIn = {
     eyebrow: "THE WEEKEND",
     /** `when` is split on " · " into the day and the part of day; `date` feeds the time element. */
     days: [
-      { when: "FRI 4 DEC · EVENING", what: "BRIEFS + ONBOARDING", date: facts.fridayDate },
+      { when: "FRI 4 DEC · EVENING", what: "IN-PERSON TEAM FORMATION + BRIEFS", date: facts.fridayDate },
       { when: "SAT 5 DEC · DAY", what: "BUILD WITH SUPPORT", date: facts.saturdayDate },
-      { when: "SAT 5 DEC · LATER", what: "SUBMISSIONS + JUDGING", date: facts.saturdayDate },
-      { when: "MON 7 DEC", what: "FINALISTS ON THE BIG STAGE", date: facts.grandFinalDate },
+      { when: "SAT 5 DEC · LATER", what: "SEMI-FINALS + FINALS", date: facts.saturdayDate },
+      { when: "MON 7 DEC", what: "WINNERS’ VIDEOS ON STAGE", date: facts.showcaseDate },
     ],
     schedule: {
       title: "Times, venues and tracks",
@@ -479,7 +482,7 @@ export const hopIn = {
         revealEmphasis: "Challenges are revealed at the end of team formation on Friday night",
         revealAfter: ", so you can start working on them straight away.",
       },
-      fridayNote: "Friday is optional if you already have a team, but encouraged for onboarding and meeting mentors. Online onboarding still happens on Friday.",
+      fridayNote: "Friday’s program is in Sydney and Melbourne only. There is no online program on Friday. In-person Friday attendance is optional if you already have a team, but encouraged for onboarding and meeting mentors.",
       tracks: [
         { id: "sydney", title: "Sydney", venue: facts.venues.sydney, days: inPersonDays, bring: "Bring your laptop, charger, ideas and your team if you already have one." },
         { id: "melbourne", title: "Melbourne", venue: facts.venues.melbourne, days: inPersonDays, bring: "Bring your laptop, charger, ideas and your team if you already have one." },
@@ -490,21 +493,24 @@ export const hopIn = {
           days: [
             {
               date: facts.fridayDate, title: "Friday 4 December",
-              entries: [{ at: "18:30", time: "6:30 pm", activity: "Kickoff" }],
-              body: "Join the Friday onboarding. There’s no online team formation. For team help, see the email instructions above. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
+              entries: [],
+              body: "There is no online program on Friday. For team help, see the email instructions above. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
             },
             {
               date: facts.saturdayDate, title: "Saturday 5 December",
-              entries: [{ at: "09:00", time: "9:00 am", activity: "Start" }],
-              body: "Build with mentors and technical support, followed by submissions and judging. Online teams pitch to judges via Google Meet.",
+              entries: [
+                { at: "09:00", time: "9:00 am", activity: "Start" },
+                { at: "09:30", time: "9:30 am", activity: "Opening briefing streamed live from Sydney" },
+              ],
+              body: "Build with mentors and technical support, followed by submissions and judging. Every team pitches its semi-final on Google Meet: a 3-minute pitch followed by 4–5 minutes of questions. Semi-finals and finals happen on Saturday 5 Dec, with the three winning teams announced on the day.",
             },
           ],
           bring: "Bring your laptop with a working mic and camera, plus your ideas.",
         },
       ],
       monday: {
-        title: "Monday 7 December: AI Engineer Sydney",
-        body: "Finalists pitch in front of 800 engineers, founders and AI leaders, plus a livestream audience. At least one person from each finalist team must be in Sydney in person to pitch, including Melbourne and online teams.",
+        title: "Monday 7 December: winners’ video showcase",
+        body: "The three winning teams are announced after Saturday’s semi-finals and finals. Winners record a short video on Sunday and submit their video pitches for AI Engineer Sydney. Their videos are shown on stage on Monday 7 December in front of 800 engineers, founders and AI leaders, plus a livestream audience. No one needs to travel to Sydney. Winners who can be in Sydney are welcome to attend.",
       },
       help: "For dietary requirements or cancellation, check your registration email.",
     },
@@ -536,7 +542,7 @@ export const faq = {
     },
     {
       q: "Do I need to attend Friday?",
-      a: "Friday is optional if you already have a team, but encouraged for onboarding and meeting mentors. Kickoff is at 6:30 pm AEDT in Sydney, Melbourne and online. In-person arrivals start at 5:30 pm AEDT. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
+      a: "Friday’s program is in Sydney and Melbourne only, with doors at 5:30 pm and kickoff at 6:30 pm AEDT. There is no online program on Friday. In-person Friday attendance is optional if you already have a team, but encouraged for onboarding and meeting mentors. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
     },
     {
       q: "What does it cost?",
@@ -552,8 +558,12 @@ export const faq = {
       a: null as string | null,
     },
     {
+      q: "How do teams pitch?",
+      a: "All teams pitch through an online meeting room, whether on site or remote. Every team pitches its semi-final on Google Meet: a 3-minute pitch followed by 4–5 minutes of questions. Semi-finals and finals happen on Saturday 5 Dec. The opening briefing is at 9:30 am AEDT, live in Sydney and streamed into Melbourne and online, after 9:00 am doors or start.",
+    },
+    {
       q: "What happens after Saturday?",
-      a: "Finalists pitch on stage at AI Engineer Sydney on Monday 7 December. At least one person from each finalist team must be in Sydney in person to pitch, including Melbourne and online teams. The audience includes 800 engineers, founders and AI leaders, plus a livestream audience. Everyone's build goes home with the for-purpose business that it was made for.",
+      a: "Semi-finals and finals happen on Saturday 5 Dec, and the three winning teams are announced on the day. Winners record a short video on Sunday and submit their video pitches for the conference. Their videos are shown on stage at AI Engineer Sydney on Monday 7 December. No one needs to travel to Sydney. Winners who can be in Sydney are welcome to attend. Everyone's build goes home with the for-purpose business that it was made for.",
     },
   ] as Array<{ q: string; a: string | null; extra?: string | null }>,
   ask: {

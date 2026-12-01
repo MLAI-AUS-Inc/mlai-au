@@ -13,6 +13,7 @@ const VALID_STATIC_ROUTES = new Set([
   "/events",
   "/founder-tools/start",
   "/hackathons",
+  "/kindness",
   "/healthhack",
   "/medhack",
   "/mlai-studio",

@@ -14,13 +14,17 @@ test('Kindness timetable is readable from the ticket entry point and keeps exist
   await schedule.scrollIntoViewIfNeeded();
   await expect(schedule.getByRole('heading', { name: 'Times, venues and tracks' })).toBeVisible();
   await expect(schedule.locator('.rk-schedule__track')).toHaveCount(3);
-  await expect(schedule.locator('.rk-schedule__entry')).toHaveCount(8);
+  await expect(schedule.locator('.rk-schedule__entry')).toHaveCount(10);
   await expect(schedule).toContainText('All times are AEDT');
   await expect(schedule).toContainText('CB02.06.150');
   await expect(schedule).toContainText('121 King St');
   await expect(schedule).toContainText('5:30 pm AEDT');
   await expect(schedule).toContainText('6:30 pm AEDT');
   await expect(schedule).toContainText('9:00 am AEDT');
+  await expect(schedule).toContainText('9:30 am AEDT');
+  await expect(schedule).toContainText('There is no online program on Friday');
+  await expect(schedule).toContainText('3-minute pitch followed by 4–5 minutes of questions');
+  await expect(schedule.locator('.rk-schedule__track').last().locator('time[datetime^="2026-12-04"]')).toHaveCount(0);
   const virtual = schedule.locator('#kindness-virtual-tickets');
   await expect(virtual.getByRole('heading', { name: 'Virtual tickets & team formation' })).toBeVisible();
   await expect(virtual).toContainText('There’s no online team formation.');
@@ -31,8 +35,8 @@ test('Kindness timetable is readable from the ticket entry point and keeps exist
   await email.click({ trial: true }); // Verify clickability without launching a mail client.
   await email.focus();
   await expect(email).toBeFocused();
-  await expect(schedule).toContainText('including Melbourne and online teams');
-  await expect(page.locator('.rk-where__team')).toContainText('Team formation on Friday 4 Dec is in person only');
+  await expect(schedule).toContainText('No one needs to travel to Sydney');
+  await expect(page.locator('.rk-where__team')).toContainText('Friday’s program and team formation are in person only');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Sydney, Melbourne and online/);
   const heroOverflow = await page.locator('.rk-where').evaluate(element =>
     [...element.querySelectorAll('p')].filter(row => row.scrollWidth > row.clientWidth + 1).map(row => row.textContent));
@@ -46,6 +50,8 @@ test('Kindness timetable is readable from the ticket entry point and keeps exist
   }));
   expect(overflow).toEqual({ page: false, rows: [] });
   await expect(page.locator('.rk-weekend__days time[datetime="2026-12-07"]')).toBeVisible();
+  await expect(page.locator('.rk-schedule__monday')).toContainText('record a short video on Sunday');
+  await expect(page.getByRole('link', { name: 'Register your team', exact: false })).toHaveAttribute('href', '/kindness/app/team');
   await expect(page.getByRole('link', { name: 'FREE TICKET', exact: true })).toHaveAttribute('href', 'https://luma.com/n6q3mp7y');
   const question = page.locator('#faq summary').first();
   await question.focus();
