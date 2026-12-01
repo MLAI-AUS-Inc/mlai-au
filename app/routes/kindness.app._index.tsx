@@ -1,0 +1,89 @@
+import { data, Link, useLoaderData } from "react-router";
+import type { Route } from "./+types/kindness.app._index";
+import { ResourceCard, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
+import { requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
+import { getCurrentTeam, getResources, type KindnessResource } from "~/lib/kindness-app/teams.server";
+import { isInfo, isReleased } from "~/lib/kindness-app/resources";
+
+export const headers: Route.HeadersFunction = kindnessHeaders;
+export const meta: Route.MetaFunction = () => kindnessAppMeta("Home");
+
+const INFO_CATEGORIES = ["schedule", "judging"] as const;
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { ctx, user } = await requireUser(request);
+  const [team, all] = await Promise.all([
+    getCurrentTeam(ctx).catch(() => null),
+    getResources(ctx).catch((): KindnessResource[] => []),
+  ]);
+  const resources = all.filter(item => isReleased(item));
+  const byCategory = (category: string) => resources.filter(item => (item.category || "").toLowerCase() === category);
+  return data(
+    {
+      firstName: user.first_name || null,
+      team: team ? { name: team.team_name, code: team.code, members: team.member_count } : null,
+      sections: INFO_CATEGORIES.map(category => ({ category, items: byCategory(category) })),
+      briefCount: resources.filter(item => !isInfo(item)).length,
+    },
+    { headers: responseHeaders(ctx) },
+  );
+}
+
+const TITLES: Record<(typeof INFO_CATEGORIES)[number], string> = {
+  schedule: "Schedule",
+  judging: "Judging",
+};
+
+export default function KindnessAppHome() {
+  const { firstName, team, sections, briefCount } = useLoaderData<typeof loader>();
+  return (
+    <>
+      <div>
+        <h1 className="ka-title">{firstName ? `G'day, ${firstName}` : "G'day"}</h1>
+        <p className="ka-lede">Everything for the weekend in one place: your team, the schedule, judging and the briefs.</p>
+      </div>
+
+      <section className="ka-card" aria-labelledby="team-status">
+        <p className="ka-eyebrow">Your team</p>
+        {team ? (
+          <>
+            <h2 id="team-status">{team.name}</h2>
+            <p>
+              {team.members} {team.members === 1 ? "member" : "members"}. Team code <strong>{team.code}</strong>: share it so
+              teammates can ask to join.
+            </p>
+            <Link className="ka-link" to="/kindness/app/team">Manage your team</Link>
+          </>
+        ) : (
+          <>
+            <h2 id="team-status">You're not on a team yet</h2>
+            <p>Once your team has formed, one person registers it here and the rest join with the team code.</p>
+            <Link className="rk-btn rk-btn--small" to="/kindness/app/team">
+              <span className="rk-btn__label">Register your team</span>
+            </Link>
+          </>
+        )}
+      </section>
+
+      <section className="ka-card" aria-labelledby="briefs-status">
+        <p className="ka-eyebrow">The briefs</p>
+        <h2 id="briefs-status">{briefCount ? `${briefCount} released` : "Not released yet"}</h2>
+        <p>
+          {briefCount
+            ? "Read the briefs and watch the videos from each for-purpose business."
+            : "Challenges are revealed at the end of team formation on Friday night. They'll appear here the moment they're released."}
+        </p>
+        <Link className="ka-link" to="/kindness/app/briefs">Go to the briefs</Link>
+      </section>
+
+      {sections.map(section =>
+        section.items.length ? (
+          <section key={section.category} className="ka-section" aria-labelledby={`info-${section.category}`}>
+            <h2 className="ka-section-title" id={`info-${section.category}`}>{TITLES[section.category]}</h2>
+            {section.items.map(item => <ResourceCard key={item.id} resource={item} />)}
+          </section>
+        ) : null,
+      )}
+    </>
+  );
+}

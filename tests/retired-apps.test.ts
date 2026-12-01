@@ -40,6 +40,14 @@ test("retired actions never execute or redirect their body", () => {
     expect(incoming(path, "POST")!.headers.has("Location")).toBe(false);
   }
 });
+test("only Hacks of Kindness sign-in links are verified on the website", () => {
+  expect(incoming("/verify-email?token=private&app=kindness&next=/kindness/app")).toBeNull();
+  for (const path of ["/verify-email?token=private&app=watt-the-hack", "/verify-email?token=private&app=KINDNESS", "/verify-email?app=community-chat&token=private"]) {
+    expect(incoming(path)!.headers.get("Location")).toBe(chat);
+  }
+  expect(incoming("/verify-email?token=private&app=kindness", "POST")!.status).toBe(410);
+  for (const path of ["/kindness/app", "/kindness/app/team", "/kindness/login"]) expect(incoming(path)).toBeNull();
+});
 test("public landing pages and similar names are untouched", () => {
   for (const path of ["/healthhack", "/founder-tools/start", "/vibe-raising/", "/events", "/articles", "/esafety-guide", "/hospital/application"]) expect(incoming(path)).toBeNull();
 });

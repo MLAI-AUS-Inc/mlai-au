@@ -21,6 +21,15 @@ export default [
   route("/roo/topup", "routes/roo.topup.tsx"),
   route("/mentors", "routes/mentors.tsx"),
   route("/kindness", "routes/kindness.tsx"),
+  // Hacks of Kindness signed-in area: the only website routes that read the member session.
+  route("/kindness/login", "routes/kindness.login.tsx"),
+  route("/kindness/logout", "routes/kindness.logout.tsx"),
+  route("/verify-email", "routes/kindness.verify-email.tsx"),
+  route("/kindness/app", "routes/kindness.app.tsx", [
+    index("routes/kindness.app._index.tsx"),
+    route("team", "routes/kindness.app.team.tsx"),
+    route("briefs", "routes/kindness.app.briefs.tsx"),
+  ]),
   route("/rhok", "routes/article-link-cleanups.tsx", { id: "cleanup-rhok" }),
   route("/hacks-of-kindness", "routes/article-link-cleanups.tsx", { id: "cleanup-hacks-of-kindness" }),
   route("/&", "routes/article-link-cleanups.tsx", { id: "cleanup-root-ampersand" }),

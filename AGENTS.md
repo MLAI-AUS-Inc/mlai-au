@@ -27,6 +27,13 @@ Keep member sign-in and Pulse on MLAI Chat. This site serves public pages and
 does not create or refresh member sessions. Preserve legacy handoffs in
 `workers/retired-apps.ts`, including non-replay of old form submissions.
 Add public document paths to the static build allowlist when introducing a page.
+
+**Temporary exception: Hacks of Kindness (December 2026).** `/kindness/app`,
+`/kindness/login`, `/kindness/logout` and `/verify-email?app=kindness` read and
+refresh the member session through `app/lib/kindness-app/backend.server.ts` so
+teams can register and see timed briefs. Keep session code inside those routes,
+keep them out of the static allowlist and sitemap, and retire them after the
+event the same way #1904 retired the other signed-in apps.
 ## Public website boundary
 
 Keep member sign-in and Pulse on MLAI Chat. This site serves public pages and

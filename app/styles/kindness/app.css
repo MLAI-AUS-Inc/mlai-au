@@ -1,0 +1,320 @@
+/* Hacks of Kindness signed-in area (/kindness/app, /kindness/login, /verify-email).
+   Reuses the page tokens and shell (buttons, reset); everything here is .ka-*. */
+
+.ka-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ka-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px var(--rk-pad);
+  border-bottom: 2px solid var(--rk-cream);
+  background: var(--rk-ink);
+}
+
+.ka-brand {
+  font-family: var(--rk-shout);
+  font-size: clamp(20px, 3vw, 28px);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--rk-teal);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.ka-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ka-nav a {
+  font-family: var(--rk-display);
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--rk-cream);
+  text-decoration: none;
+  padding: 6px 10px;
+  border: 2px solid transparent;
+}
+
+.ka-nav a[aria-current="page"] {
+  border-color: var(--rk-teal);
+  color: var(--rk-teal);
+}
+
+.ka-nav a:focus-visible,
+.ka-link:focus-visible,
+.ka-plain-button:focus-visible {
+  outline: 3px solid var(--rk-yellow);
+  outline-offset: 2px;
+}
+
+.ka-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--rk-cream-soft);
+  min-width: 0;
+}
+
+.ka-who span {
+  overflow-wrap: anywhere;
+}
+
+.ka-main {
+  flex: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px var(--rk-pad) 72px;
+  display: grid;
+  gap: 28px;
+  align-content: start;
+}
+
+.ka-main--narrow {
+  max-width: 520px;
+  align-content: center;
+}
+
+.ka-title {
+  font-family: var(--rk-shout);
+  font-size: clamp(32px, 6vw, 52px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--rk-cream);
+  text-shadow: var(--rk-shadow-head);
+  margin-bottom: 14px;
+}
+
+.ka-lede {
+  color: var(--rk-cream-soft);
+  max-width: 60ch;
+}
+
+.ka-card {
+  background: var(--rk-cream);
+  color: var(--rk-ink);
+  border: 2px solid var(--rk-ink);
+  box-shadow: 6px 6px 0 var(--rk-teal);
+  padding: clamp(18px, 3vw, 28px);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ka-card h2,
+.ka-card h3 {
+  font-family: var(--rk-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.ka-card h2 { font-size: 22px; }
+.ka-card h3 { font-size: 18px; }
+
+.ka-card p { overflow-wrap: anywhere; }
+
+.ka-eyebrow {
+  font-family: var(--rk-mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--rk-ink-3);
+}
+
+.ka-body {
+  display: grid;
+  gap: 10px;
+  white-space: pre-line;
+}
+
+.ka-form {
+  display: grid;
+  gap: 12px;
+}
+
+.ka-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.ka-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.ka-field input,
+.ka-field select {
+  font: inherit;
+  font-weight: 500;
+  font-size: 16px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--rk-ink);
+  background: #fff;
+  color: var(--rk-ink);
+  border-radius: 0;
+}
+
+.ka-field input:focus-visible,
+.ka-field select:focus-visible {
+  outline: 3px solid var(--rk-blue);
+  outline-offset: 1px;
+}
+
+.ka-hint {
+  font-size: 14px;
+  color: var(--rk-ink-3);
+}
+
+.ka-notice {
+  color: var(--rk-ink);
+  border: 2px solid var(--rk-ink);
+  padding: 10px 12px;
+  font-weight: 700;
+}
+
+.ka-notice--error { background: #ffd6de; }
+.ka-notice--ok { background: #c8fff5; }
+
+.ka-code {
+  font-family: var(--rk-mono);
+  font-size: clamp(24px, 5vw, 36px);
+  font-weight: 700;
+  letter-spacing: .06em;
+  background: var(--rk-ink);
+  color: var(--rk-teal);
+  padding: 6px 14px;
+  justify-self: start;
+}
+
+.ka-list {
+  display: grid;
+  gap: 8px;
+}
+
+.ka-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rk-cream-2);
+  min-width: 0;
+}
+
+.ka-list li:first-child { border-top: 0; }
+
+.ka-person {
+  display: grid;
+  min-width: 0;
+}
+
+.ka-person small {
+  color: var(--rk-ink-3);
+  overflow-wrap: anywhere;
+}
+
+.ka-badge {
+  font-family: var(--rk-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: var(--rk-yellow);
+  border: 1.5px solid var(--rk-ink);
+  padding: 2px 6px;
+  margin-left: 6px;
+}
+
+.ka-link {
+  color: var(--rk-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.ka-main > .ka-lede .ka-link,
+.ka-top .ka-link {
+  color: var(--rk-teal);
+}
+
+.ka-plain-button {
+  font: inherit;
+  font-weight: 700;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ka-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--rk-ink);
+  border: 2px solid var(--rk-ink);
+}
+
+.ka-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ka-danger {
+  border-top: 2px dashed var(--rk-ink-3);
+  padding-top: 14px;
+}
+
+.ka-section {
+  display: grid;
+  gap: 16px;
+}
+
+.ka-section-title {
+  font-family: var(--rk-display);
+  font-weight: 700;
+  font-size: 24px;
+  text-transform: uppercase;
+  color: var(--rk-teal);
+}
+
+.ka-card .rk-btn {
+  justify-self: start;
+}
+
+@media (min-width: 640px) {
+  .ka-form--inline {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.ka-organiser {
+  box-shadow: 6px 6px 0 var(--rk-yellow);
+}

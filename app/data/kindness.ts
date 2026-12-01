@@ -130,6 +130,8 @@ export const chrome = {
   cornerButton: "FREE TICKET",
   /** Each top link: label, arrow glyph, resting tilt in degrees (Top links). */
   topLinks: {
+    /** Into the signed-in area: sign in, register a team, get the briefs. */
+    enter: { label: "ENTER THE HACKATHON", arrow: "→", rot: 1, href: "/kindness/app" },
     society: { label: "BRING YOUR SOCIETY", arrow: "↗", rot: -2, href: "#crew" },
     /** No destination yet, so this chip is not rendered. */
     problem: { label: "GOT A PROBLEM TO SOLVE?", arrow: "↗", rot: 1.5, href: facts.pitchProblemUrl },
@@ -360,7 +362,7 @@ export type HopInStep = {
   name: string;
   /** A second line in body type, continuing the same sentence (steps 2 and 6). */
   detail?: string;
-  /** Step 3's outlined link. Not rendered while `href` is null. */
+  /** An outlined link (Slack on step 3, team registration on step 5). Not rendered while `href` is null. */
   link?: { label: string; arrow: "→"; href: string | null };
   /** Step 4's time slot, an ISO instant. Not rendered while null. */
   time?: string | null;
@@ -429,7 +431,11 @@ export const hopIn = {
         link: { label: "Join the Slack", arrow: "→", href: facts.slackUrl },
       },
       { name: "Friday night: get onboarded", time: facts.fridayKickoffAt },
-      { name: "Start your challenge on Friday night.", detail: "challenges are revealed at the end of team formation; virtual ticket holders can find team-help email instructions in the attendee guide" },
+      {
+        name: "Start your challenge on Friday night.",
+        detail: "challenges are revealed at the end of team formation; virtual ticket holders can find team-help email instructions in the attendee guide",
+        link: { label: "Register your team", arrow: "→", href: "/kindness/app/team" },
+      },
       { name: "Saturday: build", detail: "with mentors and technical support, in person or online" },
       { name: "Demo, judging, handover." },
     ] as HopInStep[],

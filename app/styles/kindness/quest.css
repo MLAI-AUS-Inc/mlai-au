@@ -10,6 +10,12 @@
 .rk-page.rk-quest .rk-chip--outline {
   border-color: var(--rk-quest-border);
 }
+/* The way into the signed-in hackathon area reads first: filled with the theme accent. */
+.rk-page.rk-quest .rk-chip--enter {
+  background: var(--rk-quest-accent);
+  color: #fff;
+  border-color: var(--rk-ink);
+}
 .rk-page.rk-quest .rk-link {
   color: var(--rk-ink);
 }
@@ -60,6 +66,10 @@
 @media (hover: hover) {
   .rk-page.rk-quest .rk-chip:hover {
     color: var(--rk-quest-accent);
+  }
+  .rk-page.rk-quest .rk-chip--enter:hover {
+    background: var(--rk-ink);
+    color: #fff;
   }
   .rk-page.rk-quest .rk-link:hover {
     color: var(--rk-link-hover, var(--rk-quest-accent));

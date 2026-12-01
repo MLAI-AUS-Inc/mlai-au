@@ -132,16 +132,22 @@ function RunStep({ step, n }: { step: HopInStep; n: number }) {
           </p>
         ) : null}
         {step.link?.href ? (
-          <a
-            href={step.link.href}
-            className="rk-run-sheet__go"
-            target="_blank"
-            rel="noopener"
-            data-rk-cta="hop-in-runsheet-slack"
-          >
-            {step.link.label} <span aria-hidden="true">{step.link.arrow}</span>
-            <Sr> (opens in a new tab)</Sr>
-          </a>
+          step.link.href.startsWith("/") ? (
+            <a href={step.link.href} className="rk-run-sheet__go" data-rk-cta="hop-in-runsheet-team">
+              {step.link.label} <span aria-hidden="true">{step.link.arrow}</span>
+            </a>
+          ) : (
+            <a
+              href={step.link.href}
+              className="rk-run-sheet__go"
+              target="_blank"
+              rel="noopener"
+              data-rk-cta="hop-in-runsheet-slack"
+            >
+              {step.link.label} <span aria-hidden="true">{step.link.arrow}</span>
+              <Sr> (opens in a new tab)</Sr>
+            </a>
+          )
         ) : null}
       </div>
     </li>

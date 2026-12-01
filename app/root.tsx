@@ -79,7 +79,9 @@ export const links: Route.LinksFunction = () => [
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   // The Random Hacks of Kindness page owns its frame, rail and footer.
-  const isKindnessPage = location.pathname === "/kindness" || location.pathname.startsWith("/kindness/");
+  // /verify-email only renders for Hacks of Kindness sign-in; other apps are handed off to Chat.
+  const isKindnessPage = location.pathname === "/kindness" || location.pathname.startsWith("/kindness/")
+    || location.pathname === "/verify-email";
   const hideSiteChrome = isKindnessPage;
   // Eligibility is fixed for this document. A private-origin SPA visit must
   // never start recorders later just because it reaches a public screen.

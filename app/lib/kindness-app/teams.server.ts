@@ -1,0 +1,90 @@
+// Team and resource calls for Hacks of Kindness, against the shared generic
+// hackathon API (mlai-backend/generic_hackathons) under the `kindness` slug.
+import { callBackend, KINDNESS_SLUG, type BackendContext } from "./backend.server";
+
+export interface KindnessMember {
+  id: number;
+  /** Only shown to teammates and staff; null for anyone else. */
+  email: string | null;
+  full_name: string;
+  role: string;
+}
+
+export interface KindnessTeam {
+  id: number;
+  team_id: number;
+  code: string;
+  team_name: string;
+  member_count: number;
+  members: KindnessMember[];
+  leader_id?: number | null;
+}
+
+export interface KindnessJoinRequest {
+  id: number;
+  user: { id: number; full_name: string; email: string };
+  team_id: number;
+  team_name: string;
+  created_at: string;
+}
+
+export interface KindnessJoinRequests {
+  incoming: KindnessJoinRequest[];
+  outgoing: KindnessJoinRequest[];
+}
+
+export interface KindnessResource {
+  id: number;
+  title: string;
+  summary: string;
+  body?: string;
+  url?: string | null;
+  category?: string;
+  order: number;
+  release_at?: string | null;
+}
+
+function appPath(path: string) {
+  return `/api/v1/hackathons/${KINDNESS_SLUG}/app/${path}`;
+}
+
+export async function getCurrentTeam(ctx: BackendContext): Promise<KindnessTeam | null> {
+  return (await callBackend<KindnessTeam | null>(ctx, appPath("team/"))) ?? null;
+}
+
+export function getJoinRequests(ctx: BackendContext) {
+  return callBackend<KindnessJoinRequests>(ctx, appPath("team/requests/"));
+}
+
+export function getResources(ctx: BackendContext) {
+  return callBackend<KindnessResource[]>(ctx, appPath("resources/"));
+}
+
+export function createTeam(ctx: BackendContext, teamName: string) {
+  return callBackend(ctx, appPath("teams/"), { method: "POST", body: { team_name: teamName } });
+}
+
+export function requestToJoin(ctx: BackendContext, code: string) {
+  return callBackend(ctx, appPath("teams/join/"), { method: "POST", body: { code } });
+}
+
+export function answerJoinRequest(ctx: BackendContext, requestId: number, answer: "accept" | "reject" | "cancel") {
+  return callBackend(ctx, appPath(`team/requests/${requestId}/${answer}/`), { method: "POST", body: {} });
+}
+
+export function leaveTeam(ctx: BackendContext) {
+  return callBackend(ctx, appPath("team/leave/"), { method: "POST", body: {} });
+}
+
+export function transferLead(ctx: BackendContext, memberId: number) {
+  return callBackend(ctx, appPath("team/transfer-lead/"), { method: "POST", body: { member_id: memberId } });
+}
+
+export function disbandTeam(ctx: BackendContext) {
+  return callBackend(ctx, appPath("team/disband/"), { method: "POST", body: {} });
+}
+
+/** Staff only: release sealed resources now, by id or all at once. */
+export function releaseResources(ctx: BackendContext, target: { ids: number[] } | { all: true }) {
+  return callBackend<{ released: number }>(ctx, appPath("resources/release/"), { method: "POST", body: target });
+}
