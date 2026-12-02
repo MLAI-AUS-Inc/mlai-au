@@ -1,6 +1,7 @@
 // Team and resource calls for Hacks of Kindness, against the shared generic
 // hackathon API (mlai-backend/generic_hackathons) under the `kindness` slug.
 import { callBackend, KINDNESS_SLUG, type BackendContext } from "./backend.server";
+import { effectiveDeadline } from "./submissions";
 
 export interface KindnessMember {
   id: number;
@@ -108,4 +109,22 @@ export function createSubmission(ctx: BackendContext, input: { title: string; su
     method: "POST",
     body: { title: input.title, summary: input.summary, demo_url: input.videoUrl },
   });
+}
+
+export interface KindnessHackathon {
+  name: string;
+  slug: string;
+  submission_deadline: string | null;
+  submissions_closed: boolean;
+}
+
+/** Event details, including the admin-set submission deadline. */
+export function getHackathon(ctx: BackendContext) {
+  return callBackend<KindnessHackathon>(ctx, appPath(""));
+}
+
+/** The deadline to show and enforce: admin's if set, else the 3pm Saturday fallback. */
+export async function getSubmissionDeadline(ctx: BackendContext): Promise<string> {
+  const hackathon = await getHackathon(ctx).catch(() => null);
+  return effectiveDeadline(hackathon?.submission_deadline);
 }
