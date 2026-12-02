@@ -1,6 +1,7 @@
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/kindness.app._index";
-import { ResourceCard, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
+import { ResourceCard, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
+import { SUBMISSION_DEADLINE, isSubmissionOpen } from "~/lib/kindness-app/submissions";
 import { requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 import { getCurrentTeam, getResources, type KindnessResource } from "~/lib/kindness-app/teams.server";
 import { isInfo, isReleased } from "~/lib/kindness-app/resources";
@@ -24,6 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       team: team ? { name: team.team_name, code: team.code, members: team.member_count } : null,
       sections: INFO_CATEGORIES.map(category => ({ category, items: byCategory(category) })),
       briefCount: resources.filter(item => !isInfo(item)).length,
+      submissionsOpen: isSubmissionOpen(),
     },
     { headers: responseHeaders(ctx) },
   );
@@ -35,7 +37,7 @@ const TITLES: Record<(typeof INFO_CATEGORIES)[number], string> = {
 };
 
 export default function KindnessAppHome() {
-  const { firstName, team, sections, briefCount } = useLoaderData<typeof loader>();
+  const { firstName, team, sections, briefCount, submissionsOpen } = useLoaderData<typeof loader>();
   return (
     <>
       <div>
@@ -74,6 +76,19 @@ export default function KindnessAppHome() {
             : "Challenges are revealed at the end of team formation on Friday night. They'll appear here the moment they're released."}
         </p>
         <Link className="ka-link" to="/kindness/app/briefs">Go to the briefs</Link>
+      </section>
+
+      <section className="ka-card" aria-labelledby="submit-status">
+        <p className="ka-eyebrow">Submissions</p>
+        <h2 id="submit-status">
+          {submissionsOpen ? `Video due ${releaseFormat.format(new Date(SUBMISSION_DEADLINE))}` : "Submissions closed"}
+        </h2>
+        <p>
+          {submissionsOpen
+            ? "Upload your team's video to YouTube or Google Drive and submit the link. You can resubmit until the deadline."
+            : "Thanks for building. Your team's latest submission is the one we'll judge."}
+        </p>
+        <Link className="ka-link" to="/kindness/app/submit">Go to submissions</Link>
       </section>
 
       {sections.map(section =>

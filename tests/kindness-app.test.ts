@@ -10,6 +10,7 @@ import {
 import { youtubeEmbedUrl } from "../app/lib/kindness-app/youtube";
 import { isInfo, isPdfLink, isReleased } from "../app/lib/kindness-app/resources";
 import { isPrivateSearchPath } from "../app/lib/response-indexing-policy";
+import { isSubmissionOpen, normaliseVideoLink } from "../app/lib/kindness-app/submissions";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -131,4 +132,21 @@ test("PDF links are recognised, including private storage links", () => {
   expect(isPdfLink("https://firebasestorage.googleapis.com/v0/b/bucket/o/generic-hackathons%2Fkindness%2Fresources%2Fabc%2Fpausentry.pdf?alt=media&token=t")).toBe(true);
   expect(isPdfLink("https://example.com/brief.PDF")).toBe(true);
   for (const link of [null, "", "https://youtu.be/abc", "not a url", "https://example.com/pdf"]) expect(isPdfLink(link)).toBe(false);
+});
+
+test("submissions close at 3pm AEDT on Saturday 5 Dec", () => {
+  const deadline = Date.parse("2026-12-05T04:00:00Z");
+  expect(isSubmissionOpen(deadline - 1)).toBe(true);
+  expect(isSubmissionOpen(deadline)).toBe(false);
+  expect(isSubmissionOpen(deadline + 60_000)).toBe(false);
+});
+
+test("accepts shareable video links and rejects junk", () => {
+  expect(normaliseVideoLink(" https://youtu.be/dQw4w9WgXcQ ")).toBe("https://youtu.be/dQw4w9WgXcQ");
+  expect(normaliseVideoLink("https://drive.google.com/file/d/abc/view?usp=sharing")).toBe(
+    "https://drive.google.com/file/d/abc/view?usp=sharing",
+  );
+  for (const bad of [null, "", "youtu.be/abc", "javascript:alert(1)", "ftp://example.com/v.mp4", "https://localhost/x", `https://example.com/${"a".repeat(200)}`]) {
+    expect(normaliseVideoLink(bad)).toBeNull();
+  }
 });

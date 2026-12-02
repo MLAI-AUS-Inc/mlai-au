@@ -44,6 +44,15 @@ export interface KindnessResource {
   release_at?: string | null;
 }
 
+export interface KindnessSubmission {
+  id: number;
+  title: string;
+  summary: string;
+  demo_url?: string | null;
+  submitted_by?: { full_name?: string | null; email?: string | null } | null;
+  submitted_at: string;
+}
+
 function appPath(path: string) {
   return `/api/v1/hackathons/${KINDNESS_SLUG}/app/${path}`;
 }
@@ -87,4 +96,16 @@ export function disbandTeam(ctx: BackendContext) {
 /** Staff only: release sealed resources now, by id or all at once. */
 export function releaseResources(ctx: BackendContext, target: { ids: number[] } | { all: true }) {
   return callBackend<{ released: number }>(ctx, appPath("resources/release/"), { method: "POST", body: target });
+}
+
+/** Newest first. Empty when the user has no team. */
+export function getSubmissions(ctx: BackendContext) {
+  return callBackend<KindnessSubmission[]>(ctx, appPath("submissions/"));
+}
+
+export function createSubmission(ctx: BackendContext, input: { title: string; summary: string; videoUrl: string }) {
+  return callBackend<KindnessSubmission>(ctx, appPath("submissions/"), {
+    method: "POST",
+    body: { title: input.title, summary: input.summary, demo_url: input.videoUrl },
+  });
 }
