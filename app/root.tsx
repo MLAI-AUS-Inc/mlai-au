@@ -13,6 +13,7 @@ import Footer from "~/components/footer";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { trackPublicDocument } from "./lib/posthog";
 import SectionMarkers from "./components/SectionMarkers";
 import Sidebar from "./components/sidebar";
 import { DocumentMeta } from "~/lib/document-metadata";
@@ -119,6 +120,7 @@ export function Layout({ children }: { children: ReactNode }) {
     const payload = publicPageView(window.location.href, document.title);
     const gtag = (window as typeof window & { gtag?: (...args: unknown[]) => void }).gtag;
     if (payload) gtag?.("event", "page_view", payload);
+    return trackPublicDocument(import.meta.env.VITE_POSTHOG_PROJECT_TOKEN);
   }, [analyticsDocument, location.pathname]);
 
   useEffect(() => {

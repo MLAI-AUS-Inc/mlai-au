@@ -83,7 +83,7 @@ const sections: LegalSection[] = [
         type: "p",
         text: "We may collect IP address, browser type, device information, referral source, pages viewed, timestamps, product events, approximate location, cookies or similar identifiers, error diagnostics, logs and performance information.",
       },
-      { type: "p", text: "We may use analytics tools to understand website and product usage." },
+      { type: "p", text: "We may use analytics tools to understand website and product usage. When PostHog is enabled, we count views of eligible public MLAI pages, clicks through to the member portal, and openings of Member Home in the Chat browser. These counts use a temporary anonymous identifier and exclude message text and account details. You can turn off this PostHog collection by enabling Global Privacy Control or Do Not Track in your browser." },
       { type: "h3", text: "Community, event, workshop and volunteer information" },
       {
         type: "p",
