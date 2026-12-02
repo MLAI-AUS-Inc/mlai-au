@@ -1,0 +1,156 @@
+import { data, Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
+import type { Route } from "./+types/kindness.app.submit";
+import { Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
+import { BackendError, backendMessage, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
+import {
+  DEFAULT_SUMMARY,
+  MAX_TITLE_LENGTH,
+  SUBMISSION_DEADLINE,
+  isSubmissionOpen,
+  normaliseVideoLink,
+} from "~/lib/kindness-app/submissions";
+import { createSubmission, getCurrentTeam, getSubmissions, type KindnessSubmission } from "~/lib/kindness-app/teams.server";
+
+export const headers: Route.HeadersFunction = kindnessHeaders;
+export const meta: Route.MetaFunction = () => kindnessAppMeta("Submit");
+
+const MAX_SUMMARY_LENGTH = 300;
+const DEADLINE_LABEL = releaseFormat.format(new Date(SUBMISSION_DEADLINE));
+const CLOSED_MESSAGE = `Submissions closed at ${DEADLINE_LABEL}.`;
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { ctx } = await requireUser(request);
+  const [team, submissions] = await Promise.all([
+    getCurrentTeam(ctx).then(
+      value => ({ value, failed: false }),
+      (error: unknown) => {
+        console.warn("Kindness submit: team load failed", error instanceof BackendError ? error.status : error);
+        return { value: null, failed: true };
+      },
+    ),
+    getSubmissions(ctx).catch((): KindnessSubmission[] => []),
+  ]);
+  return data(
+    {
+      teamName: team.value?.team_name ?? null,
+      failed: team.failed,
+      open: isSubmissionOpen(),
+      latest: submissions[0] ?? null,
+      earlierCount: Math.max(0, submissions.length - 1),
+    },
+    { headers: responseHeaders(ctx) },
+  );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const { ctx } = await requireUser(request);
+  const form = await request.formData();
+  let result: { ok: string } | { error: string };
+  try {
+    if (!isSubmissionOpen()) throw new Error(CLOSED_MESSAGE);
+    const title = String(form.get("title") || "").trim();
+    if (!title) throw new Error("Give your project a name.");
+    if (title.length > MAX_TITLE_LENGTH) throw new Error(`Keep the project name under ${MAX_TITLE_LENGTH} characters.`);
+    const videoUrl = normaliseVideoLink(String(form.get("video_url") || ""));
+    if (!videoUrl) throw new Error("Paste the full link to your video, starting with https://");
+    const summary = String(form.get("summary") || "").trim().slice(0, MAX_SUMMARY_LENGTH) || DEFAULT_SUMMARY;
+    await createSubmission(ctx, { title, summary, videoUrl });
+    result = { ok: "Submitted. You can resubmit until the deadline: we judge your latest one." };
+  } catch (error) {
+    const message =
+      error instanceof BackendError ? backendMessage(error.data) : error instanceof Error ? error.message : null;
+    if (error instanceof BackendError) console.warn("Kindness submission failed", error.status);
+    result = { error: message || "Submission failed. Try again." };
+  }
+  return data(result, { headers: responseHeaders(ctx) });
+}
+
+function submitterName(submission: KindnessSubmission) {
+  return submission.submitted_by?.full_name || submission.submitted_by?.email || "a teammate";
+}
+
+export default function KindnessAppSubmit() {
+  const { teamName, failed, open, latest, earlierCount } = useLoaderData<typeof loader>();
+  const result = useActionData<typeof action>();
+  const busy = useNavigation().state !== "idle";
+
+  return (
+    <>
+      <div>
+        <h1 className="ka-title">Submit your video</h1>
+        <p className="ka-lede">
+          Due <strong>{DEADLINE_LABEL}</strong>. Anyone on your team can submit, and you can resubmit until the deadline:
+          we judge your latest submission.
+        </p>
+      </div>
+
+      {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
+      {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}
+
+      {latest ? (
+        <section className="ka-card" aria-labelledby="latest">
+          <p className="ka-eyebrow">Your latest submission</p>
+          <h2 id="latest">{latest.title}</h2>
+          {latest.summary && latest.summary !== DEFAULT_SUMMARY ? <p>{latest.summary}</p> : null}
+          {latest.demo_url ? (
+            <p>
+              <a className="ka-link" href={latest.demo_url} target="_blank" rel="noopener noreferrer">
+                {latest.demo_url}
+              </a>
+            </p>
+          ) : null}
+          <p className="ka-hint">
+            Submitted by {submitterName(latest)},{" "}
+            <time dateTime={latest.submitted_at}>{releaseFormat.format(new Date(latest.submitted_at))}</time>
+            {earlierCount ? `. Replaces ${earlierCount} earlier ${earlierCount === 1 ? "submission" : "submissions"}.` : "."}
+          </p>
+        </section>
+      ) : null}
+
+      {failed ? (
+        <section className="ka-card">
+          <h2>Something went wrong</h2>
+          <p>We couldn't load your team just now. Refresh the page to try again.</p>
+        </section>
+      ) : !open ? (
+        <section className="ka-card">
+          <h2>Submissions closed</h2>
+          <p>{latest ? `${CLOSED_MESSAGE} Your latest submission above is the one we'll judge.` : CLOSED_MESSAGE}</p>
+        </section>
+      ) : !teamName ? (
+        <section className="ka-card">
+          <h2>Join a team first</h2>
+          <p>Submissions are made by teams. Register your team or join one with its code, then come back here.</p>
+          <Link className="rk-btn rk-btn--small" to="/kindness/app/team">
+            <span className="rk-btn__label">Go to your team</span>
+          </Link>
+        </section>
+      ) : (
+        <section className="ka-card" aria-labelledby="submit">
+          <p className="ka-eyebrow">{teamName}</p>
+          <h2 id="submit">{latest ? "Resubmit" : "Submit"}</h2>
+          <p>
+            Upload your video to <strong>YouTube</strong> (set to Unlisted) or <strong>Google Drive</strong> (set
+            sharing to "Anyone with the link"), then paste the link here.
+          </p>
+          <Form method="post" className="ka-form" key={latest?.id ?? "new"}>
+            <label className="ka-field">
+              Project name
+              <input type="text" name="title" maxLength={MAX_TITLE_LENGTH} autoComplete="off" required />
+            </label>
+            <label className="ka-field">
+              Video link
+              <input type="url" name="video_url" placeholder="https://youtu.be/..." autoComplete="off" required />
+            </label>
+            <label className="ka-field">
+              One line on what you built (optional)
+              <input type="text" name="summary" maxLength={MAX_SUMMARY_LENGTH} autoComplete="off" />
+            </label>
+            <p className="ka-hint">Open the link in a private window first to check judges can watch it.</p>
+            <Button value="submit" disabled={busy}>{latest ? "Resubmit" : "Submit"}</Button>
+          </Form>
+        </section>
+      )}
+    </>
+  );
+}

@@ -29,6 +29,7 @@ export default [
     index("routes/kindness.app._index.tsx"),
     route("team", "routes/kindness.app.team.tsx"),
     route("briefs", "routes/kindness.app.briefs.tsx"),
+    route("submit", "routes/kindness.app.submit.tsx"),
   ]),
   route("/rhok", "routes/article-link-cleanups.tsx", { id: "cleanup-rhok" }),
   route("/hacks-of-kindness", "routes/article-link-cleanups.tsx", { id: "cleanup-hacks-of-kindness" }),
