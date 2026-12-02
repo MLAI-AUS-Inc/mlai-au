@@ -46,6 +46,14 @@ async function visit(path, privacySignal) {
       }
       return route.fulfill({ headers, json: { status: 1 } });
     }
+    // The homepage revalidates both public feeds after hydration. Supply a
+    // React Router single-fetch response with the same empty feeds as the build.
+    if (url.origin === origin && url.pathname === "/_root.data") {
+      return route.fulfill({
+        contentType: "text/x-script",
+        body: '[{"_1":2},"routes/_index",{"_3":4},"data",{"_5":6,"_7":8,"_9":8},"isEsafety",false,"events",[],"substackPosts"]\n',
+      });
+    }
     if (url.origin === origin && url.pathname === "/__manifest") return route.fulfill({ json: {} });
     if (url.origin === origin && request.isNavigationRequest()) {
       const file = url.pathname === "/" ? "index" : url.pathname.slice(1);
@@ -76,19 +84,29 @@ try {
     await page.close();
   }
 
-  const { page, events } = await visit("/community");
+  const { page, events } = await visit("/");
   const captured = name => events.filter(event => event.event === name);
   await expect.poll(() => captured("$pageview").length).toBe(1);
   await page.evaluate(() => {
     const button = document.createElement("button");
     button.id = "qa-private-attribute";
     button.style.cssText = "position:fixed;bottom:10px;right:10px;z-index:2147483647";
-    button.textContent = "qa-private-button-text";
+    button.textContent = "QA public button";
+    button.className = "rounded-full";
+    button.dataset.private = "qa-private-dataset";
     document.body.prepend(button);
     const form = document.createElement("form");
     form.innerHTML = '<input value="qa-private-input"><button type="button">qa-private-form-text</button>';
     form.style.cssText = "position:fixed;bottom:10px;left:10px;z-index:2147483647";
     document.body.prepend(form);
+    const container = document.createElement("div");
+    container.innerHTML = `<div data-clarity-mask>qa-private-worksheet</div>
+      <div data-ph-no-capture>qa-private-sensitive</div>
+      <div class="ph-mask">qa-private-masked</div>
+      <div contenteditable="true">qa-private-edit</div>
+      <a href="/verify?token=qa-private-link">Public link</a>
+      <img src="/press-kit/roo-mlai.png?token=qa-private-image">`;
+    document.body.append(container);
     console.log("qa-private-console");
   });
   await page.getByRole("button", { name: "qa-private-form-text" }).click();
@@ -111,7 +129,7 @@ try {
     assert.equal(e.endpoint, e.event === "$snapshot" ? "/s/" : "/e/");
     assert.equal(e.properties.$session_id, session);
     assert.equal(e.properties.surface, "website");
-    assert.equal(e.properties.public_path, "/community");
+    assert.equal(e.properties.public_path, "/");
     assert.equal(e.properties.token, projectToken);
     assert.equal(e.properties.$process_person_profile, false);
     assert.equal(e.properties.$geoip_disable, true);
@@ -120,7 +138,45 @@ try {
   assert.ok(frames.some(f => f.type === 2), "missing full DOM snapshot");
   const decoded = JSON.parse(JSON.stringify(events), expandReplay);
   const serialized = JSON.stringify(decoded);
-  for (const marker of ["attribute", "button-text", "input", "form-text", "console"]) {
+  const snapshots = decoded.filter(e => e.event === "$snapshot").flatMap(e => e.properties.$snapshot_data);
+  const full = snapshots.find(frame => frame.type === 2);
+  function* walk(node) {
+    yield node;
+    for (const child of node.childNodes ?? []) yield* walk(child);
+  }
+  const nodes = [...walk(full.data.node)];
+  const sponsor = nodes.find(n => n.tagName === "img" && n.attributes.src?.includes("/sponsor-logos/"));
+  assert.ok(nodes.some(n => n.type === 3 && n.textContent.includes("Become a sponsor")), "missing public homepage copy");
+  const styledLink = nodes.find(n => n.tagName === "a" && n.attributes.class?.split(" ").includes("font-semibold"));
+  assert.ok(styledLink, "missing rendering classes");
+  const css = nodes.find(n => n.tagName === "link" && n.attributes.rel === "stylesheet" && /\/assets\/.*\.css$/.test(n.attributes.href));
+  assert.ok(css, "missing replay stylesheet");
+  assert.ok(sponsor, "missing replay sponsor image");
+  // Reconstruct the recorded elements using only the stylesheet and image URLs
+  // in the snapshot. Missing assets or stripped classes must fail this check.
+  const playback = await browser.newPage();
+  for (const url of [css.attributes.href, sponsor.attributes.src]) {
+    assert.equal(new URL(url).origin, origin);
+    await playback.route(url, route => route.fulfill({ path: new URL(new URL(url).pathname.slice(1), assets).pathname }));
+  }
+  await playback.evaluate(({ sheet, image, classes }) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = sheet;
+    document.head.append(link);
+    const anchor = document.createElement("a");
+    anchor.className = classes;
+    document.body.append(anchor);
+    const logo = new Image();
+    logo.src = image;
+    document.body.append(logo);
+  }, { sheet: css.attributes.href, image: sponsor.attributes.src, classes: styledLink.attributes.class });
+  await expect.poll(() => playback.locator("a").evaluate(el => getComputedStyle(el).fontWeight)).toBe("600");
+  await expect.poll(() => playback.locator("img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await playback.close();
+  assert.ok(serialized.includes("QA public button"), "public DOM update missing from replay");
+  assert.ok(!JSON.stringify(click).includes("QA public button"), "click event included text");
+  for (const marker of ["attribute", "dataset", "input", "form-text", "console", "worksheet", "sensitive", "masked", "edit", "image", "link"]) {
     assert.ok(!serialized.includes("qa-private-" + marker), marker + " leaked");
   }
   // A full-document navigation on the website keeps the anonymous tab session.
@@ -128,7 +184,7 @@ try {
   await expect.poll(() => captured("$pageview").length).toBe(2);
   assert.equal(captured("$pageview")[1].properties.public_path, "/privacy");
   assert.equal(captured("$pageview")[1].properties.$session_id, session);
-  console.log("Verified automatic clicks, masked replay, portal navigation, tab session continuity and privacy exclusions.");
+  console.log("Verified public replay text, reconstructed CSS and logos, private-content exclusions, automatic clicks and portal navigation.");
 } finally {
   await browser.close();
 }
