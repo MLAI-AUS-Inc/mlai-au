@@ -141,6 +141,7 @@ export default function FounderExperimentLedger() {
 
   return (
     <section
+      data-ph-no-capture
       aria-labelledby="experiment-ledger-heading"
       className="not-prose my-10 rounded-[30px] border-2 border-gray-950 bg-[#fefc22] p-5 shadow-[7px_7px_0_#111827] sm:p-8"
     >
