@@ -10,7 +10,7 @@ import {
 import { youtubeEmbedUrl } from "../app/lib/kindness-app/youtube";
 import { isInfo, isPdfLink, isReleased } from "../app/lib/kindness-app/resources";
 import { isPrivateSearchPath } from "../app/lib/response-indexing-policy";
-import { isSubmissionOpen, normaliseVideoLink } from "../app/lib/kindness-app/submissions";
+import { SUBMISSION_DEADLINE, effectiveDeadline, isSubmissionOpen, normaliseVideoLink } from "../app/lib/kindness-app/submissions";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -136,9 +136,20 @@ test("PDF links are recognised, including private storage links", () => {
 
 test("submissions close at 3pm AEDT on Saturday 5 Dec", () => {
   const deadline = Date.parse("2026-12-05T04:00:00Z");
-  expect(isSubmissionOpen(deadline - 1)).toBe(true);
-  expect(isSubmissionOpen(deadline)).toBe(false);
-  expect(isSubmissionOpen(deadline + 60_000)).toBe(false);
+  expect(isSubmissionOpen(SUBMISSION_DEADLINE, deadline - 1)).toBe(true);
+  expect(isSubmissionOpen(SUBMISSION_DEADLINE, deadline)).toBe(false);
+  expect(isSubmissionOpen(SUBMISSION_DEADLINE, deadline + 60_000)).toBe(false);
+});
+
+test("an admin-set deadline overrides the 3pm fallback", () => {
+  expect(effectiveDeadline(null)).toBe(SUBMISSION_DEADLINE);
+  expect(effectiveDeadline("")).toBe(SUBMISSION_DEADLINE);
+  expect(effectiveDeadline("garbage")).toBe(SUBMISSION_DEADLINE);
+  const extended = "2026-12-05T04:30:00Z"; // 3:30pm AEDT
+  expect(effectiveDeadline(extended)).toBe(extended);
+  const at315 = Date.parse("2026-12-05T04:15:00Z");
+  expect(isSubmissionOpen(effectiveDeadline(extended), at315)).toBe(true);
+  expect(isSubmissionOpen(effectiveDeadline(null), at315)).toBe(false);
 });
 
 test("accepts shareable video links and rejects junk", () => {
