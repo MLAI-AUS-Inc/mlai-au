@@ -57,10 +57,15 @@ jobs:
         run: bun test tests/retired-apps.test.ts
 
       - name: Build project
+        env:
+          VITE_POSTHOG_PROJECT_TOKEN: phc_local_build_fixture
         run: bun run build
 
       - name: Install browsers for article and arcade checks
         run: bunx playwright install --with-deps chromium webkit
+
+      - name: Verify public website analytics and replay masking
+        run: node scripts/check-posthog-browser.mjs
 
       - name: Check article delivery and keyboard controls
         run: bun run test:articles:browser
