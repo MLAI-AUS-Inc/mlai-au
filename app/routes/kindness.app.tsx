@@ -3,12 +3,15 @@ import type { Route } from "./+types/kindness.app";
 import { KindnessGround, kindnessAppLinks, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
 import { displayName, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 
+import { getCurrentTeam } from "~/lib/kindness-app/teams.server";
+
 export const links: Route.LinksFunction = kindnessAppLinks;
 export const meta: Route.MetaFunction = () => kindnessAppMeta("Your hackathon");
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
-  return data({ name: displayName(user), email: user.email }, { headers: responseHeaders(ctx) });
+  const team = await getCurrentTeam(ctx).catch(() => null);
+  return data({ name: displayName(user), email: user.email, hasTeam: Boolean(team) }, { headers: responseHeaders(ctx) });
 }
 
 export const headers: Route.HeadersFunction = kindnessHeaders;
@@ -21,9 +24,9 @@ const NAV = [
 ];
 
 export default function KindnessAppLayout() {
-  const { name } = useLoaderData<typeof loader>();
+  const { name, hasTeam } = useLoaderData<typeof loader>();
   return (
-    <div className="rk-page">
+    <div className="rk-page ka-quest">
       <div className="ka-shell">
         <header className="ka-top">
           <a className="ka-brand" href="/kindness">Hacks of Kindness</a>
@@ -33,6 +36,7 @@ export default function KindnessAppLayout() {
                 {item.label}
               </NavLink>
             ))}
+            {hasTeam ? <NavLink to="/kindness/app/credits">Credits</NavLink> : null}
           </nav>
           <div className="ka-who">
             <span>{name}</span>

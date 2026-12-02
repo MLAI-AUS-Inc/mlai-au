@@ -318,3 +318,61 @@
 .ka-organiser {
   box-shadow: 6px 6px 0 var(--rk-yellow);
 }
+
+/* Participant Quest palette: scoped so existing public and sign-in pages retain their styling. */
+.ka-quest { --rk-ink: #19243b; --rk-ink-3: #45627e; --rk-cream: #fffdfb; --rk-cream-soft: #314961; --rk-teal: #254d87; --rk-blue: #254d87; --rk-yellow: #b1ccec; background: linear-gradient(#d7ecff, #edf6ff 640px, #fffdfb 1260px); color: #19243b; min-height: 100vh; }
+.ka-quest .ka-top { background: #fffdfb; border-bottom: 1px solid #a9c4de; }
+.ka-quest .ka-nav a { color: #45627e; }
+.ka-quest .ka-nav a[aria-current="page"] { border-color: #7da4c7; background: #eaf4ff; color: #254d87; }
+.ka-quest .ka-main { max-width: 1120px; }
+.ka-quest .ka-title { color: #172940; text-shadow: 3px 3px 0 #b1ccec; }
+.ka-quest .ka-card { border: 1px solid #7da4c7; border-radius: 7px; box-shadow: 5px 5px 0 #b1ccec; }
+.ka-quest .ka-card .rk-btn { background: #254d87; color: white; border-color: #254d87; border-radius: 4px; box-shadow: none; }
+.ka-quest .ka-code { background: #eaf4ff; color: #254d87; overflow-wrap: anywhere; }
+.ka-quest .ka-section-title { color: #254d87; }
+.ka-hero { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,.8fr); align-items: center; gap: 18px; padding: 18px 28px; border: 1px solid #7da4c7; border-radius: 8px; box-shadow: 5px 5px 0 #b1ccec; background: linear-gradient(90deg,#f5faffeb,#eaf4ff99,#eaf4ff16),url(/kindness/portal/quest-clouds.webp) center/cover; }
+.ka-hero .ka-title { margin-top: 12px; font-size: clamp(36px,6vw,76px); }
+.ka-hero img { width: 100%; max-width: 300px; height: auto; justify-self: center; object-fit: contain; }
+.ka-hero--team { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); }
+.ka-hero--team img { max-width: 355px; }
+.ka-challenge-head { display: grid; grid-template-columns: clamp(150px,23vw,228px) minmax(0,1fr) 56px; align-items: center; gap: 22px; padding-bottom: 16px; border-bottom: 1px solid #a4bdd4; }
+.ka-challenge-head h2 { margin: 6px 0; font-size: clamp(22px,3vw,38px); overflow-wrap: anywhere; }
+.ka-challenge-logo img { width: 100%; height: 102px; object-fit: contain; background: white; border: 1px solid #b9cde1; border-radius: 6px; padding: 10px; }
+.ka-challenge-art { width: 56px; height: 56px; border-radius: 8px; }
+.ka-resource-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.ka-resource { border: 1px solid #9cb8d5; border-radius: 5px; padding: 16px; background: #f4f9ff; display: grid; gap: 10px; }
+.ka-credits { display: grid; gap: 24px; max-width: 850px; margin: auto; width: 100%; }
+.ka-credits ol,.ka-credits ul { list-style: revert; padding-left: 1.5em; }
+.ka-credits li + li { margin-top: 14px; }
+.ka-credits li p + p { margin-top: 8px; }
+.ka-offer > header { display: grid; grid-template-columns: 180px minmax(0,1fr); align-items: center; gap: 20px; border-bottom: 1px solid #a4bdd4; padding-bottom: 14px; }
+.ka-offer > header img { width: 100%; height: 90px; object-fit: contain; }
+.ka-offer pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; background: #eaf4ff; max-width: 100%; }
+.ka-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+.ka-copy code { background: #eaf4ff; padding: 8px; user-select: all; overflow-wrap: anywhere; }
+.ka-copy-button { padding: 10px 14px; min-height: 44px; border: 1px solid #7da4c7; border-radius: 4px; background: #254d87; color: white; cursor: pointer; }
+.ka-copy-button:focus-visible { outline: 3px solid #19243b; outline-offset: 3px; }
+.ka-copy [role="status"] { flex-basis: 100%; font-size: 14px; }
+.ka-credit-callout { border-left: 3px solid #7da4c7; background: #eef5fe; padding: 12px; }
+@media(max-width: 650px) {
+  .ka-hero { grid-template-columns: minmax(0,1fr) minmax(0,.65fr); gap: 5px; padding: 16px; }
+  .ka-hero--team { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); }
+  .ka-hero .ka-title { font-size: clamp(28px,8vw,48px); }
+  .ka-hero .ka-lede { font-size: 14px; }
+  .ka-challenge-head { grid-template-columns: clamp(75px,24vw,140px) minmax(0,1fr) 28px; gap: 10px; }
+  .ka-challenge-head h2 { font-size: 20px; }
+  .ka-challenge-head p:not(.ka-eyebrow) { font-size: 14px; }
+  .ka-challenge-logo img { height: 70px; padding: 5px; }
+  .ka-challenge-art { width: 28px; height: 28px; }
+  .ka-resource-grid { grid-template-columns: 1fr; }
+  .ka-offer > header { grid-template-columns: 110px minmax(0,1fr); gap: 12px; }
+  .ka-offer > header img { height: 70px; }
+}
+
+@media(max-width: 380px) {
+  .ka-challenge-head { grid-template-columns: 70px minmax(0,1fr); }
+  .ka-challenge-art { display: none; }
+  .ka-challenge-head h2 { font-size: 18px; }
+  .ka-offer > header { grid-template-columns: 1fr; }
+  .ka-offer > header img { width: 150px; height: 75px; }
+}

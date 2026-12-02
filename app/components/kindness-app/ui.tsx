@@ -128,3 +128,10 @@ export function ResourceCard({ resource }: { resource: KindnessResource }) {
     </article>
   );
 }
+
+export function PortalHero({ title, children, art }: { title: string; children: ReactNode; art: "home" | "team" | "briefs" | "submit" }) {
+  return <header className={`ka-hero ka-hero--${art}`}>
+    <div><p className="ka-eyebrow">Participant portal</p><h1 className="ka-title">{title}</h1><div className="ka-lede">{children}</div></div>
+    <img src={`/kindness/portal/roo-${art === "team" ? "team-crew" : art}.webp`} alt={art === "team" ? "Roo collaborating with other Australian animals" : ""} width="660" height="660" />
+  </header>;
+}

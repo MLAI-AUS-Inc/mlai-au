@@ -5,7 +5,7 @@ export default defineConfig({
   // Keep browser journeys out of Bun's unit-test discovery.
   testMatch: '**/*.pw.ts',
   // Arcade and Roo linking have dedicated browser configurations.
-  testIgnore: ['**/team-arcade*.pw.ts', '**/roo-account-link.pw.ts'],
+  testIgnore: ['**/team-arcade*.pw.ts', '**/roo-account-link.pw.ts', '**/kindness-portal.pw.ts'],
   fullyParallel: true,
   workers: process.env.CI ? 2 : 4,
   retries: 0,

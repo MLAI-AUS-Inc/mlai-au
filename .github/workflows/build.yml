@@ -70,5 +70,8 @@ jobs:
       - name: Check article delivery and keyboard controls
         run: bun run test:articles:browser
 
+      - name: Check Kindness participant portal with synthetic API
+        run: bunx playwright test --config playwright.kindness.config.ts
+
       - name: Check arcade combat and lifecycle
         run: bun run test:arcade:browser
