@@ -13,7 +13,7 @@ import Footer from "~/components/footer";
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import { trackPublicDocument } from "./lib/posthog";
+import { trackPublicDocument } from "./services/website-analytics";
 import SectionMarkers from "./components/SectionMarkers";
 import Sidebar from "./components/sidebar";
 import { DocumentMeta } from "~/lib/document-metadata";
