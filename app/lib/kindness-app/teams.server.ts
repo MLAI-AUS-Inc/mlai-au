@@ -248,3 +248,31 @@ export function staffRemoveMember(ctx: BackendContext, teamId: number, userId: n
 export function staffSetLocation(ctx: BackendContext, userId: number, location: string) {
   return callBackend(ctx, appPath(`staff/participants/${userId}/`), { method: "PUT", body: { location } });
 }
+
+// Announcements ----------------------------------------------------------------
+
+export interface KindnessAnnouncement {
+  id: number;
+  title: string;
+  body: string;
+  datetime: string;
+  author: { name: string };
+}
+
+/** Newest first. */
+export function getAnnouncements(ctx: BackendContext) {
+  return callBackend<KindnessAnnouncement[]>(ctx, appPath("announcements/"));
+}
+
+/** Staff only. */
+export function postAnnouncement(ctx: BackendContext, title: string, body: string) {
+  return callBackend<KindnessAnnouncement>(ctx, appPath("staff/announcements/"), { method: "POST", body: { title, body } });
+}
+
+export function editAnnouncement(ctx: BackendContext, id: number, title: string, body: string) {
+  return callBackend<KindnessAnnouncement>(ctx, appPath(`staff/announcements/${id}/`), { method: "PATCH", body: { title, body } });
+}
+
+export function deleteAnnouncement(ctx: BackendContext, id: number) {
+  return callBackend(ctx, appPath(`staff/announcements/${id}/`), { method: "DELETE" });
+}

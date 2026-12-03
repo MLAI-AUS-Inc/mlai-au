@@ -36,6 +36,7 @@ export const headers: Route.HeadersFunction = kindnessHeaders;
 
 const NAV = [
   { to: "/kindness/app", label: "Home", end: true },
+  { to: "/kindness/app/updates", label: "Updates", end: false },
   { to: "/kindness/app/team", label: "Team", end: false },
   { to: "/kindness/app/briefs", label: "Briefs", end: false },
   { to: "/kindness/app/pitch", label: "Pitch", end: false },

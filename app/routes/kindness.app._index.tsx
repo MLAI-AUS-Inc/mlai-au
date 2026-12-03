@@ -2,7 +2,7 @@ import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/kindness.app._index";
 import { PortalHero, ResourceCard, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
-import { getCurrentTeam, getMyPitch, getResources, type KindnessPitch, type KindnessResource } from "~/lib/kindness-app/teams.server";
+import { getAnnouncements, getCurrentTeam, getMyPitch, getResources, type KindnessAnnouncement, type KindnessPitch, type KindnessResource } from "~/lib/kindness-app/teams.server";
 import { releasedChallenges } from "~/lib/kindness-app/challenges.server";
 import { isReleased } from "~/lib/kindness-app/resources";
 
@@ -13,9 +13,10 @@ const INFO_CATEGORIES = ["schedule", "judging"] as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
-  const [team, all] = await Promise.all([
+  const [team, all, announcements] = await Promise.all([
     getCurrentTeam(ctx).catch(() => null),
     getResources(ctx).catch((): KindnessResource[] => []),
+    getAnnouncements(ctx).catch((): KindnessAnnouncement[] => []),
   ]);
   const pitch: KindnessPitch | null = team ? await getMyPitch(ctx).catch(() => null) : null;
   const resources = all.filter(item => isReleased(item));
@@ -28,6 +29,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       briefCount: releasedChallenges(resources).length,
       hasTeam: Boolean(team),
       pitch: pitch?.published ? { at: pitch.pitch_at, room: pitch.room.name } : null,
+      latestUpdate: announcements[0] ? { title: announcements[0].title, at: announcements[0].datetime } : null,
+      updateCount: announcements.length,
     },
     { headers: responseHeaders(ctx) },
   );
@@ -39,10 +42,22 @@ const TITLES: Record<(typeof INFO_CATEGORIES)[number], string> = {
 };
 
 export default function KindnessAppHome() {
-  const { firstName, team, sections, briefCount, pitch } = useLoaderData<typeof loader>();
+  const { firstName, team, sections, briefCount, pitch, latestUpdate, updateCount } = useLoaderData<typeof loader>();
   return (
     <>
       <PortalHero art="home" title={firstName ? `G'day, ${firstName}` : "G'day"}><p>Everything for the weekend in one place: your team, the schedule, judging and the briefs.</p></PortalHero>
+
+      {latestUpdate ? (
+        <section className="ka-card ka-update" aria-labelledby="latest-update">
+          <p className="ka-eyebrow">
+            Latest update · <time dateTime={latestUpdate.at}>{releaseFormat.format(new Date(latestUpdate.at))}</time>
+          </p>
+          <h2 id="latest-update">{latestUpdate.title}</h2>
+          <Link className="ka-link" to="/kindness/app/updates">
+            {updateCount > 1 ? `Read all ${updateCount} updates` : "Read the update"}
+          </Link>
+        </section>
+      ) : null}
 
       <section className="ka-card" aria-labelledby="team-status">
         <p className="ka-eyebrow">Your team</p>

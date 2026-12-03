@@ -161,3 +161,25 @@ test('participants cannot open the organisers page', async ({ page, context }) =
   await page.goto('/kindness/app/organisers');
   await expect(page).toHaveURL(/\/kindness\/app$/);
 });
+
+test('organisers post an update and participants see it', async ({ page, context, browser }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'carol', url: origin }]);
+  await page.goto('/kindness/app/updates');
+  await expect(page.getByRole('heading', { name: 'No updates yet' })).toBeVisible();
+  await page.getByLabel('Title').fill('Lunch is here');
+  await page.getByLabel('Message').fill('Level 2 kitchen.\nMap: https://example.invalid/map.');
+  await page.getByRole('button', { name: 'Post update', exact: true }).click();
+  await expect(page.getByText('Posted. Everyone signed in can see it now.')).toBeVisible();
+  const participant = await browser.newContext({ viewport: info.project.name === 'mobile' ? { width: 320, height: 844 } : undefined });
+  await participant.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  const alice = await participant.newPage();
+  await alice.goto(`${origin}/kindness/app`);
+  await expect(alice.getByRole('heading', { name: 'Lunch is here' })).toBeVisible();
+  await alice.getByRole('link', { name: 'Read the update', exact: true }).click();
+  await expect(alice.getByRole('link', { name: 'https://example.invalid/map', exact: true })).toBeVisible();
+  await expect(alice.getByRole('heading', { name: 'Post an update' })).toHaveCount(0);
+  await expect(alice.getByText('Edit or delete')).toHaveCount(0);
+  expect(await alice.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await alice.screenshot({ path: `.local/updates-${info.project.name}.png`, fullPage: true });
+  await participant.close();
+});

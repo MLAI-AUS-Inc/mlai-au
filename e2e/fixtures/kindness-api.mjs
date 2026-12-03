@@ -1,8 +1,8 @@
 // Loopback-only synthetic API for the real portal browser tests. Never deploy this.
 import { createServer } from 'node:http';
-let team, pending, released, pitch, teamReads, staffTeams;
+let team, pending, released, pitch, teamReads, staffTeams, announcements;
 function reset() {
-  team = null; pending = false; released = false; pitch = { published: false }; teamReads = 0;
+  team = null; pending = false; released = false; pitch = { published: false }; teamReads = 0; announcements = [];
   staffTeams = [
     { id: 21, team_name: 'Kind Coders', code: 'KQMWRT', created_at: '2026-12-04T09:00:00Z', member_count: 2, pending_requests: 0, pitch: null,
       members: [{ id: 1, full_name: 'Alice Fixture', email: 'alice@example.invalid', role: 'leader', location: 'sydney' }, { id: 2, full_name: 'Bob Fixture', email: 'bob@example.invalid', role: 'member', location: 'virtual' }] },
@@ -71,6 +71,11 @@ createServer(async (req, res) => {
     if (!person) return send(404, { error: 'No account with that email. Ask them to sign in to the portal once first.' });
     target.members.push({ ...person, role: target.members.length ? 'member' : 'leader' }); target.member_count = target.members.length;
     return send(200, { added: true, moved_from: moved });
+  }
+  if (path === 'announcements/') return send(200, announcements);
+  if (user.is_staff && path === 'staff/announcements/' && req.method === 'POST') {
+    const row = { id: announcements.length + 1, title: body.title, body: body.body, datetime: '2026-12-05T00:30:00Z', author: { name: user.full_name } };
+    announcements.unshift(row); return send(201, row);
   }
   if (path === 'team/pitch/') return inTeam ? send(200, pitch) : send(404, { error: 'Join a team first.' });
   if (path === 'resources/') return send(200, released ? [

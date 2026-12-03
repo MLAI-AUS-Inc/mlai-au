@@ -4,6 +4,7 @@ import { loader as submitLoader } from "../app/routes/kindness.app.submit";
 import { isMeetingLink, parseRoomRows } from "../app/lib/kindness-app/organisers";
 import { teamsCsv } from "../app/routes/kindness.app.organisers.teams-csv";
 import { scheduleGrid } from "../app/lib/kindness-app/schedule-grid";
+import { linkParts } from "../app/lib/kindness-app/linkify";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -173,4 +174,16 @@ test("schedule grid lays teams out by time and room", () => {
     ["T3", "T2"],
     ["T1", null],
   ]);
+});
+
+test("update messages link https URLs only, without trailing punctuation", () => {
+  expect(linkParts("Map: https://example.com/map. Thanks")).toEqual([
+    { text: "Map: " },
+    { text: "https://example.com/map", href: "https://example.com/map" },
+    { text: ". Thanks" },
+  ]);
+  expect(linkParts("javascript:alert(1) and http://x.com stay text")).toEqual([
+    { text: "javascript:alert(1) and http://x.com stay text" },
+  ]);
+  expect(linkParts("")).toEqual([]);
 });

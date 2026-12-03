@@ -440,3 +440,11 @@
   .ka-grid-wrap { overflow: visible; border: 0; }
   .ka-grid { font-size: 12px; }
 }
+
+/* Updates */
+.ka-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ka-update { border-left: 5px solid #254d87; }
+.ka-edit { margin-top: 12px; border-top: 1px dashed #a4bdd4; padding-top: 10px; }
+.ka-edit summary { cursor: pointer; font-weight: 700; color: #254d87; }
+.ka-edit[open] summary { margin-bottom: 10px; }
+.ka-field textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--rk-ink, #19243b); border-radius: 0; font: inherit; resize: vertical; background: #fff; }
