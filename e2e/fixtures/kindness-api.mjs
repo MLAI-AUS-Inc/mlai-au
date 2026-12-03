@@ -1,9 +1,16 @@
 // Loopback-only synthetic API for the real portal browser tests. Never deploy this.
 import { createServer } from 'node:http';
-let team, pending, released, pitch, teamReads;
-function reset() { team = null; pending = false; released = false; pitch = { published: false }; teamReads = 0; }
+let team, pending, released, pitch, teamReads, staffTeams;
+function reset() {
+  team = null; pending = false; released = false; pitch = { published: false }; teamReads = 0;
+  staffTeams = [
+    { id: 21, team_name: 'Kind Coders', code: 'KQMWRT', created_at: '2026-12-04T09:00:00Z', member_count: 2, pending_requests: 0, pitch: null,
+      members: [{ id: 1, full_name: 'Alice Fixture', email: 'alice@example.invalid', role: 'leader', location: 'sydney' }, { id: 2, full_name: 'Bob Fixture', email: 'bob@example.invalid', role: 'member', location: 'virtual' }] },
+    { id: 22, team_name: 'Gentle Builders', code: 'PZXHNT', created_at: '2026-12-04T09:05:00Z', member_count: 0, pending_requests: 0, pitch: null, members: [] },
+  ];
+}
 reset();
-const people = { alice: { id: 1, email: 'alice@example.invalid', first_name: 'Alice', full_name: 'Alice Fixture' }, bob: { id: 2, email: 'bob@example.invalid', first_name: 'Bob', full_name: 'Bob Fixture' } };
+const people = { alice: { id: 1, email: 'alice@example.invalid', first_name: 'Alice', full_name: 'Alice Fixture' }, bob: { id: 2, email: 'bob@example.invalid', first_name: 'Bob', full_name: 'Bob Fixture' }, carol: { id: 3, email: 'carol@example.invalid', first_name: 'Carol', full_name: 'Carol Organiser', is_staff: true } };
 const member = person => ({ ...person, role: person.id === 1 ? 'leader' : 'member' });
 const credits = {
   title: 'Your builder credits', intro: 'Synthetic partner offers for local verification only.',
@@ -13,7 +20,7 @@ const credits = {
 };
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1:8017');
-  const name = /access_token=(alice|bob)/.exec(req.headers.cookie || '')?.[1];
+  const name = /access_token=(alice|bob|carol)/.exec(req.headers.cookie || '')?.[1];
   const user = people[name];
   let raw = ''; for await (const part of req) raw += part;
   const body = raw ? JSON.parse(raw) : {};
@@ -43,6 +50,20 @@ createServer(async (req, res) => {
   }
   if (path === 'team/requests/1/accept/' && user.id === 1) { team.members.push(member(people.bob)); team.member_count = 2; pending = false; return send(200, {}); }
   if (path === 'team/leave/') { team.members = team.members.filter(m => m.id !== user.id); team.member_count = team.members.length; return send(200, {}); }
+  if (user.is_staff && path === 'staff/teams/') return send(200, { teams: staffTeams, participants: { with_location: 2, by_location: { sydney: 1, melbourne: 0, virtual: 1 }, without_team: 0 } });
+  if (user.is_staff && path === 'staff/pitches/') return send(200, { published: false, minutes: null, rooms: [], teams: staffTeams.filter(t => t.member_count).map(t => ({ id: t.id, team_name: t.team_name, member_count: t.member_count, pitch: null })) });
+  const addTo = /^staff\/teams\/(\d+)\/members\/$/.exec(path || '');
+  if (user.is_staff && addTo && req.method === 'POST') {
+    const target = staffTeams.find(t => t.id === Number(addTo[1]));
+    const moved = []; let person;
+    for (const t of staffTeams) {
+      const found = t.members.find(m => m.email === body.email);
+      if (found && t !== target) { person = found; t.members = t.members.filter(m => m !== found); t.member_count = t.members.length; moved.push(t.team_name); if (found.role === 'leader' && t.members[0]) t.members[0].role = 'leader'; }
+    }
+    if (!person) return send(404, { error: 'No account with that email. Ask them to sign in to the portal once first.' });
+    target.members.push({ ...person, role: target.members.length ? 'member' : 'leader' }); target.member_count = target.members.length;
+    return send(200, { added: true, moved_from: moved });
+  }
   if (path === 'team/pitch/') return inTeam ? send(200, pitch) : send(404, { error: 'Join a team first.' });
   if (path === 'resources/') return send(200, released ? [
     ...['HomeScore', 'MLAI Volunteering', 'Pausentry', 'Rural Healthcare', 'Stone &amp; Chalk'].flatMap((name, i) => [

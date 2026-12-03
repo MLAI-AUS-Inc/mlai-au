@@ -205,3 +205,36 @@ export function setTeamPitch(ctx: BackendContext, teamId: number, roomId: number
 export function publishPitches(ctx: BackendContext, published: boolean) {
   return callBackend<KindnessPitchSchedule>(ctx, appPath("staff/pitches/publish/"), { method: "POST", body: { published } });
 }
+
+// Organiser team editing (staff only) ----------------------------------------
+
+export function staffCreateTeam(ctx: BackendContext, teamName: string) {
+  return callBackend<{ id: number; team_name: string; code: string }>(ctx, appPath("staff/teams/new/"), {
+    method: "POST",
+    body: { team_name: teamName },
+  });
+}
+
+export function staffUpdateTeam(ctx: BackendContext, teamId: number, changes: { team_name?: string; leader_id?: number }) {
+  return callBackend(ctx, appPath(`staff/teams/${teamId}/`), { method: "PATCH", body: changes });
+}
+
+export function staffDisbandTeam(ctx: BackendContext, teamId: number) {
+  return callBackend(ctx, appPath(`staff/teams/${teamId}/`), { method: "DELETE" });
+}
+
+/** Adds someone by email, moving them off any other team. */
+export function staffAddMember(ctx: BackendContext, teamId: number, email: string) {
+  return callBackend<{ moved_from: string[] }>(ctx, appPath(`staff/teams/${teamId}/members/`), {
+    method: "POST",
+    body: { email },
+  });
+}
+
+export function staffRemoveMember(ctx: BackendContext, teamId: number, userId: number) {
+  return callBackend(ctx, appPath(`staff/teams/${teamId}/members/${userId}/`), { method: "DELETE" });
+}
+
+export function staffSetLocation(ctx: BackendContext, userId: number, location: string) {
+  return callBackend(ctx, appPath(`staff/participants/${userId}/`), { method: "PUT", body: { location } });
+}

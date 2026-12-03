@@ -130,7 +130,7 @@ export function backendMessage(data: unknown): string | null {
   return null;
 }
 
-type BackendInit = { method?: "GET" | "POST" | "PUT" | "PATCH"; body?: unknown; query?: Record<string, string> };
+type BackendInit = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; query?: Record<string, string> };
 
 /** Raw call: returns status, parsed body and Set-Cookie headers without throwing. */
 export async function backendRequest(ctx: BackendContext, path: string, init: BackendInit = {}) {

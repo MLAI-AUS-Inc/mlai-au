@@ -406,3 +406,12 @@
   .ka-slot-edit { width: 100%; }
   .ka-slot-edit input { flex: 1 1 180px; }
 }
+
+/* Organiser team editing */
+.ka-inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.ka-grow { flex: 1 1 220px; }
+.ka-team-name { font-weight: 700; font-size: 20px; }
+.ka-member-edit { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.ka-member-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ka-member-actions select { min-height: 40px; padding: 6px 8px; border: 1px solid #7da4c7; border-radius: 4px; background: #fff; font: inherit; }
+.ka-team-edit .ka-hint { margin-top: 4px; }

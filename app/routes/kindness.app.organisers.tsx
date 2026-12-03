@@ -5,6 +5,7 @@ import { BackendError, backendMessage, requireUser, responseHeaders } from "~/li
 import {
   LOCATIONS,
   MAX_PITCH_ROOMS,
+  isLocation,
   isoToSydneyLocal,
   locationLabel,
   parseRoomRows,
@@ -17,6 +18,12 @@ import {
   savePitchRooms,
   setTeamPitch,
   shufflePitches,
+  staffAddMember,
+  staffCreateTeam,
+  staffDisbandTeam,
+  staffRemoveMember,
+  staffSetLocation,
+  staffUpdateTeam,
   type KindnessPitchSchedule,
   type KindnessStaffTeams,
 } from "~/lib/kindness-app/teams.server";
@@ -89,6 +96,36 @@ export async function action({ request }: Route.ActionArgs) {
       result = {
         ok: intent === "publish" ? "Published. Teams can now see their room, time and Zoom link." : "Hidden from teams.",
       };
+    } else if (intent === "create_team") {
+      const name = String(form.get("team_name") || "").trim();
+      if (!name) throw new Error("Give the team a name.");
+      const team = await staffCreateTeam(ctx, name);
+      result = { ok: `Created ${team.team_name} (code ${team.code}). Add people to it below.` };
+    } else if (intent === "rename_team") {
+      const name = String(form.get("team_name") || "").trim();
+      if (!name) throw new Error("Give the team a name.");
+      await staffUpdateTeam(ctx, Number(form.get("team_id")), { team_name: name });
+      result = { ok: `Renamed to ${name}.` };
+    } else if (intent === "make_leader") {
+      await staffUpdateTeam(ctx, Number(form.get("team_id")), { leader_id: Number(form.get("user_id")) });
+      result = { ok: "Leader changed." };
+    } else if (intent === "add_member") {
+      const email = String(form.get("email") || "").trim();
+      if (!email) throw new Error("Enter their email.");
+      const added = await staffAddMember(ctx, Number(form.get("team_id")), email);
+      result = { ok: added.moved_from.length ? `Moved ${email} from ${added.moved_from.join(", ")}.` : `Added ${email}.` };
+    } else if (intent === "remove_member") {
+      await staffRemoveMember(ctx, Number(form.get("team_id")), Number(form.get("user_id")));
+      result = { ok: "Removed from the team." };
+    } else if (intent === "set_location") {
+      const location = String(form.get("location") || "");
+      if (!isLocation(location)) throw new Error("Choose Sydney, Melbourne or Virtual.");
+      await staffSetLocation(ctx, Number(form.get("user_id")), location);
+      result = { ok: `Location set to ${locationLabel(location)}.` };
+    } else if (intent === "disband_team") {
+      if (form.get("confirm") !== "yes") throw new Error("Tick the box to disband the team.");
+      await staffDisbandTeam(ctx, Number(form.get("team_id")));
+      result = { ok: "Team disbanded. Everyone on it is free to join another team." };
     } else {
       throw new Error("Unknown action.");
     }
@@ -278,7 +315,93 @@ function TeamSlot({
   );
 }
 
+function TeamEditor({ team, busy }: { team: KindnessStaffTeams["teams"][number]; busy: boolean }) {
+  return (
+    <article className="ka-card ka-team-edit">
+      <p className="ka-eyebrow">
+        Code <span className="ka-code-inline">{team.code}</span> · {team.member_count}/6
+        {team.pending_requests ? ` · ${team.pending_requests} waiting to join` : ""}
+        {team.pitch?.pitch_at ? ` · pitches ${releaseFormat.format(new Date(team.pitch.pitch_at))} in ${team.pitch.room_name}` : ""}
+      </p>
+      <Form method="post" className="ka-inline-form" key={team.team_name}>
+        <input type="hidden" name="team_id" value={team.id} />
+        <label className="ka-field ka-grow">
+          <span className="rk-sr">Team name</span>
+          <input type="text" name="team_name" defaultValue={team.team_name} maxLength={120} required className="ka-team-name" />
+        </label>
+        <Button value="rename_team" disabled={busy}>Rename</Button>
+      </Form>
+      {team.members.length ? (
+        <ul className="ka-list">
+          {team.members.map(member => (
+            <li key={member.id} className="ka-member-edit">
+              <span className="ka-person">
+                <span>
+                  {member.full_name || member.email}
+                  {member.role === "leader" ? " (leader)" : ""}
+                </span>
+                <small>
+                  {member.email} · {locationLabel(member.location)}
+                </small>
+              </span>
+              <span className="ka-member-actions">
+                <Form method="post" className="ka-inline-form">
+                  <input type="hidden" name="user_id" value={member.id} />
+                  <select name="location" defaultValue={member.location ?? ""} aria-label={`Location for ${member.full_name || member.email}`} required>
+                    <option value="" disabled>
+                      Location
+                    </option>
+                    {LOCATIONS.map(option => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <Button value="set_location" disabled={busy}>Set</Button>
+                </Form>
+                {member.role !== "leader" ? (
+                  <Form method="post">
+                    <input type="hidden" name="team_id" value={team.id} />
+                    <input type="hidden" name="user_id" value={member.id} />
+                    <Button value="make_leader" disabled={busy}>Make leader</Button>
+                  </Form>
+                ) : null}
+                <Form method="post">
+                  <input type="hidden" name="team_id" value={team.id} />
+                  <input type="hidden" name="user_id" value={member.id} />
+                  <Button value="remove_member" disabled={busy}>Remove</Button>
+                </Form>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="ka-hint">No one on this team.</p>
+      )}
+      <Form method="post" className="ka-inline-form" key={`add-${team.member_count}`}>
+        <input type="hidden" name="team_id" value={team.id} />
+        <label className="ka-field ka-grow">
+          Add or move someone here (their email)
+          <input type="email" name="email" placeholder="name@example.com" autoComplete="off" required />
+        </label>
+        <Button value="add_member" disabled={busy}>Add</Button>
+      </Form>
+      <p className="ka-hint">Adding someone already on another team moves them here. They need to have signed in once.</p>
+      {team.member_count ? (
+        <Form method="post" className="ka-inline-form ka-danger">
+          <input type="hidden" name="team_id" value={team.id} />
+          <label className="ka-row">
+            <input type="checkbox" name="confirm" value="yes" required /> Disband {team.team_name}
+          </label>
+          <Button value="disband_team" disabled={busy}>Disband</Button>
+        </Form>
+      ) : null}
+    </article>
+  );
+}
+
 function TeamsPanel({ teams }: { teams: KindnessStaffTeams | null }) {
+  const busy = useNavigation().state !== "idle";
   if (!teams) {
     return (
       <section className="ka-card">
@@ -304,29 +427,17 @@ function TeamsPanel({ teams }: { teams: KindnessStaffTeams | null }) {
           Download as a spreadsheet (CSV)
         </a>
       </div>
+      <Form method="post" className="ka-card ka-form">
+        <h3>Create a team</h3>
+        <p className="ka-hint">Makes an empty team. Then add people to it by email.</p>
+        <label className="ka-field">
+          Team name
+          <input type="text" name="team_name" maxLength={120} autoComplete="off" required />
+        </label>
+        <Button value="create_team" disabled={busy}>Create team</Button>
+      </Form>
       {teams.teams.map(team => (
-        <article key={team.id} className="ka-card">
-          <p className="ka-eyebrow">
-            Code <span className="ka-code-inline">{team.code}</span> · {team.member_count}/6
-            {team.pending_requests ? ` · ${team.pending_requests} waiting to join` : ""}
-          </p>
-          <h3>{team.team_name}</h3>
-          <ul className="ka-list">
-            {team.members.map(member => (
-              <li key={member.id}>
-                <span className="ka-person">
-                  <span>
-                    {member.full_name || member.email}
-                    {member.role === "leader" ? " (leader)" : ""}
-                  </span>
-                  <small>
-                    {member.email} · {locationLabel(member.location)}
-                  </small>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </article>
+        <TeamEditor key={team.id} team={team} busy={busy} />
       ))}
     </section>
   );

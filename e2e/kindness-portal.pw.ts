@@ -129,3 +129,24 @@ test('Home and Pitch show the released slot without duplicate team reads', async
   await page.goto('/kindness/app/submit');
   await expect(page).toHaveURL(/\/kindness\/app\/pitch$/);
 });
+
+test('organisers see every team and can move someone across teams', async ({ page, context }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'carol', url: origin }]);
+  await page.goto('/kindness/app/organisers');
+  await expect(page.getByRole('heading', { name: 'Organisers', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pitch schedule' })).toBeVisible();
+  await expect(page.locator('input[name="team_name"][value="Kind Coders"]')).toBeVisible();
+  const gentle = page.locator('article.ka-team-edit').filter({ has: page.locator('input[value="Gentle Builders"]') });
+  await gentle.getByLabel('Add or move someone here (their email)').fill('bob@example.invalid');
+  await gentle.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('Moved bob@example.invalid from Kind Coders.', { exact: true })).toBeVisible();
+  await expect(gentle.getByText('Bob Fixture (leader)')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `.local/organisers-${info.project.name}.png`, fullPage: true });
+});
+
+test('participants cannot open the organisers page', async ({ page, context }) => {
+  await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  await page.goto('/kindness/app/organisers');
+  await expect(page).toHaveURL(/\/kindness\/app$/);
+});
