@@ -448,3 +448,30 @@
 .ka-edit summary { cursor: pointer; font-weight: 700; color: #254d87; }
 .ka-edit[open] summary { margin-bottom: 10px; }
 .ka-field textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--rk-ink, #19243b); border-radius: 0; font: inherit; resize: vertical; background: #fff; }
+
+/* Judging */
+.ka-crit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 90px; gap: 10px; }
+@media (max-width: 640px) {
+  .ka-crit-row { grid-template-columns: 1fr; }
+}
+.ka-judge-team { padding: 14px 0; border-top: 1px solid #d3e2f1; }
+.ka-judge-team h3 { margin: 0 0 4px; }
+.ka-score-card { gap: 10px; }
+.ka-score-field { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; align-items: center; }
+@media (max-width: 640px) {
+  .ka-score-field { grid-template-columns: 1fr; }
+}
+.ka-checks { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.ka-checks legend { font-weight: 700; margin-bottom: 6px; }
+.ka-judge h3 small { font-weight: 400; color: #45627e; overflow-wrap: anywhere; }
+.ka-table-scroll { overflow-x: auto; max-width: 100%; border: 1px solid #a9c4de; border-radius: 6px; background: #fff; }
+.ka-table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.ka-table th, .ka-table td { border-top: 1px solid #d3e2f1; padding: 8px 10px; text-align: left; vertical-align: top; white-space: nowrap; }
+.ka-table thead th { background: #eaf4ff; color: #19243b; }
+.ka-table tbody th { white-space: normal; min-width: 140px; }
+.ka-details { margin: 8px 0; }
+.ka-details summary { cursor: pointer; font-weight: 700; }
+.ka-judge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ka-card-line { padding: 8px 0; border-top: 1px solid #d3e2f1; }
+.ka-card-line p { margin: 4px 0 0; }
+.ka-wrap { overflow-wrap: anywhere; }

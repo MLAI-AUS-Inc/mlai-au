@@ -1,8 +1,11 @@
 // Loopback-only synthetic API for the real portal browser tests. Never deploy this.
 import { createServer } from 'node:http';
-let team, pending, released, pitch, teamReads, staffTeams, announcements;
+let team, pending, released, pitch, teamReads, staffTeams, announcements, judges, criteria, cards;
 function reset() {
   team = null; pending = false; released = false; pitch = { published: false }; teamReads = 0; announcements = [];
+  judges = []; cards = [];
+  criteria = [['Innovation', 5], ['Usefulness', 10], ['Viability', 10], ['Technical', 10], ['Business', 10], ['Sustainability', 5]]
+    .map(([label, points], i) => ({ id: i + 1, key: String(i + 1), label, help: `Assess ${label.toLowerCase()}.`, points, min: 0, max: 5 }));
   staffTeams = [
     { id: 21, team_name: 'Kind Coders', code: 'KQMWRT', created_at: '2026-12-04T09:00:00Z', member_count: 2, pending_requests: 0, pitch: null,
       members: [{ id: 1, full_name: 'Alice Fixture', email: 'alice@example.invalid', role: 'leader', location: 'sydney' }, { id: 2, full_name: 'Bob Fixture', email: 'bob@example.invalid', role: 'member', location: 'virtual' }] },
@@ -71,6 +74,53 @@ createServer(async (req, res) => {
     if (!person) return send(404, { error: 'No account with that email. Ask them to sign in to the portal once first.' });
     target.members.push({ ...person, role: target.members.length ? 'member' : 'leader' }); target.member_count = target.members.length;
     return send(200, { added: true, moved_from: moved });
+  }
+  const judgeRooms = [{ id: 1, name: 'Sydney room', url: 'https://zoom.example.invalid/j/1', location: 'sydney' }, { id: 2, name: 'Virtual room', url: 'https://zoom.example.invalid/j/2', location: 'virtual' }];
+  const maxTotal = () => criteria.reduce((sum, c) => sum + c.points, 0);
+  const weighted = card => Math.round(criteria.reduce((sum, c) => sum + ((card.scores[c.key] ?? 0) * c.points) / 5, 0) * 100) / 100;
+  const asJudge = j => ({ user_id: j.id, full_name: people[Object.keys(people).find(k => people[k].id === j.id)].full_name, email: people[Object.keys(people).find(k => people[k].id === j.id)].email, room_ids: j.room_ids });
+  const me = judges.find(j => j.id === user.id);
+  if (path === 'me/') return send(200, { location: 'sydney', is_judge: Boolean(me) });
+  if (path === 'judge/') {
+    if (!me) return send(403, { error: 'You are not a judge for this event.' });
+    const rooms = judgeRooms.filter(r => me.room_ids.includes(r.id)).map(r => ({ ...r, teams: r.id === 1 ? [{ id: 21, team_name: 'Kind Coders', pitch_at: '2026-12-05T04:00:00Z', order: 1, members: ['Alice Fixture', 'Bob Fixture'], score: (c => c ? { ...c, complete: true } : null)(cards.find(c => c.judge_id === user.id && c.team_id === 21)) }] : [] }));
+    return send(200, { criteria, max_total: maxTotal(), published: false, minutes: 8, rooms });
+  }
+  const scoreFor = /^judge\/scores\/(\d+)\/$/.exec(path || '');
+  if (scoreFor && req.method === 'PUT') {
+    if (!me) return send(403, { error: 'You are not a judge for this event.' });
+    const card = { judge_id: user.id, team_id: Number(scoreFor[1]), scores: body.scores, recused: Boolean(body.recused), comment: body.comment, updated_at: new Date().toISOString() };
+    cards = cards.filter(c => !(c.judge_id === card.judge_id && c.team_id === card.team_id)).concat(card);
+    return send(200, card);
+  }
+  if (user.is_staff && path === 'staff/judges/' && req.method === 'POST') {
+    const person = Object.values(people).find(p => p.email === body.email);
+    if (!person) return send(404, { error: 'No account with that email. Ask them to sign in to the portal once first.' });
+    let judge = judges.find(j => j.id === person.id); const created = !judge;
+    if (!judge) { judge = { id: person.id, room_ids: [] }; judges.push(judge); }
+    return send(created ? 201 : 200, { judge: asJudge(judge), created });
+  }
+  if (user.is_staff && path === 'staff/judges/') return send(200, { judges: judges.map(asJudge), rooms: judgeRooms.map(({ url, ...r }) => r) });
+  const judgeAt = /^staff\/judges\/(\d+)\/$/.exec(path || '');
+  if (user.is_staff && judgeAt) {
+    const judge = judges.find(j => j.id === Number(judgeAt[1]));
+    if (req.method === 'DELETE') { judges = judges.filter(j => j !== judge); return send(200, { removed: true }); }
+    judge.room_ids = body.room_ids; return send(200, { judge: asJudge(judge) });
+  }
+  if (user.is_staff && path === 'staff/judging/criteria/' && req.method === 'PUT') {
+    let next = criteria.length;
+    criteria = body.criteria.map(c => { const id = c.id ?? ++next; return { id, key: String(id), label: c.label, help: c.help, points: c.points, min: 0, max: 5 }; });
+    return send(200, { criteria, max_total: maxTotal() });
+  }
+  if (user.is_staff && path === 'staff/scores/') {
+    const teams = staffTeams.filter(t => t.member_count).map(t => {
+      const mine = cards.filter(c => c.team_id === t.id && !c.recused);
+      const averages = Object.fromEntries(criteria.map(c => [c.key, mine.length ? mine.reduce((s, m) => s + (m.scores[c.key] ?? 0), 0) / mine.length : null]));
+      return { id: t.id, team_name: t.team_name, room_name: 'Sydney room', pitch_at: null, rank: mine.length ? 1 : null, judge_count: mine.length, complete_count: mine.length, recused_count: 0,
+        average_total: mine.length ? mine.reduce((s, m) => s + weighted(m), 0) / mine.length : null, averages,
+        scores: mine.map(m => ({ judge_id: m.judge_id, judge_name: asJudge({ id: m.judge_id, room_ids: [] }).full_name, still_judge: true, scores: m.scores, recused: false, total: weighted(m), complete: true, comment: m.comment, updated_at: m.updated_at })) };
+    });
+    return send(200, { criteria, max_total: maxTotal(), teams });
   }
   if (path === 'announcements/') return send(200, announcements);
   if (user.is_staff && path === 'staff/announcements/' && req.method === 'POST') {

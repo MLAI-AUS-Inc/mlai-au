@@ -92,6 +92,8 @@ export function releaseResources(ctx: BackendContext, target: { ids: number[] } 
 
 export interface KindnessParticipant {
   location: string | null;
+  /** Organisers made this person a judge. Missing on older backends. */
+  is_judge?: boolean;
 }
 
 export function getParticipant(ctx: BackendContext) {
@@ -275,4 +277,141 @@ export function editAnnouncement(ctx: BackendContext, id: number, title: string,
 
 export function deleteAnnouncement(ctx: BackendContext, id: number) {
   return callBackend(ctx, appPath(`staff/announcements/${id}/`), { method: "DELETE" });
+}
+
+// Judging ------------------------------------------------------------------------
+
+export interface KindnessCriterion {
+  id: number;
+  /** Key used in a card's `scores`. */
+  key: string;
+  label: string;
+  help: string;
+  /** Maximum points after weighting. */
+  points: number;
+  min: number;
+  max: number;
+}
+
+export interface KindnessScoreCard {
+  scores: Record<string, number>;
+  recused: boolean;
+  comment: string;
+  updated_at: string;
+  /** False when organisers added a criterion after this card was saved. */
+  complete: boolean;
+}
+
+export interface KindnessJudging {
+  criteria: KindnessCriterion[];
+  max_total: number;
+  published: boolean;
+  minutes: number | null;
+  rooms: {
+    id: number;
+    name: string;
+    url: string;
+    location: string;
+    teams: {
+      id: number;
+      team_name: string;
+      pitch_at: string | null;
+      order: number | null;
+      members: string[];
+      score: KindnessScoreCard | null;
+    }[];
+  }[];
+}
+
+/** Null for anyone who isn't a judge. */
+export async function getJudging(ctx: BackendContext): Promise<KindnessJudging | null> {
+  try {
+    return await callBackend<KindnessJudging>(ctx, appPath("judge/"));
+  } catch (error) {
+    if (error instanceof BackendError && (error.status === 403 || error.status === 404)) return null;
+    throw error;
+  }
+}
+
+export function saveScoreCard(
+  ctx: BackendContext,
+  teamId: number,
+  card: { scores: Record<string, number>; comment: string; recused: boolean },
+) {
+  return callBackend(ctx, appPath(`judge/scores/${teamId}/`), { method: "PUT", body: card });
+}
+
+export interface KindnessJudge {
+  user_id: number;
+  full_name: string;
+  email: string;
+  room_ids: number[];
+}
+
+/** Staff only. */
+export function getJudges(ctx: BackendContext) {
+  return callBackend<{ judges: KindnessJudge[]; rooms: { id: number; name: string; location: string }[] }>(
+    ctx,
+    appPath("staff/judges/"),
+  );
+}
+
+export function addJudge(ctx: BackendContext, email: string) {
+  return callBackend<{ judge: KindnessJudge; created: boolean }>(ctx, appPath("staff/judges/"), {
+    method: "POST",
+    body: { email },
+  });
+}
+
+export function setJudgeRooms(ctx: BackendContext, userId: number, roomIds: number[]) {
+  return callBackend(ctx, appPath(`staff/judges/${userId}/`), { method: "PUT", body: { room_ids: roomIds } });
+}
+
+export function removeJudge(ctx: BackendContext, userId: number) {
+  return callBackend(ctx, appPath(`staff/judges/${userId}/`), { method: "DELETE" });
+}
+
+export function getCriteria(ctx: BackendContext) {
+  return callBackend<{ criteria: KindnessCriterion[]; max_total: number }>(ctx, appPath("staff/judging/criteria/"));
+}
+
+export function saveCriteria(ctx: BackendContext, criteria: { id?: number; label: string; help: string; points: number }[]) {
+  return callBackend<{ criteria: KindnessCriterion[]; max_total: number }>(ctx, appPath("staff/judging/criteria/"), {
+    method: "PUT",
+    body: { criteria },
+  });
+}
+
+export interface KindnessTeamResult {
+  id: number;
+  team_name: string;
+  room_name: string | null;
+  pitch_at: string | null;
+  rank: number | null;
+  judge_count: number;
+  complete_count: number;
+  recused_count: number;
+  /** Weighted average out of `max_total`; null until someone scores the team. */
+  average_total: number | null;
+  /** Average raw score (0-5) per criterion key. */
+  averages: Record<string, number | null>;
+  scores: {
+    judge_id: number;
+    judge_name: string;
+    still_judge: boolean;
+    scores: Record<string, number>;
+    recused: boolean;
+    total: number | null;
+    complete: boolean;
+    comment: string;
+    updated_at: string;
+  }[];
+}
+
+/** Staff only: ranked best first. */
+export function getScores(ctx: BackendContext) {
+  return callBackend<{ criteria: KindnessCriterion[]; max_total: number; teams: KindnessTeamResult[] }>(
+    ctx,
+    appPath("staff/scores/"),
+  );
 }
