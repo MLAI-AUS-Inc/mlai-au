@@ -75,3 +75,13 @@ jobs:
 
       - name: Check arcade combat and lifecycle
         run: bun run test:arcade:browser
+
+      - name: Retain arcade browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-browser-failure
+          path: .local/arcade-browser-results/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
