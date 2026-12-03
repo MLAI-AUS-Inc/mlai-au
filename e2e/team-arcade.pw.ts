@@ -99,6 +99,9 @@ test("server-rendered Start waits for hydration and opens on the first ready cli
   const start = page.locator(".fighter-select-wrapper")
     .getByRole("button", { name: "PRESS START", exact: true }).filter({ visible: true });
   try {
+    // At navigation commit, WebKit can expose both SSR layouts before CSS settles.
+    // Wait for the responsive layout while hydration is still deliberately held.
+    await expect(start).toHaveCount(1);
     await expect(start).toBeVisible();
     await expect(start).toBeDisabled();
     await expect(page.getByRole("dialog")).toHaveCount(0);
