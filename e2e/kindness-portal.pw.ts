@@ -61,6 +61,7 @@ test('participant entry, native create/join/approval, Credits and pitch slot', a
   await request.post(`${api}/__fixtures/pitch`, { data: { published: true, room: { name: 'Room 2', url: 'https://zoom.example.invalid/j/123' }, pitch_at: '2026-12-05T02:16:00Z', order: 3, room_size: 6, minutes: 8 } });
   await page.reload();
   await expect(page.getByRole('link', { name: 'Join Zoom', exact: true })).toHaveAttribute('href', 'https://zoom.example.invalid/j/123');
+  await expect(page.getByRole('link', { name: 'https://zoom.example.invalid/j/123', exact: true })).toBeVisible();
   await expect(page.getByText('Room 2', { exact: false }).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: `.local/pitch-${info.project.name}.png`, fullPage: true });

@@ -101,6 +101,12 @@ export default function KindnessAppPitch() {
           <a className="rk-btn ka-pitch-join" href={view.roomUrl} target="_blank" rel="noopener noreferrer">
             <span className="rk-btn__label">Join Zoom</span>
           </a>
+          <p className="ka-pitch-link">
+            Or copy this link:{" "}
+            <a className="ka-link" href={view.roomUrl} target="_blank" rel="noopener noreferrer">
+              {view.roomUrl}
+            </a>
+          </p>
           <ul className="ka-pitch-tips">
             <li>Join 5 minutes early and wait in the waiting room until you're let in.</li>
             {view.minutes ? <li>Your slot is {view.minutes} minutes, including questions.</li> : null}
