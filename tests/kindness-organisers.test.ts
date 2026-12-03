@@ -3,8 +3,6 @@ import {
   isLocation,
   isoToSydneyLocal,
   locationLabel,
-  shiftDeadline,
-  shiftLabel,
   sydneyLocalToIso,
 } from "../app/lib/kindness-app/organisers";
 import { teamsCsv } from "../app/routes/kindness.app.organisers.teams-csv";
@@ -26,13 +24,6 @@ test("bad exact times are refused", () => {
   for (const bad of ["", "2026-12-05", "2026-02-30T10:00", "2026-12-05T24:00", "tomorrow"]) {
     expect(sydneyLocalToIso(bad)).toBeNull();
   }
-});
-
-test("deadline shifts move by whole minutes", () => {
-  expect(shiftDeadline("2026-12-05T04:00:00Z", 15)).toBe("2026-12-05T04:15:00.000Z");
-  expect(shiftDeadline("2026-12-05T15:00:00+11:00", -30)).toBe("2026-12-05T03:30:00.000Z");
-  expect(shiftLabel(30)).toBe("+30 min");
-  expect(shiftLabel(-15)).toBe("−15 min");
 });
 
 test("only the three locations are accepted", () => {
@@ -59,7 +50,7 @@ test("team CSV quotes commas and blocks spreadsheet formulas", () => {
     ],
   });
   expect(csv).toBe(
-    'Team,Code,Name,Email,Role,Location\r\n"Kind, Coders",KQMWRT,\'=HYPERLINK(1),a@example.com,leader,Sydney\r\n',
+    'Team,Code,Pitch room,Pitch time,Pitch order,Name,Email,Role,Location\r\n"Kind, Coders",KQMWRT,,,,\'=HYPERLINK(1),a@example.com,leader,Sydney\r\n',
   );
 });
 

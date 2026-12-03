@@ -386,3 +386,65 @@
 .ka-wrap { flex-wrap: wrap; gap: 10px; }
 .ka-code-inline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; }
 .ka-who .ka-plain-button { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Live pitches */
+.ka-pitch-time { font-size: clamp(28px, 6vw, 48px); margin: 6px 0; }
+.ka-pitch-room { font-size: 20px; margin: 0 0 16px; }
+.ka-pitch-join { margin: 4px 0 10px; }
+.ka-pitch-link { margin: 0 0 16px; overflow-wrap: anywhere; font-size: 15px; }
+.ka-pitch-tips { list-style: disc; padding-left: 1.4em; display: grid; gap: 6px; }
+.ka-status { font-weight: 700; padding: 10px 12px; border-radius: 6px; background: #fff4d6; border: 1px solid #e3c26b; }
+.ka-status--live { background: #e3f6e8; border-color: #6dbb84; }
+.ka-room-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+.ka-running-order { margin-top: 18px; }
+.ka-running-order h3 small { font-weight: 400; color: var(--rk-ink-3); }
+.ka-slot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; width: 100%; }
+.ka-slot-edit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ka-slot-edit select, .ka-slot-edit input { min-height: 40px; padding: 6px 8px; border: 1px solid #7da4c7; border-radius: 4px; background: #fff; font: inherit; max-width: 100%; }
+@media (max-width: 650px) {
+  .ka-room-row { grid-template-columns: 1fr; }
+  .ka-slot-edit { width: 100%; }
+  .ka-slot-edit input { flex: 1 1 180px; }
+}
+
+/* Organiser team editing */
+.ka-inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.ka-grow { flex: 1 1 220px; }
+.ka-team-name { font-weight: 700; font-size: 20px; }
+.ka-member-edit { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.ka-member-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ka-member-actions select { min-height: 40px; padding: 6px 8px; border: 1px solid #7da4c7; border-radius: 4px; background: #fff; font: inherit; }
+.ka-team-edit .ka-hint { margin-top: 4px; }
+
+/* Schedule at a glance */
+.ka-grid-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #a9c4de; border-radius: 6px; background: #fff; }
+.ka-grid-wrap:focus-visible { outline: 3px solid #254d87; outline-offset: 2px; }
+.ka-grid { border-collapse: collapse; width: 100%; font-size: 15px; }
+.ka-grid-caption { margin: 0 0 6px; font-weight: 700; color: #45627e; }
+.ka-grid th, .ka-grid td { border-top: 1px solid #d3e2f1; padding: 10px 12px; text-align: left; vertical-align: top; }
+.ka-grid td + td, .ka-grid th + th, .ka-grid th + td { border-left: 1px solid #d3e2f1; }
+.ka-grid thead th { background: #eaf4ff; color: #19243b; }
+.ka-grid td, .ka-grid thead th + th { min-width: 160px; }
+.ka-grid thead th:first-child, .ka-grid tbody th { min-width: 0; width: 1%; white-space: nowrap; }
+.ka-grid thead th small { display: block; font-weight: 400; color: #45627e; }
+.ka-grid tbody th { background: #f4f9ff; font-weight: 700; }
+.ka-grid td strong { display: block; }
+.ka-grid td ul { margin: 4px 0 0; padding: 0; list-style: none; color: #45627e; font-size: 14px; }
+.ka-grid-free { color: #8aa2b8; font-style: italic; }
+.ka-schedule-page { display: grid; gap: 16px; }
+.ka-schedule-head { justify-content: space-between; }
+.ka-schedule-page .ka-grid { font-size: 17px; }
+@media print {
+  .ka-top, .ka-no-print { display: none !important; }
+  .ka-quest { background: #fff !important; }
+  .ka-grid-wrap { overflow: visible; border: 0; }
+  .ka-grid { font-size: 12px; }
+}
+
+/* Updates */
+.ka-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ka-update { border-left: 5px solid #254d87; }
+.ka-edit { margin-top: 12px; border-top: 1px dashed #a4bdd4; padding-top: 10px; }
+.ka-edit summary { cursor: pointer; font-weight: 700; color: #254d87; }
+.ka-edit[open] summary { margin-bottom: 10px; }
+.ka-field textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--rk-ink, #19243b); border-radius: 0; font: inherit; resize: vertical; background: #fff; }
