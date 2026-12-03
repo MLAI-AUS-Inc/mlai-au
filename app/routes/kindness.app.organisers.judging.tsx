@@ -1,17 +1,20 @@
+import { useState } from "react";
 import { data, Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/kindness.app.organisers.judging";
-import { Button, Notice, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
+import { Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { BackendError, backendMessage, responseHeaders } from "~/lib/kindness-app/backend.server";
-import { MAX_CRITERIA, formatPoints, parseCriteriaRows, parseRoomIds } from "~/lib/kindness-app/judging";
+import { MAX_CRITERIA, formatPoints, judgeLinkUrl, parseCriteriaRows, parseRoomIds } from "~/lib/kindness-app/judging";
 import { locationLabel } from "~/lib/kindness-app/organisers";
 import { requireStaff } from "~/lib/kindness-app/staff.server";
 import {
   addJudge,
   getJudges,
   getScores,
+  newJudgeLink,
   removeJudge,
   saveCriteria,
   setJudgeRooms,
+  turnOffJudgeLink,
   type KindnessJudge,
 } from "~/lib/kindness-app/teams.server";
 
@@ -38,24 +41,47 @@ export async function action({ request }: Route.ActionArgs) {
   const { ctx } = await requireStaff(request);
   const form = await request.formData();
   const intent = String(form.get("intent") || "");
-  let result: { ok: string } | { error: string };
+  const origin = new URL(request.url).origin;
+  let result: { ok: string; link?: { name: string; url: string } } | { error: string };
   try {
     if (intent === "add_judge") {
       const email = String(form.get("email") || "").trim();
       if (!email) throw new Error("Enter their email.");
-      const added = await addJudge(ctx, email);
+      const added = await addJudge(ctx, { email });
       result = {
         ok: added.created
           ? `${added.judge.full_name} is now a judge. Choose their rooms below.`
           : `${added.judge.full_name} is already a judge.`,
       };
+    } else if (intent === "add_link_judge") {
+      const name = String(form.get("name") || "").trim();
+      if (!name) throw new Error("Enter the judge's name.");
+      if (name.length > 120) throw new Error("Keep the name to 120 characters.");
+      const added = await addJudge(ctx, { name });
+      const token = added.judge.link_token;
+      if (!token) throw new Error("The link wasn't made. Try again.");
+      result = {
+        ok: `${added.judge.full_name} is now a judge. Copy their link now, then choose their rooms below.`,
+        link: { name: added.judge.full_name, url: judgeLinkUrl(origin, token) },
+      };
+    } else if (intent === "new_link") {
+      const made = await newJudgeLink(ctx, Number(form.get("judge_id")));
+      const token = made.judge.link_token;
+      if (!token) throw new Error("The link wasn't made. Try again.");
+      result = {
+        ok: `New link for ${made.judge.full_name}. Any older link of theirs has stopped working.`,
+        link: { name: made.judge.full_name, url: judgeLinkUrl(origin, token) },
+      };
+    } else if (intent === "link_off") {
+      const changed = await turnOffJudgeLink(ctx, Number(form.get("judge_id")));
+      result = { ok: `${changed.judge.full_name}'s link has stopped working. They can still judge by signing in.` };
     } else if (intent === "judge_rooms") {
-      await setJudgeRooms(ctx, Number(form.get("user_id")), parseRoomIds(form));
+      await setJudgeRooms(ctx, Number(form.get("judge_id")), parseRoomIds(form));
       result = { ok: "Rooms saved." };
     } else if (intent === "remove_judge") {
       if (form.get("confirm") !== "yes") throw new Error("Tick the box to stop them judging.");
-      await removeJudge(ctx, Number(form.get("user_id")));
-      result = { ok: "They're no longer a judge. Scores they already gave are kept." };
+      await removeJudge(ctx, Number(form.get("judge_id")));
+      result = { ok: "They're no longer a judge and their link has stopped working. Scores they already gave are kept." };
     } else if (intent === "save_criteria") {
       const parsed = parseCriteriaRows(form);
       if ("error" in parsed) throw new Error(parsed.error);
@@ -77,14 +103,48 @@ type Loaded = ReturnType<typeof useLoaderData<typeof loader>>;
 type Rooms = NonNullable<Loaded["judges"]>["rooms"];
 type Results = NonNullable<Loaded["results"]>;
 
+function NewLink({ name, url }: { name: string; url: string }) {
+  const [copied, setCopied] = useState<"" | "ok" | "failed">("");
+  return (
+    <div className="ka-card ka-new-link" role="status">
+      <p className="ka-eyebrow">Shown once</p>
+      <h2>{name}'s judging link</h2>
+      <p>Copy it now and send it to them privately. It won't be shown again; you can always make a new one.</p>
+      <label className="ka-field">
+        Private link
+        <input type="text" readOnly value={url} onFocus={event => event.currentTarget.select()} />
+      </label>
+      <button
+        type="button"
+        className="rk-btn rk-btn--small"
+        onClick={() =>
+          navigator.clipboard.writeText(url).then(
+            () => setCopied("ok"),
+            () => setCopied("failed"),
+          )
+        }
+      >
+        <span className="rk-btn__label">Copy link</span>
+      </button>
+      {copied === "ok" ? <p className="ka-hint">Link copied.</p> : null}
+      {copied === "failed" ? <p className="ka-hint">Copy failed. Select the link and copy it manually.</p> : null}
+    </div>
+  );
+}
+
 function JudgeRow({ judge, rooms, busy }: { judge: KindnessJudge; rooms: Rooms; busy: boolean }) {
   return (
     <li className="ka-card ka-judge">
       <h3>
-        {judge.full_name} <small>{judge.email}</small>
+        {judge.full_name} <small>{judge.email ?? "No account: judges with a private link"}</small>
       </h3>
+      <p className="ka-hint">
+        {judge.has_link
+          ? `Has a private judging link${judge.link_created_at ? `, made ${releaseFormat.format(new Date(judge.link_created_at))}` : ""}.`
+          : "Judges by signing in. No private link."}
+      </p>
       <Form method="post" className="ka-form" key={judge.room_ids.join("-")}>
-        <input type="hidden" name="user_id" value={judge.user_id} />
+        <input type="hidden" name="judge_id" value={judge.id} />
         <fieldset className="ka-checks">
           <legend>Rooms they judge</legend>
           {rooms.length ? (
@@ -101,9 +161,24 @@ function JudgeRow({ judge, rooms, busy }: { judge: KindnessJudge; rooms: Rooms; 
         <Button value="judge_rooms" disabled={busy || !rooms.length}>Save rooms</Button>
       </Form>
       <details>
+        <summary>{judge.has_link ? "Private link" : "Give them a private link"}</summary>
+        <Form method="post" className="ka-form">
+          <input type="hidden" name="judge_id" value={judge.id} />
+          <p className="ka-hint">
+            {judge.has_link
+              ? "For safety, links are only shown when they're made. Making a new one stops the old one working."
+              : "Lets them judge without signing in."}
+          </p>
+          <Button value="new_link" disabled={busy}>{judge.has_link ? "Make a new link" : "Make a link"}</Button>
+          {judge.has_link && judge.user_id ? (
+            <Button value="link_off" disabled={busy}>Turn off link</Button>
+          ) : null}
+        </Form>
+      </details>
+      <details>
         <summary>Stop them judging</summary>
         <Form method="post" className="ka-form ka-danger">
-          <input type="hidden" name="user_id" value={judge.user_id} />
+          <input type="hidden" name="judge_id" value={judge.id} />
           <label className="ka-row">
             <input type="checkbox" name="confirm" value="yes" required /> Yes, remove {judge.full_name} as a judge
           </label>
@@ -138,15 +213,27 @@ function JudgesPanel({ judges, busy }: { judges: Loaded["judges"]; busy: boolean
             <input type="email" name="email" autoComplete="off" required />
           </label>
           <p className="ka-hint">
-            They need to have signed in to the portal once. They'll see a Judging tab with their rooms and score cards.
+            For judges with an account: they need to have signed in to the portal once. They'll see a Judging tab with
+            their rooms and score cards.
           </p>
           <Button value="add_judge" disabled={busy}>Make judge</Button>
+        </Form>
+        <Form method="post" className="ka-form">
+          <label className="ka-field">
+            Or add a judge by name and give them a private link (no login)
+            <input type="text" name="name" maxLength={120} autoComplete="off" required />
+          </label>
+          <p className="ka-hint">
+            You'll get a link to send them privately. Anyone with the link can score as that judge, so send one link per
+            judge and make a new one if it might have been shared.
+          </p>
+          <Button value="add_link_judge" disabled={busy}>Add judge with link</Button>
         </Form>
       </div>
       {judges.judges.length ? (
         <ul className="ka-judge-list">
           {judges.judges.map(judge => (
-            <JudgeRow key={judge.user_id} judge={judge} rooms={judges.rooms} busy={busy} />
+            <JudgeRow key={judge.id} judge={judge} rooms={judges.rooms} busy={busy} />
           ))}
         </ul>
       ) : null}
@@ -287,6 +374,7 @@ export default function KindnessAppOrganisersJudging() {
       </div>
       {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
       {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}
+      {result && "ok" in result && result.link ? <NewLink key={result.link.url} {...result.link} /> : null}
       {results ? <ResultsPanel results={results} /> : null}
       <JudgesPanel judges={judges} busy={busy} />
       {results ? (

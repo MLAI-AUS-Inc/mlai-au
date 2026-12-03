@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { formatPoints, parseCriteriaRows, parseRoomIds, parseScoreCard } from "../app/lib/kindness-app/judging";
+import {
+  formatPoints,
+  isJudgeLinkToken,
+  judgeLinkUrl,
+  parseCriteriaRows,
+  parseRoomIds,
+  parseScoreCard,
+} from "../app/lib/kindness-app/judging";
 
 function form(entries: Record<string, string | string[]>) {
   const data = new FormData();
@@ -49,4 +56,12 @@ test("room ids and points formatting", () => {
   expect(formatPoints(null)).toBe("–");
   expect(formatPoints(42)).toBe("42");
   expect(formatPoints(41.666)).toBe("41.7");
+});
+
+test("judging-link secrets are checked before use", () => {
+  expect(isJudgeLinkToken("Abc_def-123456789012345678901234567890")).toBe(true);
+  for (const bad of [undefined, "", "short", "has space in it 12345678901", "../../etc/passwd/aaaaaaaaaaaa", "x".repeat(201)]) {
+    expect(isJudgeLinkToken(bad)).toBe(false);
+  }
+  expect(judgeLinkUrl("https://mlai.au", "tok_en")).toBe("https://mlai.au/kindness/judge/tok_en");
 });

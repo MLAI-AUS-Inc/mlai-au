@@ -25,6 +25,7 @@ export default [
   route("/kindness/login", "routes/kindness.login.tsx"),
   route("/kindness/logout", "routes/kindness.logout.tsx"),
   route("/verify-email", "routes/kindness.verify-email.tsx"),
+  route("/kindness/judge/:token", "routes/kindness.judge.tsx"),
   route("/kindness/app", "routes/kindness.app.tsx", [
     index("routes/kindness.app._index.tsx"),
     route("team", "routes/kindness.app.team.tsx"),

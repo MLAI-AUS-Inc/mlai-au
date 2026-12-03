@@ -130,7 +130,12 @@ export function backendMessage(data: unknown): string | null {
   return null;
 }
 
-type BackendInit = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; query?: Record<string, string> };
+type BackendInit = {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  query?: Record<string, string>;
+  headers?: Record<string, string>;
+};
 
 /** Raw call: returns status, parsed body and Set-Cookie headers without throwing. */
 export async function backendRequest(ctx: BackendContext, path: string, init: BackendInit = {}) {
@@ -139,6 +144,7 @@ export async function backendRequest(ctx: BackendContext, path: string, init: Ba
   const headers = new Headers({ Accept: "application/json", Origin: ctx.origin });
   if (ctx.cookie) headers.set("Cookie", ctx.cookie);
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
+  for (const [key, value] of Object.entries(init.headers || {})) headers.set(key, value);
   const response = await fetch(url, {
     method: init.method || "GET",
     headers,

@@ -74,3 +74,14 @@ export function formatPoints(value: number | null | undefined) {
 export function parseRoomIds(form: FormData) {
   return [...new Set(form.getAll("room_ids").map(Number).filter(id => Number.isInteger(id) && id > 0))];
 }
+
+/** Shape of a judging-link secret (URL-safe base64), checked before it's sent anywhere. */
+export function isJudgeLinkToken(value: string | undefined): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{20,200}$/.test(value);
+}
+
+export const JUDGE_LINK_PATH = "/kindness/judge/";
+
+export function judgeLinkUrl(origin: string, token: string) {
+  return `${origin}${JUDGE_LINK_PATH}${token}`;
+}

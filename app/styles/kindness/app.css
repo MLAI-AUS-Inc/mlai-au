@@ -475,3 +475,7 @@
 .ka-card-line { padding: 8px 0; border-top: 1px solid #d3e2f1; }
 .ka-card-line p { margin: 4px 0 0; }
 .ka-wrap { overflow-wrap: anywhere; }
+.ka-new-link { border: 2px solid #6dbb84; }
+.ka-new-link input { font-family: ui-monospace, monospace; font-size: 14px; }
+.ka-judge details { margin-top: 8px; }
+.ka-judge details summary { cursor: pointer; font-weight: 700; }

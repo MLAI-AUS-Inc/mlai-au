@@ -303,6 +303,7 @@ export interface KindnessScoreCard {
 }
 
 export interface KindnessJudging {
+  judge?: { name: string };
   criteria: KindnessCriterion[];
   max_total: number;
   published: boolean;
@@ -342,10 +343,16 @@ export function saveScoreCard(
 }
 
 export interface KindnessJudge {
-  user_id: number;
+  id: number;
+  /** Null for judges who only have a private link. */
+  user_id: number | null;
   full_name: string;
-  email: string;
+  email: string | null;
   room_ids: number[];
+  has_link: boolean;
+  link_created_at: string | null;
+  /** Only present in the response that made the link. */
+  link_token?: string;
 }
 
 /** Staff only. */
@@ -356,19 +363,50 @@ export function getJudges(ctx: BackendContext) {
   );
 }
 
-export function addJudge(ctx: BackendContext, email: string) {
+/** By email (they sign in) or by name (they get a private link, returned once). */
+export function addJudge(ctx: BackendContext, judge: { email: string } | { name: string }) {
   return callBackend<{ judge: KindnessJudge; created: boolean }>(ctx, appPath("staff/judges/"), {
     method: "POST",
-    body: { email },
+    body: judge,
   });
 }
 
-export function setJudgeRooms(ctx: BackendContext, userId: number, roomIds: number[]) {
-  return callBackend(ctx, appPath(`staff/judges/${userId}/`), { method: "PUT", body: { room_ids: roomIds } });
+export function setJudgeRooms(ctx: BackendContext, judgeId: number, roomIds: number[]) {
+  return callBackend(ctx, appPath(`staff/judges/${judgeId}/`), { method: "PUT", body: { room_ids: roomIds } });
 }
 
-export function removeJudge(ctx: BackendContext, userId: number) {
-  return callBackend(ctx, appPath(`staff/judges/${userId}/`), { method: "DELETE" });
+export function removeJudge(ctx: BackendContext, judgeId: number) {
+  return callBackend(ctx, appPath(`staff/judges/${judgeId}/`), { method: "DELETE" });
+}
+
+/** A new private link; the old one stops working. */
+export function newJudgeLink(ctx: BackendContext, judgeId: number) {
+  return callBackend<{ judge: KindnessJudge }>(ctx, appPath(`staff/judges/${judgeId}/link/`), { method: "POST", body: {} });
+}
+
+export function turnOffJudgeLink(ctx: BackendContext, judgeId: number) {
+  return callBackend<{ judge: KindnessJudge }>(ctx, appPath(`staff/judges/${judgeId}/link/`), { method: "DELETE" });
+}
+
+const linkHeaders = (token: string) => ({ "X-Judge-Link": token });
+
+/** The sheet for a private judging link; null when the link isn't valid (any more). */
+export async function getJudgingByLink(ctx: BackendContext, token: string): Promise<KindnessJudging | null> {
+  try {
+    return await callBackend<KindnessJudging>(ctx, appPath("judge-link/"), { headers: linkHeaders(token) });
+  } catch (error) {
+    if (error instanceof BackendError && (error.status === 403 || error.status === 404)) return null;
+    throw error;
+  }
+}
+
+export function saveScoreCardByLink(
+  ctx: BackendContext,
+  token: string,
+  teamId: number,
+  card: { scores: Record<string, number>; comment: string; recused: boolean },
+) {
+  return callBackend(ctx, appPath(`judge-link/scores/${teamId}/`), { method: "PUT", body: card, headers: linkHeaders(token) });
 }
 
 export function getCriteria(ctx: BackendContext) {

@@ -28,11 +28,32 @@ createServer(async (req, res) => {
   let raw = ''; for await (const part of req) raw += part;
   const body = raw ? JSON.parse(raw) : {};
   const send = (status, data) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' }); res.end(JSON.stringify(data)); };
+  const judgeRooms = [{ id: 1, name: 'Sydney room', url: 'https://zoom.example.invalid/j/1', location: 'sydney' }, { id: 2, name: 'Virtual room', url: 'https://zoom.example.invalid/j/2', location: 'virtual' }];
+  const maxTotal = () => criteria.reduce((sum, c) => sum + c.points, 0);
+  const weighted = card => Math.round(criteria.reduce((sum, c) => sum + ((card.scores[c.key] ?? 0) * c.points) / 5, 0) * 100) / 100;
+  const personOf = j => Object.values(people).find(p => p.id === j.user_id);
+  const asJudge = (j, token) => ({ id: j.id, user_id: j.user_id, full_name: j.name || personOf(j).full_name, email: j.user_id ? personOf(j).email : null, room_ids: j.room_ids, has_link: Boolean(j.token), link_created_at: j.token ? '2026-12-05T01:00:00Z' : null, ...(token ? { link_token: token } : {}) });
+  const sheet = j => ({ judge: { name: asJudge(j).full_name }, criteria, max_total: maxTotal(), published: false, minutes: 8,
+    rooms: judgeRooms.filter(r => j.room_ids.includes(r.id)).map(r => ({ ...r, teams: r.id === 1 ? [{ id: 21, team_name: 'Kind Coders', pitch_at: '2026-12-05T04:00:00Z', order: 1, members: ['Alice Fixture', 'Bob Fixture'], score: (c => c ? { ...c, complete: true } : null)(cards.find(c => c.judge_id === j.id && c.team_id === 21)) }] : [] })) });
+  const saveCard = (j, teamId) => {
+    const card = { judge_id: j.id, team_id: teamId, scores: body.scores, recused: Boolean(body.recused), comment: body.comment, updated_at: new Date().toISOString() };
+    cards = cards.filter(c => !(c.judge_id === card.judge_id && c.team_id === card.team_id)).concat(card);
+    return send(200, card);
+  };
+  const newToken = j => { j.token = `fixturelink${j.id}x${Math.random().toString(36).slice(2, 12)}abcdefghij`; return j.token; };
   if (url.pathname === '/__fixtures/reset' && req.method === 'POST') { reset(); return send(200, {}); }
   if (url.pathname === '/__fixtures/release' && req.method === 'POST') { released = body.released; return send(200, {}); }
   if (url.pathname === '/__fixtures/pitch' && req.method === 'POST') { pitch = body; return send(200, {}); }
   if (url.pathname === '/__fixtures/team-reads') return send(200, { teamReads });
   if (url.pathname === '/health') return send(200, {});
+  const linkPath = url.pathname.split('/app/')[1];
+  if (linkPath === 'judge-link/' || /^judge-link\/scores\/\d+\/$/.test(linkPath || '')) {
+    if (req.headers.cookie) return send(400, { error: 'Fixture: judge-link calls must not send cookies' });
+    const linked = judges.find(j => j.token && j.token === req.headers['x-judge-link']);
+    if (!linked) return send(403, { error: 'You are not a judge for this event.' });
+    if (linkPath === 'judge-link/') return send(200, sheet(linked));
+    return saveCard(linked, Number(/scores\/(\d+)/.exec(linkPath)[1]));
+  }
   if (!user) return send(401, { error: 'Fixture sign-in required' });
   if (url.pathname.endsWith('/auth/me/')) return send(200, user);
   const path = url.pathname.split('/app/')[1];
@@ -75,32 +96,29 @@ createServer(async (req, res) => {
     target.members.push({ ...person, role: target.members.length ? 'member' : 'leader' }); target.member_count = target.members.length;
     return send(200, { added: true, moved_from: moved });
   }
-  const judgeRooms = [{ id: 1, name: 'Sydney room', url: 'https://zoom.example.invalid/j/1', location: 'sydney' }, { id: 2, name: 'Virtual room', url: 'https://zoom.example.invalid/j/2', location: 'virtual' }];
-  const maxTotal = () => criteria.reduce((sum, c) => sum + c.points, 0);
-  const weighted = card => Math.round(criteria.reduce((sum, c) => sum + ((card.scores[c.key] ?? 0) * c.points) / 5, 0) * 100) / 100;
-  const asJudge = j => ({ user_id: j.id, full_name: people[Object.keys(people).find(k => people[k].id === j.id)].full_name, email: people[Object.keys(people).find(k => people[k].id === j.id)].email, room_ids: j.room_ids });
-  const me = judges.find(j => j.id === user.id);
+  const me = judges.find(j => j.user_id === user.id);
   if (path === 'me/') return send(200, { location: 'sydney', is_judge: Boolean(me) });
-  if (path === 'judge/') {
-    if (!me) return send(403, { error: 'You are not a judge for this event.' });
-    const rooms = judgeRooms.filter(r => me.room_ids.includes(r.id)).map(r => ({ ...r, teams: r.id === 1 ? [{ id: 21, team_name: 'Kind Coders', pitch_at: '2026-12-05T04:00:00Z', order: 1, members: ['Alice Fixture', 'Bob Fixture'], score: (c => c ? { ...c, complete: true } : null)(cards.find(c => c.judge_id === user.id && c.team_id === 21)) }] : [] }));
-    return send(200, { criteria, max_total: maxTotal(), published: false, minutes: 8, rooms });
-  }
+  if (path === 'judge/') return me ? send(200, sheet(me)) : send(403, { error: 'You are not a judge for this event.' });
   const scoreFor = /^judge\/scores\/(\d+)\/$/.exec(path || '');
-  if (scoreFor && req.method === 'PUT') {
-    if (!me) return send(403, { error: 'You are not a judge for this event.' });
-    const card = { judge_id: user.id, team_id: Number(scoreFor[1]), scores: body.scores, recused: Boolean(body.recused), comment: body.comment, updated_at: new Date().toISOString() };
-    cards = cards.filter(c => !(c.judge_id === card.judge_id && c.team_id === card.team_id)).concat(card);
-    return send(200, card);
-  }
+  if (scoreFor && req.method === 'PUT') return me ? saveCard(me, Number(scoreFor[1])) : send(403, { error: 'You are not a judge for this event.' });
   if (user.is_staff && path === 'staff/judges/' && req.method === 'POST') {
+    if (body.name && !body.email) {
+      const judge = { id: judges.length + 1, user_id: null, name: body.name, room_ids: [] }; judges.push(judge);
+      return send(201, { judge: asJudge(judge, newToken(judge)), created: true });
+    }
     const person = Object.values(people).find(p => p.email === body.email);
-    if (!person) return send(404, { error: 'No account with that email. Ask them to sign in to the portal once first.' });
-    let judge = judges.find(j => j.id === person.id); const created = !judge;
-    if (!judge) { judge = { id: person.id, room_ids: [] }; judges.push(judge); }
+    if (!person) return send(404, { error: 'No account with that email.' });
+    let judge = judges.find(j => j.user_id === person.id); const created = !judge;
+    if (!judge) { judge = { id: judges.length + 1, user_id: person.id, name: '', room_ids: [] }; judges.push(judge); }
     return send(created ? 201 : 200, { judge: asJudge(judge), created });
   }
-  if (user.is_staff && path === 'staff/judges/') return send(200, { judges: judges.map(asJudge), rooms: judgeRooms.map(({ url, ...r }) => r) });
+  if (user.is_staff && path === 'staff/judges/') return send(200, { judges: judges.map(j => asJudge(j)), rooms: judgeRooms.map(({ url, ...r }) => r) });
+  const linkAt = /^staff\/judges\/(\d+)\/link\/$/.exec(path || '');
+  if (user.is_staff && linkAt) {
+    const judge = judges.find(j => j.id === Number(linkAt[1]));
+    if (req.method === 'DELETE') { judge.token = null; return send(200, { judge: asJudge(judge) }); }
+    return send(200, { judge: asJudge(judge, newToken(judge)) });
+  }
   const judgeAt = /^staff\/judges\/(\d+)\/$/.exec(path || '');
   if (user.is_staff && judgeAt) {
     const judge = judges.find(j => j.id === Number(judgeAt[1]));
@@ -118,7 +136,7 @@ createServer(async (req, res) => {
       const averages = Object.fromEntries(criteria.map(c => [c.key, mine.length ? mine.reduce((s, m) => s + (m.scores[c.key] ?? 0), 0) / mine.length : null]));
       return { id: t.id, team_name: t.team_name, room_name: 'Sydney room', pitch_at: null, rank: mine.length ? 1 : null, judge_count: mine.length, complete_count: mine.length, recused_count: 0,
         average_total: mine.length ? mine.reduce((s, m) => s + weighted(m), 0) / mine.length : null, averages,
-        scores: mine.map(m => ({ judge_id: m.judge_id, judge_name: asJudge({ id: m.judge_id, room_ids: [] }).full_name, still_judge: true, scores: m.scores, recused: false, total: weighted(m), complete: true, comment: m.comment, updated_at: m.updated_at })) };
+        scores: mine.map(m => ({ judge_id: m.judge_id, judge_name: asJudge(judges.find(j => j.id === m.judge_id)).full_name, still_judge: true, scores: m.scores, recused: false, total: weighted(m), complete: true, comment: m.comment, updated_at: m.updated_at })) };
     });
     return send(200, { criteria, max_total: maxTotal(), teams });
   }
