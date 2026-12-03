@@ -3,6 +3,7 @@ import { loader as pitchLoader, pitchView } from "../app/routes/kindness.app.pit
 import { loader as submitLoader } from "../app/routes/kindness.app.submit";
 import { isMeetingLink, parseRoomRows } from "../app/lib/kindness-app/organisers";
 import { teamsCsv } from "../app/routes/kindness.app.organisers.teams-csv";
+import { scheduleGrid } from "../app/lib/kindness-app/schedule-grid";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -90,11 +91,18 @@ test("room rows: blank rows skipped, ids kept, half-filled rows refused", () => 
         room_id_0: "7",
         room_name_0: " Room 1 ",
         room_url_0: "https://zoom.us/j/1",
+        room_location_0: "melbourne",
+        room_location_2: "perth",
         room_name_2: "Room 2",
         room_url_2: "https://us02web.zoom.us/j/2?pwd=x",
       }),
     ),
-  ).toEqual({ rooms: [{ id: 7, name: "Room 1", url: "https://zoom.us/j/1" }, { name: "Room 2", url: "https://us02web.zoom.us/j/2?pwd=x" }] });
+  ).toEqual({
+    rooms: [
+      { id: 7, name: "Room 1", url: "https://zoom.us/j/1", location: "melbourne" },
+      { name: "Room 2", url: "https://us02web.zoom.us/j/2?pwd=x", location: "" },
+    ],
+  });
   expect(parseRoomRows(form({}))).toEqual({ error: "Add at least one room." });
   expect(parseRoomRows(form({ room_url_0: "https://zoom.us/j/1" }))).toEqual({ error: "Give room 1 a name." });
   expect(parseRoomRows(form({ room_name_0: "Room 1", room_url_0: "zoom.us/j/1" }))).toEqual({
@@ -129,4 +137,34 @@ test("team CSV includes each team's pitch slot", () => {
   expect(row).toContain("Kind Coders,KQMWRT,Room 2,");
   expect(row).toMatch(/1:16\s*pm/i);
   expect(row).toContain(",3,Alice,a@example.com,leader,Virtual");
+});
+
+test("schedule grid lays teams out by time and room", () => {
+  const team = (id: number, room_id: number | null, pitch_at: string | null) => ({
+    id,
+    team_name: `T${id}`,
+    member_count: 1,
+    members: [{ id, full_name: `P${id}`, leader: true }],
+    location: "sydney",
+    pitch: room_id && pitch_at ? { room_id, room_name: `R${room_id}`, pitch_at, order: 1 } : null,
+  });
+  const grid = scheduleGrid({
+    published: false,
+    minutes: 8,
+    rooms: [
+      { id: 1, name: "R1", url: "https://zoom.us/j/1", location: "sydney" },
+      { id: 2, name: "R2", url: "https://zoom.us/j/2", location: "" },
+    ],
+    teams: [
+      team(1, 1, "2026-12-05T02:08:00Z"),
+      team(2, 2, "2026-12-05T02:00:00Z"),
+      team(3, 1, "2026-12-05T02:00:00Z"),
+      team(4, null, null),
+    ],
+  });
+  expect(grid.rows.map(row => row.at)).toEqual(["2026-12-05T02:00:00Z", "2026-12-05T02:08:00Z"]);
+  expect(grid.rows.map(row => row.cells.map(cell => cell?.team_name ?? null))).toEqual([
+    ["T3", "T2"],
+    ["T1", null],
+  ]);
 });

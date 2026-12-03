@@ -79,16 +79,21 @@ export function isMeetingLink(value: string): boolean {
  * Rows from the rooms form (room_id_N, room_name_N, room_url_N). Fully blank
  * rows are skipped; a half-filled row is an error.
  */
-export function parseRoomRows(form: FormData): { rooms: { id?: number; name: string; url: string }[] } | { error: string } {
-  const rooms: { id?: number; name: string; url: string }[] = [];
+export type RoomRow = { id?: number; name: string; url: string; location: string };
+
+export function parseRoomRows(form: FormData): { rooms: RoomRow[] } | { error: string } {
+  const rooms: RoomRow[] = [];
   for (let index = 0; index < MAX_PITCH_ROOMS; index++) {
     const name = String(form.get(`room_name_${index}`) || "").trim();
     const url = String(form.get(`room_url_${index}`) || "").trim();
     if (!name && !url) continue;
     if (!name) return { error: `Give room ${index + 1} a name.` };
     if (!isMeetingLink(url)) return { error: `Room ${index + 1} needs a full Zoom link starting with https://` };
+    const raw = String(form.get(`room_location_${index}`) || "");
+    const location = isLocation(raw) ? raw : "";
     const id = Number(form.get(`room_id_${index}`));
-    rooms.push(Number.isInteger(id) && id > 0 ? { id, name: name.slice(0, 80), url } : { name: name.slice(0, 80), url });
+    const row = { name: name.slice(0, 80), url, location };
+    rooms.push(Number.isInteger(id) && id > 0 ? { id, ...row } : row);
   }
   if (!rooms.length) return { error: "Add at least one room." };
   return { rooms };

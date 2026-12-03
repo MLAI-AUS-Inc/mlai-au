@@ -135,6 +135,11 @@ test('organisers see every team and can move someone across teams', async ({ pag
   await page.goto('/kindness/app/organisers');
   await expect(page.getByRole('heading', { name: 'Organisers', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pitch schedule' })).toBeVisible();
+  const grid = page.getByRole('region', { name: 'Pitch schedule by room' }).first();
+  await expect(grid.getByRole('columnheader', { name: /Sydney room/ })).toBeVisible();
+  await expect(grid.getByRole('rowheader', { name: /1:00\s*pm/i })).toBeVisible();
+  await expect(grid.getByText('Kind Coders', { exact: true })).toBeVisible();
+  await expect(grid.getByText('Alice Fixture (leader)', { exact: true })).toBeVisible();
   await expect(page.locator('input[name="team_name"][value="Kind Coders"]')).toBeVisible();
   const gentle = page.locator('article.ka-team-edit').filter({ has: page.locator('input[value="Gentle Builders"]') });
   await gentle.getByLabel('Add or move someone here (their email)').fill('bob@example.invalid');
@@ -143,6 +148,12 @@ test('organisers see every team and can move someone across teams', async ({ pag
   await expect(gentle.getByText('Bob Fixture (leader)')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: `.local/organisers-${info.project.name}.png`, fullPage: true });
+  await page.getByRole('link', { name: /Open the schedule on its own page/ }).click();
+  await expect(page).toHaveURL(/\/kindness\/app\/organisers\/schedule$/);
+  await expect(page.getByRole('heading', { name: 'Pitch schedule', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Pitch schedule by room' }).getByText('Bob Fixture (leader)', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `.local/schedule-${info.project.name}.png`, fullPage: true });
 });
 
 test('participants cannot open the organisers page', async ({ page, context }) => {

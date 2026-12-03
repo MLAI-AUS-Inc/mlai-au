@@ -415,3 +415,28 @@
 .ka-member-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ka-member-actions select { min-height: 40px; padding: 6px 8px; border: 1px solid #7da4c7; border-radius: 4px; background: #fff; font: inherit; }
 .ka-team-edit .ka-hint { margin-top: 4px; }
+
+/* Schedule at a glance */
+.ka-grid-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #a9c4de; border-radius: 6px; background: #fff; }
+.ka-grid-wrap:focus-visible { outline: 3px solid #254d87; outline-offset: 2px; }
+.ka-grid { border-collapse: collapse; width: 100%; font-size: 15px; }
+.ka-grid-caption { margin: 0 0 6px; font-weight: 700; color: #45627e; }
+.ka-grid th, .ka-grid td { border-top: 1px solid #d3e2f1; padding: 10px 12px; text-align: left; vertical-align: top; }
+.ka-grid td + td, .ka-grid th + th, .ka-grid th + td { border-left: 1px solid #d3e2f1; }
+.ka-grid thead th { background: #eaf4ff; color: #19243b; }
+.ka-grid td, .ka-grid thead th + th { min-width: 160px; }
+.ka-grid thead th:first-child, .ka-grid tbody th { min-width: 0; width: 1%; white-space: nowrap; }
+.ka-grid thead th small { display: block; font-weight: 400; color: #45627e; }
+.ka-grid tbody th { background: #f4f9ff; font-weight: 700; }
+.ka-grid td strong { display: block; }
+.ka-grid td ul { margin: 4px 0 0; padding: 0; list-style: none; color: #45627e; font-size: 14px; }
+.ka-grid-free { color: #8aa2b8; font-style: italic; }
+.ka-schedule-page { display: grid; gap: 16px; }
+.ka-schedule-head { justify-content: space-between; }
+.ka-schedule-page .ka-grid { font-size: 17px; }
+@media print {
+  .ka-top, .ka-no-print { display: none !important; }
+  .ka-quest { background: #fff !important; }
+  .ka-grid-wrap { overflow: visible; border: 0; }
+  .ka-grid { font-size: 12px; }
+}

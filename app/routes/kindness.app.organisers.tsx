@@ -1,7 +1,10 @@
-import { data, Form, redirect, useActionData, useLoaderData, useNavigation } from "react-router";
+import { data, Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/kindness.app.organisers";
 import { Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
-import { BackendError, backendMessage, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
+import { ScheduleTable } from "~/components/kindness-app/schedule-grid";
+import { scheduleGrid } from "~/lib/kindness-app/schedule-grid";
+import { BackendError, backendMessage, responseHeaders } from "~/lib/kindness-app/backend.server";
+import { requireStaff } from "~/lib/kindness-app/staff.server";
 import {
   LOCATIONS,
   MAX_PITCH_ROOMS,
@@ -34,12 +37,6 @@ export const meta: Route.MetaFunction = () => kindnessAppMeta("Organisers");
 /** Default first pitch: 1pm Saturday 5 Dec, Sydney time. */
 const DEFAULT_FIRST_PITCH = "2026-12-05T13:00";
 const DEFAULT_MINUTES = 8;
-
-async function requireStaff(request: Request) {
-  const session = await requireUser(request);
-  if (!session.user.is_staff) throw redirect("/kindness/app", { headers: responseHeaders(session.ctx) });
-  return session;
-}
 
 function quietly<T>(label: string) {
   return (error: unknown): T | null => {
@@ -144,7 +141,11 @@ function RoomsForm({ rooms }: { rooms: KindnessPitchSchedule["rooms"] }) {
   return (
     <Form method="post" className="ka-form" key={rooms.map(room => room.id).join("-")}>
       <h3>Zoom rooms</h3>
-      <p className="ka-hint">One row per room. Leave a row blank to skip it. Removing a room clears its teams' slots.</p>
+      <p className="ka-hint">
+        One row per room. Tag a room with a location and only teams from there pitch in it; "Any location" takes teams
+        whose location has no room of its own. A team's location is where most of its members are (ties go to Virtual).
+        Leave a row blank to skip it. Removing a room clears its teams' slots.
+      </p>
       {Array.from({ length: rows }, (_, index) => {
         const room = rooms[index];
         return (
@@ -157,6 +158,17 @@ function RoomsForm({ rooms }: { rooms: KindnessPitchSchedule["rooms"] }) {
             <label className="ka-field">
               Zoom link
               <input type="url" name={`room_url_${index}`} defaultValue={room?.url ?? ""} placeholder="https://zoom.us/j/..." autoComplete="off" />
+            </label>
+            <label className="ka-field">
+              For teams in
+              <select name={`room_location_${index}`} defaultValue={room?.location ?? ""}>
+                <option value="">Any location</option>
+                {LOCATIONS.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
         );
@@ -193,13 +205,25 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
           : "Hidden from teams. Publish when the running order is right."}
       </p>
 
+      <div className="ka-running-order">
+        <h3>Schedule at a glance</h3>
+        <ScheduleTable grid={scheduleGrid(schedule)} />
+        {scheduled.length ? (
+          <p>
+            <Link className="ka-link" to="/kindness/app/organisers/schedule">
+              Open the schedule on its own page (for a big screen or printing)
+            </Link>
+          </p>
+        ) : null}
+      </div>
+
       <RoomsForm rooms={schedule.rooms} />
 
       <Form method="post" className="ka-form">
         <h3>Shuffle and assign</h3>
         <p className="ka-hint">
-          Puts every team in a random order and spreads them across the rooms. Rooms run at the same time. This hides the
-          schedule from teams until you publish again.
+          Puts every team in a random order and spreads them across the rooms for their location. Rooms run at the same
+          time. This hides the schedule from teams until you publish again.
         </p>
         <input type="hidden" name="has_schedule" value={scheduled.length ? "yes" : "no"} />
         <label className="ka-field">
@@ -226,7 +250,11 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
         return (
           <div key={room.id} className="ka-running-order">
             <h3>
-              {room.name} <small>({teams.length} {teams.length === 1 ? "team" : "teams"})</small>
+              {room.name}{" "}
+              <small>
+                ({room.location ? locationLabel(room.location) : "any location"} · {teams.length}{" "}
+                {teams.length === 1 ? "team" : "teams"})
+              </small>
             </h3>
             {teams.length ? (
               <ol className="ka-list">
@@ -290,7 +318,7 @@ function TeamSlot({
           {team.team_name}
         </span>
         <small>
-          {at ? releaseFormat.format(new Date(at)) : "No slot"} · {team.member_count}{" "}
+          {at ? releaseFormat.format(new Date(at)) : "No slot"} · {locationLabel(team.location)} · {team.member_count}{" "}
           {team.member_count === 1 ? "person" : "people"}
         </small>
       </span>

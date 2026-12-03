@@ -159,6 +159,8 @@ export interface KindnessPitchRoom {
   id: number;
   name: string;
   url: string;
+  /** "sydney" | "melbourne" | "virtual", or "" for any location. */
+  location: string;
 }
 
 export interface KindnessStaffPitch {
@@ -172,7 +174,15 @@ export interface KindnessPitchSchedule {
   published: boolean;
   minutes: number | null;
   rooms: KindnessPitchRoom[];
-  teams: { id: number; team_name: string; member_count: number; pitch: KindnessStaffPitch | null }[];
+  teams: {
+    id: number;
+    team_name: string;
+    member_count: number;
+    members: { id: number; full_name: string; leader: boolean }[];
+    /** Where most of the team is; ties and no answers count as virtual. */
+    location: string;
+    pitch: KindnessStaffPitch | null;
+  }[];
 }
 
 /** Staff only. */
@@ -181,7 +191,7 @@ export function getPitchSchedule(ctx: BackendContext) {
 }
 
 /** Staff only: replace the room list. Teams in a removed room lose their slot. */
-export function savePitchRooms(ctx: BackendContext, rooms: { id?: number; name: string; url: string }[]) {
+export function savePitchRooms(ctx: BackendContext, rooms: { id?: number; name: string; url: string; location: string }[]) {
   return callBackend<KindnessPitchSchedule>(ctx, appPath("staff/pitches/rooms/"), { method: "PUT", body: { rooms } });
 }
 

@@ -51,7 +51,15 @@ createServer(async (req, res) => {
   if (path === 'team/requests/1/accept/' && user.id === 1) { team.members.push(member(people.bob)); team.member_count = 2; pending = false; return send(200, {}); }
   if (path === 'team/leave/') { team.members = team.members.filter(m => m.id !== user.id); team.member_count = team.members.length; return send(200, {}); }
   if (user.is_staff && path === 'staff/teams/') return send(200, { teams: staffTeams, participants: { with_location: 2, by_location: { sydney: 1, melbourne: 0, virtual: 1 }, without_team: 0 } });
-  if (user.is_staff && path === 'staff/pitches/') return send(200, { published: false, minutes: null, rooms: [], teams: staffTeams.filter(t => t.member_count).map(t => ({ id: t.id, team_name: t.team_name, member_count: t.member_count, pitch: null })) });
+  if (user.is_staff && path === 'staff/pitches/') {
+    const rooms = [{ id: 1, name: 'Sydney room', url: 'https://zoom.example.invalid/j/1', location: 'sydney' }, { id: 2, name: 'Virtual room', url: 'https://zoom.example.invalid/j/2', location: 'virtual' }];
+    const slots = { 21: { room_id: 1, room_name: 'Sydney room', pitch_at: '2026-12-05T02:00:00Z', order: 1 }, 22: { room_id: 2, room_name: 'Virtual room', pitch_at: '2026-12-05T02:08:00Z', order: 1 } };
+    const teams = staffTeams.filter(t => t.member_count).map(t => ({
+      id: t.id, team_name: t.team_name, member_count: t.member_count, location: t.id === 21 ? 'sydney' : 'virtual',
+      members: t.members.map(m => ({ id: m.id, full_name: m.full_name, leader: m.role === 'leader' })), pitch: slots[t.id] ?? null,
+    }));
+    return send(200, { published: false, minutes: 8, rooms, teams });
+  }
   const addTo = /^staff\/teams\/(\d+)\/members\/$/.exec(path || '');
   if (user.is_staff && addTo && req.method === 'POST') {
     const target = staffTeams.find(t => t.id === Number(addTo[1]));

@@ -35,6 +35,7 @@ export default [
     route("location", "routes/kindness.app.location.tsx"),
     route("organisers", "routes/kindness.app.organisers.tsx"),
     route("organisers/teams.csv", "routes/kindness.app.organisers.teams-csv.tsx"),
+    route("organisers/schedule", "routes/kindness.app.organisers.schedule.tsx"),
     route("resources/:resourceId/:linkIndex", "routes/kindness.app.resource.tsx"),
   ]),
   route("/rhok", "routes/article-link-cleanups.tsx", { id: "cleanup-rhok" }),
