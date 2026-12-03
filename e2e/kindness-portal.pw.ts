@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 const origin = 'http://127.0.0.1:4197';
 const api = 'http://127.0.0.1:8017';
 test.beforeEach(async ({ request }) => { await request.post(`${api}/__fixtures/reset`); });
-test('participant entry, native create/join/approval, Credits and submission', async ({ page, context, browser, request }, info) => {
+test('participant entry, native create/join/approval, Credits and pitch slot', async ({ page, context, browser, request }, info) => {
   const outbound: string[] = [];
   page.on('request', req => { if (!new URL(req.url()).hostname.match(/^(127\.0\.0\.1|localhost)$/)) outbound.push(req.url()); });
   expect((await context.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(401);
@@ -55,11 +55,15 @@ test('participant entry, native create/join/approval, Credits and submission', a
   const approvedApi = await bob.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`);
   expect(approvedApi.status()).toBe(200);
   expect(approvedApi.headers()['cache-control']).toBe('private, no-store');
-  await page.getByRole('link', { name: 'Submit', exact: true }).click();
-  await page.getByLabel('Project name').fill('Fixture project');
-  await page.getByLabel('Video link').fill('https://youtu.be/abcdefghijk');
-  await page.getByRole('button', { name: 'Submit', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Fixture project' })).toBeVisible();
+  await page.getByRole('link', { name: 'Pitch', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Not released yet', exact: true })).toBeVisible();
+  expect(await page.content()).not.toContain('zoom.example.invalid');
+  await request.post(`${api}/__fixtures/pitch`, { data: { published: true, room: { name: 'Room 2', url: 'https://zoom.example.invalid/j/123' }, pitch_at: '2026-12-05T02:16:00Z', order: 3, room_size: 6, minutes: 8 } });
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Join Zoom', exact: true })).toHaveAttribute('href', 'https://zoom.example.invalid/j/123');
+  await expect(page.getByText('Room 2', { exact: false }).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `.local/pitch-${info.project.name}.png`, fullPage: true });
   await joiner.goto(`${origin}/kindness/app/team`);
   await joiner.getByRole('button', { name: 'Leave this team', exact: true }).click();
   await expect(joiner.getByText("You've left the team.", { exact: true })).toBeVisible();
@@ -103,31 +107,24 @@ test('sealed, released and resealed resource document/direct links', async ({ pa
   expect(await page.content()).not.toContain('abcdefghijk');
 });
 
-test('entry Home and Submit follow moved/closed admin deadlines without duplicate team reads', async ({ page, context, request }) => {
+test('Home and Pitch show the released slot without duplicate team reads', async ({ page, context, request }) => {
   await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
-  await request.post(`${api}/api/v1/hackathons/kindness/app/teams/`, { headers: { Cookie: 'access_token=alice' }, data: { team_name: 'Deadline Fixture' } });
-  for (const path of ['/kindness/app', '/kindness/app/team', '/kindness/app/submit', '/kindness/app/credits', '/kindness/app/briefs']) {
+  await request.post(`${api}/api/v1/hackathons/kindness/app/teams/`, { headers: { Cookie: 'access_token=alice' }, data: { team_name: 'Pitch Fixture' } });
+  for (const path of ['/kindness/app', '/kindness/app/team', '/kindness/app/pitch', '/kindness/app/credits', '/kindness/app/briefs']) {
     const before = (await (await request.get(`${api}/__fixtures/team-reads`)).json()).teamReads;
     await page.goto(path);
     await expect(page.getByRole('link', { name: 'Credits', exact: true })).toBeVisible();
     expect((await (await request.get(`${api}/__fixtures/team-reads`)).json()).teamReads - before).toBe(1);
   }
-  const moved = '2099-12-06T06:00:00Z';
-  await request.post(`${api}/__fixtures/deadline`, { data: { deadline: moved } });
   await page.goto('/kindness/app');
-  const due = (await page.locator('#submit-status').textContent()) || '';
-  expect(due).toMatch(/6 Dec/i); expect(due).toMatch(/5:00\s*pm/i);
-  await page.getByRole('link', { name: 'Submit', exact: true }).click();
-  await expect(page.locator('.ka-hero strong')).toHaveText(due.replace('Video due ', ''));
-  await page.getByLabel('Project name').fill('Moved deadline project');
-  await page.getByLabel('Video link').fill('https://youtu.be/abcdefghijk');
-  // Close it after the form was loaded: action must refetch, not trust client state.
-  await request.post(`${api}/__fixtures/deadline`, { data: { deadline: '2020-01-01T00:00:00Z' } });
-  await page.getByRole('button', { name: 'Submit', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Submissions closed', exact: true })).toBeVisible();
-  await expect(page.getByLabel('Project name')).toHaveCount(0);
-  const submissions = await request.get(`${api}/api/v1/hackathons/kindness/app/submissions/`, { headers: { Cookie: 'access_token=alice' } });
-  expect(await submissions.json()).toEqual([]);
-  await page.getByRole('link', { name: 'Home', exact: true }).click();
-  await expect(page.locator('#submit-status')).toHaveText('Submissions closed');
+  await expect(page.locator('#pitch-status')).toHaveText('Released on Saturday');
+  await request.post(`${api}/__fixtures/pitch`, { data: { published: true, room: { name: 'Room 1', url: 'https://zoom.example.invalid/j/1' }, pitch_at: '2026-12-05T02:00:00Z', order: 1, room_size: 4, minutes: 8 } });
+  await page.reload();
+  const when = (await page.locator('#pitch-status').textContent()) || '';
+  expect(when).toMatch(/5 Dec/i); expect(when).toMatch(/1:00\s*pm/i);
+  await page.getByRole('link', { name: 'Get your Zoom link', exact: true }).click();
+  await expect(page).toHaveURL(/\/kindness\/app\/pitch$/);
+  await expect(page.getByRole('link', { name: 'Join Zoom', exact: true })).toBeVisible();
+  await page.goto('/kindness/app/submit');
+  await expect(page).toHaveURL(/\/kindness\/app\/pitch$/);
 });

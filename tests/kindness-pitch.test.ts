@@ -1,0 +1,132 @@
+import { afterEach, expect, test } from "bun:test";
+import { loader as pitchLoader, pitchView } from "../app/routes/kindness.app.pitch";
+import { loader as submitLoader } from "../app/routes/kindness.app.submit";
+import { isMeetingLink, parseRoomRows } from "../app/lib/kindness-app/organisers";
+import { teamsCsv } from "../app/routes/kindness.app.organisers.teams-csv";
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+const ZOOM = "https://zoom.us/j/123456789?pwd=SECRET";
+const published = {
+  published: true as const,
+  room: { name: "Room 2", url: ZOOM },
+  pitch_at: "2026-12-05T02:16:00Z",
+  order: 3,
+  room_size: 6,
+  minutes: 8,
+};
+
+test("pitch view: no team, not released, released", () => {
+  expect(pitchView(null, null)).toEqual({ state: "no_team" });
+  expect(pitchView("Kind Coders", { published: false })).toEqual({ state: "unpublished", teamName: "Kind Coders" });
+  // Pitch API missing (not deployed yet) reads as not released, not as "join a team".
+  expect(pitchView("Kind Coders", null)).toEqual({ state: "unpublished", teamName: "Kind Coders" });
+  expect(pitchView("Kind Coders", published)).toEqual({
+    state: "published",
+    teamName: "Kind Coders",
+    roomName: "Room 2",
+    roomUrl: ZOOM,
+    pitchAt: "2026-12-05T02:16:00Z",
+    order: 3,
+    roomSize: 6,
+    minutes: 8,
+  });
+});
+
+function backend(routes: Record<string, () => Response>) {
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const path = new URL(String(input)).pathname;
+    if (path.endsWith("/auth/me/")) return Response.json({ id: 1, email: "a@example.com" });
+    for (const [suffix, respond] of Object.entries(routes)) if (path.endsWith(suffix)) return respond();
+    return Response.json({ error: "No fixture route" }, { status: 404 });
+  }) as typeof fetch;
+}
+
+const request = () => new Request("http://localhost/kindness/app/pitch", { headers: { Cookie: "access_token=fixture" } });
+const run = async () => (await pitchLoader({ request: request(), params: {}, context: {} } as never)) as unknown as { data: { view: { state: string }; hasTeam: boolean } };
+
+test("pitch loader hides the Zoom link until published", async () => {
+  backend({ "/app/team/": () => Response.json({ team_name: "Kind Coders" }), "/app/team/pitch/": () => Response.json({ published: false }) });
+  const result = await run();
+  expect(result.data.view.state).toBe("unpublished");
+  expect(JSON.stringify(result.data)).not.toContain("zoom.us");
+  expect(result.data.hasTeam).toBe(true);
+});
+
+test("pitch loader shows the slot once published", async () => {
+  backend({ "/app/team/": () => Response.json({ team_name: "Kind Coders" }), "/app/team/pitch/": () => Response.json(published) });
+  const result = await run();
+  expect(result.data.view).toMatchObject({ state: "published", roomUrl: ZOOM, order: 3 });
+});
+
+test("pitch loader: no team, missing pitch API and backend outage", async () => {
+  backend({ "/app/team/": () => Response.json(null) });
+  expect((await run()).data.view.state).toBe("no_team");
+  backend({ "/app/team/": () => Response.json({ team_name: "Kind Coders" }) });
+  expect((await run()).data.view.state).toBe("unpublished");
+  backend({ "/app/team/": () => Response.json({ error: "down" }, { status: 502 }) });
+  expect((await run()).data.view.state).toBe("failed");
+});
+
+test("old Submit links go to the pitch page", () => {
+  const response = submitLoader() as Response;
+  expect(response.status).toBe(302);
+  expect(response.headers.get("Location")).toBe("/kindness/app/pitch");
+});
+
+function form(entries: Record<string, string>) {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(entries)) data.set(key, value);
+  return data;
+}
+
+test("room rows: blank rows skipped, ids kept, half-filled rows refused", () => {
+  expect(
+    parseRoomRows(
+      form({
+        room_id_0: "7",
+        room_name_0: " Room 1 ",
+        room_url_0: "https://zoom.us/j/1",
+        room_name_2: "Room 2",
+        room_url_2: "https://us02web.zoom.us/j/2?pwd=x",
+      }),
+    ),
+  ).toEqual({ rooms: [{ id: 7, name: "Room 1", url: "https://zoom.us/j/1" }, { name: "Room 2", url: "https://us02web.zoom.us/j/2?pwd=x" }] });
+  expect(parseRoomRows(form({}))).toEqual({ error: "Add at least one room." });
+  expect(parseRoomRows(form({ room_url_0: "https://zoom.us/j/1" }))).toEqual({ error: "Give room 1 a name." });
+  expect(parseRoomRows(form({ room_name_0: "Room 1", room_url_0: "zoom.us/j/1" }))).toEqual({
+    error: "Room 1 needs a full Zoom link starting with https://",
+  });
+});
+
+test("meeting links must be https without credentials", () => {
+  expect(isMeetingLink("https://zoom.us/j/1")).toBe(true);
+  for (const bad of ["http://zoom.us/j/1", "javascript:alert(1)", "https://user:pw@zoom.us/j/1", "https://localhost/x", "nope"]) {
+    expect(isMeetingLink(bad)).toBe(false);
+  }
+});
+
+test("team CSV includes each team's pitch slot", () => {
+  const csv = teamsCsv({
+    participants: { with_location: 0, by_location: {}, without_team: 0 },
+    teams: [
+      {
+        id: 1,
+        team_name: "Kind Coders",
+        code: "KQMWRT",
+        created_at: "",
+        member_count: 1,
+        pending_requests: 0,
+        pitch: { room_id: 3, room_name: "Room 2", pitch_at: "2026-12-05T02:16:00Z", order: 3 },
+        members: [{ id: 1, full_name: "Alice", email: "a@example.com", role: "leader", location: "virtual" }],
+      },
+    ],
+  });
+  const row = csv.split("\r\n")[1];
+  expect(row).toContain("Kind Coders,KQMWRT,Room 2,");
+  expect(row).toMatch(/1:16\s*pm/i);
+  expect(row).toContain(",3,Alice,a@example.com,leader,Virtual");
+});

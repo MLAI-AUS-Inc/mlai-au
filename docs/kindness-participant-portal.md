@@ -1,7 +1,7 @@
 # Kindness participant portal
 
 The native `/kindness/app` routes retain the existing MLAI session, team creation,
-join approval, submission and organiser release handlers. The visual reference
+join approval, live pitch slot and organiser release handlers. The visual reference
 supplies artwork and layout only. Credits appears after the canonical current-team
 API confirms membership; the Credits loader and backend endpoint enforce that
 independently of navigation. A pending join or Luma registration is not membership.
@@ -38,12 +38,16 @@ copying production content into fixtures. A portal
 redirect cannot revoke an external file/video URL already known to a viewer.
 Raw storage ACLs and video-host visibility are separate release prerequisites.
 
-Home and Submit retain main's admin-driven `getSubmissionDeadline` /
-`effectiveDeadline` behavior, including fallback, moved and closed deadlines.
-Submit refetches the deadline on POST; the backend also enforces its own deadline.
+Teams pitch live on Zoom instead of submitting a video. Organisers build the
+running order on `/kindness/app/organisers`: save the Zoom rooms, set the first
+pitch time and minutes per team, then **Shuffle and assign** (random order, dealt
+across rooms that run in parallel). Shuffling always hides the schedule; **Publish**
+reveals each team's room, time and Zoom link on `/kindness/app/pitch` and Home.
+Before publishing, team loaders receive `{published: false}` only, never a room or
+link. The old `/kindness/app/submit` URL redirects to the Pitch page.
 
 Navigation reads the active child loader's `hasTeam` solely for presentation.
-Home, Team, Submit and Credits reuse their existing server team lookup instead of
+Home, Team, Pitch and Credits reuse their existing server team lookup instead of
 repeating one in the layout; Briefs makes one lookup. No membership cache spans
 requests. Credits still rechecks the canonical team server-side and calls the
 independently authorized backend endpoint. Revocation wins even if the earlier
@@ -51,20 +55,19 @@ team lookup or a stale client navigation indicated membership.
 
 ## Local checks
 
-- `bun test tests/kindness-app.test.ts tests/kindness-portal.test.ts`
+- `bun test tests/kindness-app.test.ts tests/kindness-portal.test.ts tests/kindness-pitch.test.ts tests/kindness-organisers.test.ts`
 - `bun run typecheck` and `bun run build`
 - `bunx playwright test --config playwright.kindness.config.ts`
 
 The dedicated browser harness binds to loopback, supplies synthetic auth/team/
 resource/offer state, and runs the actual app routes on desktop and mobile. It
 never contacts vendors, real accounts, organisers or production APIs. It verifies
-native create/join/approve/submission actions against the fixture API; backend
+native create/join/approve actions and the pitch slot reveal against the fixture API; backend
 membership enforcement has separate migration-free tests in the companion PR.
 
 The browser checks start at `/kindness/app`, exercise approved/pending/revoked
-access (including document, data and direct fixture API requests), and compare
-Home/Submit after the synthetic admin deadline moves and closes while a form is
-open. They assert one frontend team request per full page, five paired challenge
+access (including document, data and direct fixture API requests), and check
+Home and Pitch before and after the synthetic schedule is published. They assert one frontend team request per full page, five paired challenge
 cards, four logos, released inline players with fallback links, sealed/resealed
 absence and direct-link denials at desktop and 320px mobile widths. YouTube is
 stubbed locally; real player playback, email login, ORM membership and production

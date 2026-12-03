@@ -3,25 +3,30 @@ import type { Route } from "./+types/kindness.app.organisers";
 import { Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { BackendError, backendMessage, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 import {
-  DEADLINE_SHIFTS,
   LOCATIONS,
+  MAX_PITCH_ROOMS,
   isoToSydneyLocal,
   locationLabel,
-  shiftDeadline,
-  shiftLabel,
+  parseRoomRows,
   sydneyLocalToIso,
 } from "~/lib/kindness-app/organisers";
-import { SUBMISSION_DEADLINE, isSubmissionOpen } from "~/lib/kindness-app/submissions";
 import {
   getAllTeams,
-  getHackathon,
-  getSubmissionDeadline,
-  setSubmissionDeadline,
+  getPitchSchedule,
+  publishPitches,
+  savePitchRooms,
+  setTeamPitch,
+  shufflePitches,
+  type KindnessPitchSchedule,
   type KindnessStaffTeams,
 } from "~/lib/kindness-app/teams.server";
 
 export const headers: Route.HeadersFunction = kindnessHeaders;
 export const meta: Route.MetaFunction = () => kindnessAppMeta("Organisers");
+
+/** Default first pitch: 1pm Saturday 5 Dec, Sydney time. */
+const DEFAULT_FIRST_PITCH = "2026-12-05T13:00";
+const DEFAULT_MINUTES = 8;
 
 async function requireStaff(request: Request) {
   const session = await requireUser(request);
@@ -29,28 +34,20 @@ async function requireStaff(request: Request) {
   return session;
 }
 
+function quietly<T>(label: string) {
+  return (error: unknown): T | null => {
+    console.warn(`Kindness organisers: ${label} load failed`, error instanceof BackendError ? error.status : error);
+    return null;
+  };
+}
+
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx } = await requireStaff(request);
-  const [hackathon, teams] = await Promise.all([
-    getHackathon(ctx).catch(() => null),
-    getAllTeams(ctx).then(
-      (value): KindnessStaffTeams | null => value,
-      (error: unknown) => {
-        console.warn("Kindness organisers: teams load failed", error instanceof BackendError ? error.status : error);
-        return null;
-      },
-    ),
+  const [schedule, teams] = await Promise.all([
+    getPitchSchedule(ctx).catch(quietly<KindnessPitchSchedule>("pitch schedule")),
+    getAllTeams(ctx).catch(quietly<KindnessStaffTeams>("teams")),
   ]);
-  const deadline = hackathon?.submission_deadline || SUBMISSION_DEADLINE;
-  return data(
-    {
-      deadline,
-      deadlineFromAdmin: Boolean(hackathon?.submission_deadline),
-      open: isSubmissionOpen(deadline),
-      teams,
-    },
-    { headers: responseHeaders(ctx) },
-  );
+  return data({ schedule, teams }, { headers: responseHeaders(ctx) });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -59,75 +56,225 @@ export async function action({ request }: Route.ActionArgs) {
   const intent = String(form.get("intent") || "");
   let result: { ok: string } | { error: string };
   try {
-    const current = await getSubmissionDeadline(ctx);
-    let next: string | null;
-    if (intent === "shift") {
+    if (intent === "save_rooms") {
+      const parsed = parseRoomRows(form);
+      if ("error" in parsed) throw new Error(parsed.error);
+      await savePitchRooms(ctx, parsed.rooms);
+      result = { ok: `Saved ${parsed.rooms.length} ${parsed.rooms.length === 1 ? "room" : "rooms"}.` };
+    } else if (intent === "shuffle") {
+      if (form.get("has_schedule") === "yes" && form.get("confirm") !== "yes") {
+        throw new Error("Tick the box to replace the current running order.");
+      }
+      const startAt = sydneyLocalToIso(String(form.get("start_at") || ""));
+      if (!startAt) throw new Error("Enter the first pitch time.");
       const minutes = Number(form.get("minutes"));
-      if (!DEADLINE_SHIFTS.includes(minutes as (typeof DEADLINE_SHIFTS)[number])) throw new Error("Pick one of the buttons.");
-      next = shiftDeadline(current, minutes);
-    } else if (intent === "close_now") {
-      if (form.get("confirm") !== "yes") throw new Error("Tick the box to confirm closing submissions now.");
-      next = new Date().toISOString();
-    } else if (intent === "set") {
-      next = sydneyLocalToIso(String(form.get("deadline") || ""));
-      if (!next) throw new Error("Enter a date and time.");
-    } else if (intent === "reset") {
-      next = SUBMISSION_DEADLINE;
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) throw new Error("Minutes per team must be 1 to 60.");
+      await shufflePitches(ctx, startAt, minutes);
+      result = { ok: "Teams shuffled and assigned. Check the running order, then publish it." };
+    } else if (intent === "move_team") {
+      const teamId = Number(form.get("team_id"));
+      const roomId = String(form.get("room_id") || "");
+      if (!roomId) {
+        await setTeamPitch(ctx, teamId, null, null);
+        result = { ok: "Slot cleared." };
+      } else {
+        const pitchAt = sydneyLocalToIso(String(form.get("pitch_at") || ""));
+        if (!pitchAt) throw new Error("Enter a pitch time for that team.");
+        await setTeamPitch(ctx, teamId, Number(roomId), pitchAt);
+        result = { ok: "Slot updated." };
+      }
+    } else if (intent === "publish" || intent === "unpublish") {
+      if (form.get("confirm") !== "yes") throw new Error(`Tick the box to ${intent} the running order.`);
+      await publishPitches(ctx, intent === "publish");
+      result = {
+        ok: intent === "publish" ? "Published. Teams can now see their room, time and Zoom link." : "Hidden from teams.",
+      };
     } else {
       throw new Error("Unknown action.");
     }
-    const saved = await setSubmissionDeadline(ctx, next);
-    const label = releaseFormat.format(new Date(saved.submission_deadline || next));
-    result = { ok: `Deadline is now ${label}.` };
   } catch (error) {
-    if (error instanceof BackendError) console.warn("Kindness deadline change failed", error.status);
+    if (error instanceof BackendError) console.warn("Kindness organiser action failed", intent, error.status);
     const message =
       error instanceof BackendError ? backendMessage(error.data) : error instanceof Error ? error.message : null;
-    result = { error: message || "Couldn't change the deadline. Try again." };
+    result = { error: message || "That didn't work. Try again." };
   }
   return data(result, { headers: responseHeaders(ctx) });
 }
 
-function DeadlinePanel({ deadline, deadlineFromAdmin, open }: { deadline: string; deadlineFromAdmin: boolean; open: boolean }) {
+function RoomsForm({ rooms }: { rooms: KindnessPitchSchedule["rooms"] }) {
   const busy = useNavigation().state !== "idle";
+  const rows = Math.min(MAX_PITCH_ROOMS, Math.max(rooms.length + 2, 3));
   return (
-    <section className="ka-card ka-organiser" aria-labelledby="deadline">
-      <p className="ka-eyebrow">Submission deadline</p>
-      <h2 id="deadline">
-        <time dateTime={deadline}>{releaseFormat.format(new Date(deadline))}</time>
-      </h2>
-      <p>
-        {open ? "Submissions are open." : "Submissions are closed."}{" "}
-        {deadlineFromAdmin ? "" : "Not set by an organiser yet, so this is the default (3pm Saturday)."} Changes apply
-        straight away for everyone. Organisers can still submit after the deadline.
+    <Form method="post" className="ka-form" key={rooms.map(room => room.id).join("-")}>
+      <h3>Zoom rooms</h3>
+      <p className="ka-hint">One row per room. Leave a row blank to skip it. Removing a room clears its teams' slots.</p>
+      {Array.from({ length: rows }, (_, index) => {
+        const room = rooms[index];
+        return (
+          <div key={index} className="ka-room-row">
+            {room ? <input type="hidden" name={`room_id_${index}`} value={room.id} /> : null}
+            <label className="ka-field">
+              Room name
+              <input type="text" name={`room_name_${index}`} defaultValue={room?.name ?? ""} placeholder={`Room ${index + 1}`} maxLength={80} autoComplete="off" />
+            </label>
+            <label className="ka-field">
+              Zoom link
+              <input type="url" name={`room_url_${index}`} defaultValue={room?.url ?? ""} placeholder="https://zoom.us/j/..." autoComplete="off" />
+            </label>
+          </div>
+        );
+      })}
+      <Button value="save_rooms" disabled={busy}>Save rooms</Button>
+    </Form>
+  );
+}
+
+function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
+  const busy = useNavigation().state !== "idle";
+  if (!schedule) {
+    return (
+      <section className="ka-card ka-organiser">
+        <p className="ka-eyebrow">Live pitches</p>
+        <h2>Pitch schedule</h2>
+        <p>We couldn't load the pitch schedule just now. Refresh the page to try again.</p>
+      </section>
+    );
+  }
+  const scheduled = schedule.teams.filter(team => team.pitch);
+  const unscheduled = schedule.teams.filter(team => !team.pitch);
+  const firstPitch = scheduled.reduce<string | null>(
+    (first, team) => (team.pitch?.pitch_at && (!first || team.pitch.pitch_at < first) ? team.pitch.pitch_at : first),
+    null,
+  );
+  return (
+    <section className="ka-card ka-organiser" aria-labelledby="pitches">
+      <p className="ka-eyebrow">Live pitches</p>
+      <h2 id="pitches">Pitch schedule</h2>
+      <p className={schedule.published ? "ka-status ka-status--live" : "ka-status"}>
+        {schedule.published
+          ? "Published: teams can see their room, time and Zoom link."
+          : "Hidden from teams. Publish when the running order is right."}
       </p>
-      <Form method="post" className="ka-row ka-wrap">
-        <input type="hidden" name="intent" value="shift" />
-        {DEADLINE_SHIFTS.map(minutes => (
-          <button key={minutes} type="submit" name="minutes" value={minutes} className="rk-btn rk-btn--small" disabled={busy}>
-            <span className="rk-btn__label">{shiftLabel(minutes)}</span>
-          </button>
-        ))}
-      </Form>
+
+      <RoomsForm rooms={schedule.rooms} />
+
       <Form method="post" className="ka-form">
+        <h3>Shuffle and assign</h3>
+        <p className="ka-hint">
+          Puts every team in a random order and spreads them across the rooms. Rooms run at the same time. This hides the
+          schedule from teams until you publish again.
+        </p>
+        <input type="hidden" name="has_schedule" value={scheduled.length ? "yes" : "no"} />
         <label className="ka-field">
-          Set an exact time (Sydney and Melbourne time)
-          <input type="datetime-local" name="deadline" defaultValue={isoToSydneyLocal(deadline)} key={deadline} required />
+          First pitch (Sydney and Melbourne time)
+          <input type="datetime-local" name="start_at" defaultValue={firstPitch ? isoToSydneyLocal(firstPitch) : DEFAULT_FIRST_PITCH} required />
         </label>
-        <Button value="set" disabled={busy}>Set deadline</Button>
-      </Form>
-      <div className="ka-row ka-wrap">
-        <Form method="post" className="ka-form ka-danger">
+        <label className="ka-field">
+          Minutes per team, including questions
+          <input type="number" name="minutes" min={1} max={60} defaultValue={schedule.minutes ?? DEFAULT_MINUTES} required />
+        </label>
+        {scheduled.length ? (
           <label className="ka-row">
-            <input type="checkbox" name="confirm" value="yes" required /> Yes, close submissions now
+            <input type="checkbox" name="confirm" value="yes" /> Yes, replace the current running order
           </label>
-          <Button value="close_now" disabled={busy}>Close now</Button>
-        </Form>
-        <Form method="post">
-          <Button value="reset" disabled={busy}>Reset to 3pm Saturday</Button>
-        </Form>
-      </div>
+        ) : null}
+        <Button value="shuffle" disabled={busy || !schedule.rooms.length}>Shuffle and assign</Button>
+        {!schedule.rooms.length ? <p className="ka-hint">Save at least one room first.</p> : null}
+      </Form>
+
+      {schedule.rooms.map(room => {
+        const teams = scheduled
+          .filter(team => team.pitch?.room_id === room.id)
+          .sort((a, b) => (a.pitch?.order ?? 0) - (b.pitch?.order ?? 0));
+        return (
+          <div key={room.id} className="ka-running-order">
+            <h3>
+              {room.name} <small>({teams.length} {teams.length === 1 ? "team" : "teams"})</small>
+            </h3>
+            {teams.length ? (
+              <ol className="ka-list">
+                {teams.map(team => (
+                  <li key={team.id}>
+                    <TeamSlot team={team} rooms={schedule.rooms} busy={busy} />
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="ka-hint">No teams yet.</p>
+            )}
+          </div>
+        );
+      })}
+
+      {unscheduled.length ? (
+        <div className="ka-running-order">
+          <h3>Not scheduled ({unscheduled.length})</h3>
+          <p className="ka-hint">Teams registered after the shuffle, or taken out. Give each a room and time.</p>
+          <ul className="ka-list">
+            {unscheduled.map(team => (
+              <li key={team.id}>
+                <TeamSlot team={team} rooms={schedule.rooms} busy={busy} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <Form method="post" className="ka-form ka-danger">
+        <input type="hidden" name="intent" value={schedule.published ? "unpublish" : "publish"} />
+        <label className="ka-row">
+          <input type="checkbox" name="confirm" value="yes" required />{" "}
+          {schedule.published ? "Yes, hide the running order from teams" : "Yes, show every team its room, time and Zoom link"}
+        </label>
+        <button type="submit" className="rk-btn rk-btn--small" disabled={busy || (!schedule.published && !scheduled.length)}>
+          <span className="rk-btn__label">{schedule.published ? "Unpublish" : "Publish"}</span>
+        </button>
+      </Form>
     </section>
+  );
+}
+
+function TeamSlot({
+  team,
+  rooms,
+  busy,
+}: {
+  team: KindnessPitchSchedule["teams"][number];
+  rooms: KindnessPitchSchedule["rooms"];
+  busy: boolean;
+}) {
+  const at = team.pitch?.pitch_at;
+  return (
+    <Form method="post" className="ka-slot">
+      <input type="hidden" name="team_id" value={team.id} />
+      <span className="ka-person">
+        <span>
+          {team.pitch?.order ? `${team.pitch.order}. ` : ""}
+          {team.team_name}
+        </span>
+        <small>
+          {at ? releaseFormat.format(new Date(at)) : "No slot"} · {team.member_count}{" "}
+          {team.member_count === 1 ? "person" : "people"}
+        </small>
+      </span>
+      <span className="ka-slot-edit">
+        <select name="room_id" defaultValue={team.pitch?.room_id ?? ""} aria-label={`Room for ${team.team_name}`}>
+          <option value="">No slot</option>
+          {rooms.map(room => (
+            <option key={room.id} value={room.id}>
+              {room.name}
+            </option>
+          ))}
+        </select>
+        <input
+          type="datetime-local"
+          name="pitch_at"
+          defaultValue={at ? isoToSydneyLocal(at) : ""}
+          aria-label={`Pitch time for ${team.team_name}`}
+        />
+        <Button value="move_team" disabled={busy}>Save</Button>
+      </span>
+    </Form>
   );
 }
 
@@ -186,7 +333,7 @@ function TeamsPanel({ teams }: { teams: KindnessStaffTeams | null }) {
 }
 
 export default function KindnessAppOrganisers() {
-  const { deadline, deadlineFromAdmin, open, teams } = useLoaderData<typeof loader>();
+  const { schedule, teams } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   return (
     <>
@@ -196,7 +343,7 @@ export default function KindnessAppOrganisers() {
       </div>
       {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
       {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}
-      <DeadlinePanel deadline={deadline} deadlineFromAdmin={deadlineFromAdmin} open={open} />
+      <PitchPanel schedule={schedule} />
       <TeamsPanel teams={teams} />
     </>
   );

@@ -62,12 +62,34 @@ export function isoToSydneyLocal(iso: string): string {
   return local.toISOString().slice(0, 16);
 }
 
-export const DEADLINE_SHIFTS = [-30, -15, 15, 30, 60] as const;
+export const MAX_PITCH_ROOMS = 12;
 
-export function shiftDeadline(iso: string, minutes: number): string {
-  return new Date(Date.parse(iso) + minutes * 60000).toISOString();
+/** A link we'll show teams as a Zoom room: https only, no credentials. */
+export function isMeetingLink(value: string): boolean {
+  if (value.length > 500) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
 
-export function shiftLabel(minutes: number): string {
-  return `${minutes > 0 ? "+" : "−"}${Math.abs(minutes)} min`;
+/**
+ * Rows from the rooms form (room_id_N, room_name_N, room_url_N). Fully blank
+ * rows are skipped; a half-filled row is an error.
+ */
+export function parseRoomRows(form: FormData): { rooms: { id?: number; name: string; url: string }[] } | { error: string } {
+  const rooms: { id?: number; name: string; url: string }[] = [];
+  for (let index = 0; index < MAX_PITCH_ROOMS; index++) {
+    const name = String(form.get(`room_name_${index}`) || "").trim();
+    const url = String(form.get(`room_url_${index}`) || "").trim();
+    if (!name && !url) continue;
+    if (!name) return { error: `Give room ${index + 1} a name.` };
+    if (!isMeetingLink(url)) return { error: `Room ${index + 1} needs a full Zoom link starting with https://` };
+    const id = Number(form.get(`room_id_${index}`));
+    rooms.push(Number.isInteger(id) && id > 0 ? { id, name: name.slice(0, 80), url } : { name: name.slice(0, 80), url });
+  }
+  if (!rooms.length) return { error: "Add at least one room." };
+  return { rooms };
 }

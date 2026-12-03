@@ -29,6 +29,7 @@ export default [
     index("routes/kindness.app._index.tsx"),
     route("team", "routes/kindness.app.team.tsx"),
     route("briefs", "routes/kindness.app.briefs.tsx"),
+    route("pitch", "routes/kindness.app.pitch.tsx"),
     route("submit", "routes/kindness.app.submit.tsx"),
     route("credits", "routes/kindness.app.credits.tsx"),
     route("location", "routes/kindness.app.location.tsx"),

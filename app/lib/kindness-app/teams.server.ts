@@ -1,7 +1,6 @@
 // Team and resource calls for Hacks of Kindness, against the shared generic
 // hackathon API (mlai-backend/generic_hackathons) under the `kindness` slug.
-import { callBackend, KINDNESS_SLUG, type BackendContext } from "./backend.server";
-import { effectiveDeadline } from "./submissions";
+import { BackendError, callBackend, KINDNESS_SLUG, type BackendContext } from "./backend.server";
 
 export interface KindnessMember {
   id: number;
@@ -44,15 +43,6 @@ export interface KindnessResource {
   category?: string;
   order: number;
   release_at?: string | null;
-}
-
-export interface KindnessSubmission {
-  id: number;
-  title: string;
-  summary: string;
-  demo_url?: string | null;
-  submitted_by?: { full_name?: string | null; email?: string | null } | null;
-  submitted_at: string;
 }
 
 function appPath(path: string) {
@@ -100,41 +90,6 @@ export function releaseResources(ctx: BackendContext, target: { ids: number[] } 
   return callBackend<{ released: number }>(ctx, appPath("resources/release/"), { method: "POST", body: target });
 }
 
-/** Newest first. Empty when the user has no team. */
-export function getSubmissions(ctx: BackendContext) {
-  return callBackend<KindnessSubmission[]>(ctx, appPath("submissions/"));
-}
-
-export function createSubmission(ctx: BackendContext, input: { title: string; summary: string; videoUrl: string }) {
-  return callBackend<KindnessSubmission>(ctx, appPath("submissions/"), {
-    method: "POST",
-    body: { title: input.title, summary: input.summary, demo_url: input.videoUrl },
-  });
-}
-
-export interface KindnessHackathon {
-  name: string;
-  slug: string;
-  submission_deadline: string | null;
-  submissions_closed: boolean;
-}
-
-/** Event details, including the admin-set submission deadline. */
-export function getHackathon(ctx: BackendContext) {
-  return callBackend<KindnessHackathon>(ctx, appPath(""));
-}
-
-/** The deadline to show and enforce: admin's if set, else the 3pm Saturday fallback. */
-export async function getSubmissionDeadline(ctx: BackendContext): Promise<string> {
-  const hackathon = await getHackathon(ctx).catch(() => null);
-  return effectiveDeadline(hackathon?.submission_deadline);
-}
-
-/** Staff only: move the submission deadline (ISO time), or null to clear it. */
-export function setSubmissionDeadline(ctx: BackendContext, deadline: string | null) {
-  return callBackend<KindnessHackathon>(ctx, appPath(""), { method: "PATCH", body: { submission_deadline: deadline } });
-}
-
 export interface KindnessParticipant {
   location: string | null;
 }
@@ -163,6 +118,7 @@ export interface KindnessStaffTeam {
   member_count: number;
   pending_requests: number;
   members: KindnessStaffMember[];
+  pitch?: KindnessStaffPitch | null;
 }
 
 export interface KindnessStaffTeams {
@@ -173,4 +129,79 @@ export interface KindnessStaffTeams {
 /** Staff only: every registered team with members, emails and locations. */
 export function getAllTeams(ctx: BackendContext) {
   return callBackend<KindnessStaffTeams>(ctx, appPath("staff/teams/"));
+}
+
+// Live Zoom pitches ----------------------------------------------------------
+
+/** What a team sees. Room and link only arrive once organisers publish. */
+export type KindnessPitch =
+  | { published: false }
+  | {
+      published: true;
+      room: { name: string; url: string };
+      pitch_at: string;
+      order: number | null;
+      room_size: number;
+      minutes: number | null;
+    };
+
+/** Null when the user has no team. */
+export async function getMyPitch(ctx: BackendContext): Promise<KindnessPitch | null> {
+  try {
+    return await callBackend<KindnessPitch>(ctx, appPath("team/pitch/"));
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export interface KindnessPitchRoom {
+  id: number;
+  name: string;
+  url: string;
+}
+
+export interface KindnessStaffPitch {
+  room_id: number;
+  room_name: string;
+  pitch_at: string | null;
+  order: number | null;
+}
+
+export interface KindnessPitchSchedule {
+  published: boolean;
+  minutes: number | null;
+  rooms: KindnessPitchRoom[];
+  teams: { id: number; team_name: string; member_count: number; pitch: KindnessStaffPitch | null }[];
+}
+
+/** Staff only. */
+export function getPitchSchedule(ctx: BackendContext) {
+  return callBackend<KindnessPitchSchedule>(ctx, appPath("staff/pitches/"));
+}
+
+/** Staff only: replace the room list. Teams in a removed room lose their slot. */
+export function savePitchRooms(ctx: BackendContext, rooms: { id?: number; name: string; url: string }[]) {
+  return callBackend<KindnessPitchSchedule>(ctx, appPath("staff/pitches/rooms/"), { method: "PUT", body: { rooms } });
+}
+
+/** Staff only: shuffle every team across the rooms. Hides the schedule until re-published. */
+export function shufflePitches(ctx: BackendContext, startAt: string, minutesPerTeam: number) {
+  return callBackend<KindnessPitchSchedule>(ctx, appPath("staff/pitches/schedule/"), {
+    method: "POST",
+    body: { start_at: startAt, minutes_per_team: minutesPerTeam },
+  });
+}
+
+/** Staff only: move one team, or clear its slot with a null room. */
+export function setTeamPitch(ctx: BackendContext, teamId: number, roomId: number | null, pitchAt: string | null) {
+  return callBackend<KindnessPitchSchedule>(ctx, appPath(`staff/pitches/teams/${teamId}/`), {
+    method: "PATCH",
+    body: { room_id: roomId, pitch_at: pitchAt },
+  });
+}
+
+/** Staff only: show or hide rooms, links and times from teams. */
+export function publishPitches(ctx: BackendContext, published: boolean) {
+  return callBackend<KindnessPitchSchedule>(ctx, appPath("staff/pitches/publish/"), { method: "POST", body: { published } });
 }

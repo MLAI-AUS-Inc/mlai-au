@@ -2,6 +2,7 @@ import type { Route } from "./+types/kindness.app.organisers.teams-csv";
 import { requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 import { locationLabel } from "~/lib/kindness-app/organisers";
 import { getAllTeams, type KindnessStaffTeams } from "~/lib/kindness-app/teams.server";
+import { releaseFormat } from "~/components/kindness-app/ui";
 
 function cell(value: unknown) {
   let text = String(value ?? "");
@@ -11,10 +12,16 @@ function cell(value: unknown) {
 }
 
 export function teamsCsv(teams: KindnessStaffTeams) {
-  const rows = [["Team", "Code", "Name", "Email", "Role", "Location"]];
+  const rows = [["Team", "Code", "Pitch room", "Pitch time", "Pitch order", "Name", "Email", "Role", "Location"]];
   for (const team of teams.teams) {
+    const pitch = team.pitch;
+    const slot = [
+      pitch?.room_name ?? "",
+      pitch?.pitch_at ? releaseFormat.format(new Date(pitch.pitch_at)) : "",
+      pitch?.order ? String(pitch.order) : "",
+    ];
     for (const member of team.members) {
-      rows.push([team.team_name, team.code ?? "", member.full_name, member.email ?? "", member.role, locationLabel(member.location)]);
+      rows.push([team.team_name, team.code ?? "", ...slot, member.full_name, member.email ?? "", member.role, locationLabel(member.location)]);
     }
   }
   return rows.map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
