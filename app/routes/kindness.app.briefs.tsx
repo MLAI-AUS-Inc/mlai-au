@@ -2,7 +2,7 @@ import { data, Form, useActionData, useLoaderData, useNavigation } from "react-r
 import type { Route } from "./+types/kindness.app.briefs";
 import { PortalHero, Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { BackendError, backendMessage, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
-import { getResources, releaseResources, type KindnessResource } from "~/lib/kindness-app/teams.server";
+import { getCurrentTeam, getResources, releaseResources, type KindnessResource } from "~/lib/kindness-app/teams.server";
 import { releasedChallenges } from "~/lib/kindness-app/challenges.server";
 import { isReleased } from "~/lib/kindness-app/resources";
 
@@ -12,10 +12,10 @@ export const meta: Route.MetaFunction = () => kindnessAppMeta("Briefs");
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
   let failed = false;
-  const resources = await getResources(ctx).catch((): KindnessResource[] => {
+  const [team, resources] = await Promise.all([getCurrentTeam(ctx).catch(() => null), getResources(ctx).catch((): KindnessResource[] => {
     failed = true;
     return [];
-  });
+  })]);
   const now = Date.now();
   const briefs = releasedChallenges(resources, now);
   // Only staff ever receive sealed items from the backend.
@@ -24,7 +24,7 @@ export async function loader({ request }: Route.LoaderArgs) {
         .filter(item => !isReleased(item, now))
         .map(item => ({ id: item.id, title: item.title, category: item.category || "", release_at: item.release_at! }))
     : [];
-  return data({ briefs, sealed, isStaff: Boolean(user.is_staff), failed }, { headers: responseHeaders(ctx) });
+  return data({ hasTeam: Boolean(team), briefs, sealed, isStaff: Boolean(user.is_staff), failed }, { headers: responseHeaders(ctx) });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -127,6 +127,7 @@ export default function KindnessAppBriefs() {
             {item.notes.map((note, i) => <p className="ka-body" key={i}>{note}</p>)}
             <div className="ka-resource-grid">{item.links.map(link => <section className="ka-resource" key={link.href}>
               <h3>{link.kind === "video" ? "Watch the video" : link.kind === "brief" ? "Read the brief" : "Challenge resource"}</h3>
+              {link.embedUrl ? <div className="ka-video"><iframe src={link.embedUrl} title={`${item.title} video`} loading="lazy" referrerPolicy="no-referrer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div> : null}
               <a className="ka-link" href={link.href} target="_blank" rel="noreferrer noopener">{link.label}<span className="rk-sr"> for {item.title} (opens in a new tab)</span></a>
             </section>)}</div>
             {!item.links.length ? <p>Links will appear when the organiser adds them.</p> : null}

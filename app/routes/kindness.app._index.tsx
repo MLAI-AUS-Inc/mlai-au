@@ -1,9 +1,9 @@
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/kindness.app._index";
 import { PortalHero, ResourceCard, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
-import { SUBMISSION_DEADLINE, isSubmissionOpen } from "~/lib/kindness-app/submissions";
+import { isSubmissionOpen } from "~/lib/kindness-app/submissions";
 import { requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
-import { getCurrentTeam, getResources, type KindnessResource } from "~/lib/kindness-app/teams.server";
+import { getCurrentTeam, getResources, getSubmissionDeadline, type KindnessResource } from "~/lib/kindness-app/teams.server";
 import { releasedChallenges } from "~/lib/kindness-app/challenges.server";
 import { isReleased } from "~/lib/kindness-app/resources";
 
@@ -14,9 +14,10 @@ const INFO_CATEGORIES = ["schedule", "judging"] as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
-  const [team, all] = await Promise.all([
+  const [team, all, deadline] = await Promise.all([
     getCurrentTeam(ctx).catch(() => null),
     getResources(ctx).catch((): KindnessResource[] => []),
+    getSubmissionDeadline(ctx),
   ]);
   const resources = all.filter(item => isReleased(item));
   const byCategory = (category: string) => resources.filter(item => (item.category || "").toLowerCase() === category);
@@ -26,7 +27,9 @@ export async function loader({ request }: Route.LoaderArgs) {
       team: team ? { name: team.team_name, code: team.code, members: team.member_count } : null,
       sections: INFO_CATEGORIES.map(category => ({ category, items: byCategory(category) })),
       briefCount: releasedChallenges(resources).length,
-      submissionsOpen: isSubmissionOpen(),
+      hasTeam: Boolean(team),
+      deadline,
+      submissionsOpen: isSubmissionOpen(deadline),
     },
     { headers: responseHeaders(ctx) },
   );
@@ -38,7 +41,7 @@ const TITLES: Record<(typeof INFO_CATEGORIES)[number], string> = {
 };
 
 export default function KindnessAppHome() {
-  const { firstName, team, sections, briefCount, submissionsOpen } = useLoaderData<typeof loader>();
+  const { firstName, team, sections, briefCount, deadline, submissionsOpen } = useLoaderData<typeof loader>();
   return (
     <>
       <PortalHero art="home" title={firstName ? `G'day, ${firstName}` : "G'day"}><p>Everything for the weekend in one place: your team, the schedule, judging and the briefs.</p></PortalHero>
@@ -79,7 +82,7 @@ export default function KindnessAppHome() {
       <section className="ka-card" aria-labelledby="submit-status">
         <p className="ka-eyebrow">Submissions</p>
         <h2 id="submit-status">
-          {submissionsOpen ? `Video due ${releaseFormat.format(new Date(SUBMISSION_DEADLINE))}` : "Submissions closed"}
+          {submissionsOpen ? `Video due ${releaseFormat.format(new Date(deadline))}` : "Submissions closed"}
         </h2>
         <p>
           {submissionsOpen

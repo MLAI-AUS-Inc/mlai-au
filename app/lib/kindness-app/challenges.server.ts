@@ -10,23 +10,24 @@ export function resourceLinks(resource: KindnessResource) {
   });
 }
 const artwork = [
-  { match: /homescore|la vie/i, art: "home", logo: "la-vie", label: "La Vie" },
-  { match: /volunteer|mlai/i, art: "volunteer", logo: "mlai", label: "MLAI" },
-  { match: /pausentry|scam/i, art: "scam", logo: "pausentry", label: "Pausentry" },
-  { match: /rural|healthcare/i, art: "rural", logo: null, label: "" },
-  { match: /stone.*chalk/i, art: "onboarding", logo: "stone-and-chalk", label: "Stone & Chalk" },
+  { match: /^HomeScore$/i, art: "home", logo: "la-vie", label: "La Vie" },
+  { match: /^MLAI Volunteering$/i, art: "volunteer", logo: "mlai", label: "MLAI" },
+  { match: /^Pausentry$/i, art: "scam", logo: "pausentry", label: "Pausentry" },
+  { match: /^Rural Healthcare$/i, art: "rural", logo: null, label: "" },
+  { match: /^Stone & Chalk$/i, art: "onboarding", logo: "stone-and-chalk", label: "Stone & Chalk" },
 ];
 export function releasedChallenges(resources: KindnessResource[], now = Date.now()) {
-  const groups = new Map<string, { id: number; title: string; summary: string; art: string | null; logo: string | null; logoLabel: string; links: { href: string; label: string; kind: string }[]; notes: string[] }>();
+  const groups = new Map<string, { id: number; title: string; summary: string; art: string | null; logo: string | null; logoLabel: string; links: { href: string; label: string; kind: string; embedUrl: string | null }[]; notes: string[] }>();
   for (const item of resources.filter(item => isReleased(item, now) && !isInfo(item))) {
-    const title = item.title.replace(/\s*(?:[-–—:]\s*)?(?:brief|video|pdf)\s*$/i, "").trim() || item.title;
+    const title = item.title.replace(/&amp;/gi, "&").replace(/\s*(?:[-–—:]\s*)?(?:brief|video|pdf)\s*$/i, "").trim() || item.title;
     const key = title.toLowerCase();
     const visual = artwork.find(entry => entry.match.test(title));
     const group = groups.get(key) || { id: item.id, title, summary: item.summary, art: visual?.art ?? null, logo: visual?.logo ?? null, logoLabel: visual?.label ?? "", links: [], notes: [] };
     for (const [index, url] of resourceLinks(item).entries()) {
-      const video = Boolean(youtubeEmbedUrl(url)) || /vimeo\.com|video/i.test(url);
+      const embedUrl = youtubeEmbedUrl(url);
+      const video = Boolean(embedUrl) || /vimeo\.com|video/i.test(url);
       const kind = video ? "video" : isPdfLink(url) ? "brief" : "resource";
-      group.links.push({ href: `/kindness/app/resources/${item.id}/${index}`, label: video ? "Watch the video" : kind === "brief" ? "Read the brief (PDF)" : "Open resource", kind });
+      group.links.push({ href: `/kindness/app/resources/${item.id}/${index}`, label: video ? "Watch the video" : kind === "brief" ? "Read the brief (PDF)" : "Open resource", kind, embedUrl });
     }
     // Plain text only; do not render arbitrary stored HTML or raw link destinations.
     const note = (item.body || "").replace(/\[[^\]]*\]\(https:\/\/[^)]*\)/g, "").replace(/https:\/\/[^\s<>]+/g, "").trim();

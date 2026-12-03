@@ -35,7 +35,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     ),
     getJoinRequests(ctx).catch(() => NO_REQUESTS),
   ]);
-  return data({ userId: user.id, team: loaded.team, requests, status: loaded.status }, { headers: responseHeaders(ctx) });
+  return data({ userId: user.id, hasTeam: Boolean(loaded.team), team: loaded.team, requests, status: loaded.status }, { headers: responseHeaders(ctx) });
 }
 
 const CLOSED_MESSAGE = "Team registration isn't open yet. Check back soon.";

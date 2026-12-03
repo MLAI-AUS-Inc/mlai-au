@@ -15,9 +15,9 @@ test("no session cannot read Credits", async () => {
   catch (e) { expect(e).toBeInstanceOf(Response); expect((e as Response).status).toBe(302); }
   expect(calls).toBe(0);
 });
-test.each(["no team", "pending", "Luma only", "revoked", "staff without team"])("%s never requests private configuration", async () => {
+test.each([false, true])("mocked absent membership (staff=%s) never requests private configuration", async isStaff => {
   const paths: string[] = [];
-  globalThis.fetch = (async input => { paths.push(String(input)); return Response.json(String(input).endsWith("/auth/me/") ? { id: 1, email: "test@example.invalid", is_staff: true } : null); }) as typeof fetch;
+  globalThis.fetch = (async input => { paths.push(String(input)); return Response.json(String(input).endsWith("/auth/me/") ? { id: 1, email: "test@example.invalid", is_staff: isStaff } : null); }) as typeof fetch;
   const result = await loadBuilderCredits(request());
   expect(result.state).toBe("team_required"); expect(result.credits).toBeNull();
   expect(paths.some(path => path.endsWith("/credits/"))).toBe(false);
@@ -37,7 +37,7 @@ test("sealed content, titles and link destinations are absent from challenge dat
   expect(released).toHaveLength(1);
   expect(released[0].links.map(link => link.kind)).toEqual(["brief", "video"]);
   expect(JSON.stringify(released)).not.toContain("example.invalid");
-  expect(JSON.stringify(released)).not.toContain("abcdefghijk");
+  expect(released[0].links[1].embedUrl).toBe("https://www.youtube-nocookie.com/embed/abcdefghijk?rel=0");
 });
 test("separate released brief/video rows group by challenge; future sibling stays sealed", () => {
   const brief = { ...example, release_at: null, body: "" };
@@ -61,4 +61,35 @@ test("released deep link redirects only after authentication and re-fetch", asyn
 });
 test("Credits, its data URL and resource links remain outside analytics", () => {
   for (const pathname of ["/kindness/app/credits", "/kindness/app/credits.data", "/kindness/app/resources/1/0"]) expect(isAnalyticsPublicLocation({ pathname })).toBe(false);
+});
+
+const stagedNames = ["HomeScore", "MLAI Volunteering", "Pausentry", "Rural Healthcare", "Stone &amp; Chalk"];
+test("exact staged brief/video labels produce five cards and four logos", () => {
+  const rows = stagedNames.flatMap((name, i) => [
+    { ...example, id: i * 2 + 1, title: `${name}: brief`, body: "", release_at: null },
+    { ...example, id: i * 2 + 2, title: `${name}: video`, body: "", release_at: null, url: "https://youtu.be/abcdefghijk" },
+  ]);
+  const groups = releasedChallenges(rows);
+  expect(groups.map(g => g.title)).toEqual(["HomeScore", "MLAI Volunteering", "Pausentry", "Rural Healthcare", "Stone & Chalk"]);
+  expect(groups.map(g => g.logo)).toEqual(["la-vie", "mlai", "pausentry", null, "stone-and-chalk"]);
+  expect(groups.every(g => g.links.length === 2 && g.links[1].embedUrl?.startsWith("https://www.youtube-nocookie.com/embed/"))).toBe(true);
+  expect(releasedChallenges([{ ...rows[8], title: "Stone & Chalk: brief" }, rows[9]])).toHaveLength(1);
+});
+test("unknown and unavailable siblings cannot weaken release or URL validation", () => {
+  const safe = { ...example, title: "Unknown: brief", release_at: null, body: "" };
+  const future = { ...safe, id: 2, title: "Unknown: video", release_at: "2099-01-01", url: "https://youtu.be/SEALED12345x" };
+  const invalid = { ...future, id: 3, release_at: "invalid" };
+  const groups = releasedChallenges([safe, future, invalid]);
+  expect(groups).toHaveLength(1); expect(groups[0].logo).toBeNull(); expect(groups[0].links).toHaveLength(1);
+  expect(JSON.stringify(groups)).not.toContain("SEALED12345x");
+  for (const url of ["javascript:alert(1)", "http://youtube.com/watch?v=abcdefghijk", "https://user:secret@youtu.be/abcdefghijk", "not-a-url"]) {
+    expect(releasedChallenges([{ ...safe, url }])[0].links).toEqual([]);
+  }
+  for (const url of ["https://youtube.com.evil.invalid/watch?v=abcdefghijk", "https://youtube.com/watch?v=bad!"]) {
+    expect(releasedChallenges([{ ...safe, url }])[0].links[0].embedUrl).toBeNull();
+  }
+});
+test("unavailable resources fail closed for a guessed direct link", async () => {
+  globalThis.fetch = (async input => String(input).endsWith("/auth/me/") ? Response.json({ id: 1 }) : Response.json({}, { status: 503 })) as typeof fetch;
+  await expect(resourceLoader({ request: request("resources/1/0"), params: { resourceId: "1", linkIndex: "0" } } as never)).rejects.toMatchObject({ status: 503 });
 });

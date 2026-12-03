@@ -5,6 +5,7 @@ test.beforeEach(async ({ request }) => { await request.post(`${api}/__fixtures/r
 test('participant entry, native create/join/approval, Credits and submission', async ({ page, context, browser, request }, info) => {
   const outbound: string[] = [];
   page.on('request', req => { if (!new URL(req.url()).hostname.match(/^(127\.0\.0\.1|localhost)$/)) outbound.push(req.url()); });
+  expect((await context.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(401);
   await page.goto('/kindness/app');
   await expect(page).toHaveURL(/\/kindness\/login/);
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
@@ -18,6 +19,7 @@ test('participant entry, native create/join/approval, Credits and submission', a
   expect(await page.content()).not.toContain('SYNTHETIC_RUNTIME_ONLY');
   const deniedData = await context.request.get('/kindness/app/credits.data');
   expect(await deniedData.text()).not.toContain('SYNTHETIC_RUNTIME_ONLY');
+  expect((await context.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(403);
   await page.getByRole('link', { name: 'Go to your team' }).click();
   await page.getByLabel('Team name').fill('Cloud Crew Fixture');
   await page.getByRole('button', { name: 'Register team', exact: true }).click();
@@ -43,11 +45,16 @@ test('participant entry, native create/join/approval, Credits and submission', a
   await joiner.getByRole('button', { name: 'Ask to join', exact: true }).click();
   await expect(joiner.getByText('Request sent.', { exact: false })).toBeVisible();
   expect((await joiner.goto(`${origin}/kindness/app/credits`))?.status()).toBe(403);
+  expect((await bob.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(403);
+  expect(await (await bob.request.get(`${origin}/kindness/app/credits.data`)).text()).not.toContain('SYNTHETIC_RUNTIME_ONLY');
   await page.getByRole('link', { name: 'Team', exact: true }).click();
   await page.getByRole('button', { name: 'Accept', exact: true }).click();
   await expect(page.getByText('Teammate added.', { exact: true })).toBeVisible();
   await joiner.goto(`${origin}/kindness/app/credits`);
   await expect(joiner.getByRole('heading', { name: 'Your builder credits' })).toBeVisible();
+  const approvedApi = await bob.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`);
+  expect(approvedApi.status()).toBe(200);
+  expect(approvedApi.headers()['cache-control']).toBe('private, no-store');
   await page.getByRole('link', { name: 'Submit', exact: true }).click();
   await page.getByLabel('Project name').fill('Fixture project');
   await page.getByLabel('Video link').fill('https://youtu.be/abcdefghijk');
@@ -57,6 +64,8 @@ test('participant entry, native create/join/approval, Credits and submission', a
   await joiner.getByRole('button', { name: 'Leave this team', exact: true }).click();
   await expect(joiner.getByText("You've left the team.", { exact: true })).toBeVisible();
   expect((await joiner.goto(`${origin}/kindness/app/credits`))?.status()).toBe(403);
+  expect((await bob.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(403);
+  expect(await (await bob.request.get(`${origin}/kindness/app/credits.data`)).text()).not.toContain('SYNTHETIC_RUNTIME_ONLY');
   await bob.close();
   expect(outbound.filter(url => /posthog|example\.invalid|autohand|exa\.ai|withprune/.test(url))).toEqual([]);
 });
@@ -64,12 +73,22 @@ test('sealed, released and resealed resource document/direct links', async ({ pa
   await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
   await page.goto('/kindness/app/briefs');
   await expect(page.getByRole('heading', { name: 'Not released yet' })).toBeVisible();
-  expect(await page.content()).not.toContain('Sample challenge');
+  expect(await page.content()).not.toContain('HomeScore');
   expect((await context.request.get('/kindness/app/resources/11/0', { maxRedirects: 0 })).status()).toBe(404);
+  // Stub the external player: tests never contact YouTube or redeem vendor offers.
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Fixture player</p>' }));
   await request.post(`${api}/__fixtures/release`, { data: { released: true } });
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Sample challenge', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Watch the video for Sample challenge/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'HomeScore', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Watch the video for HomeScore/ })).toBeVisible();
+  await expect(page.locator('article.ka-challenge')).toHaveCount(5);
+  await expect(page.locator('.ka-challenge-logo img')).toHaveCount(4);
+  await expect(page.locator('iframe')).toHaveCount(5);
+  await expect(page.locator('iframe').first()).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abcdefghijk?rel=0');
+  expect(await page.content()).not.toContain('SEALED12345x');
+  expect(await page.content()).not.toContain('PRIVATE_INVALID_URL');
+  expect((await context.request.get('/kindness/app/resources/99/0', { maxRedirects: 0 })).status()).toBe(404);
+  expect((await context.request.get('/kindness/app/resources/100/0', { maxRedirects: 0 })).status()).toBe(404);
   const rural = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Rural Healthcare', exact: true }) });
   expect(await rural.locator('.ka-challenge-logo img').count()).toBe(0);
   const redirect = await context.request.get('/kindness/app/resources/11/0', { maxRedirects: 0 });
@@ -79,4 +98,36 @@ test('sealed, released and resealed resource document/direct links', async ({ pa
   await page.screenshot({ path: `.local/briefs-${info.project.name}.png`, fullPage: true });
   await request.post(`${api}/__fixtures/release`, { data: { released: false } });
   expect((await context.request.get('/kindness/app/resources/11/0', { maxRedirects: 0 })).status()).toBe(404);
+  await page.reload();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(await page.content()).not.toContain('abcdefghijk');
+});
+
+test('entry Home and Submit follow moved/closed admin deadlines without duplicate team reads', async ({ page, context, request }) => {
+  await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  await request.post(`${api}/api/v1/hackathons/kindness/app/teams/`, { headers: { Cookie: 'access_token=alice' }, data: { team_name: 'Deadline Fixture' } });
+  for (const path of ['/kindness/app', '/kindness/app/team', '/kindness/app/submit', '/kindness/app/credits', '/kindness/app/briefs']) {
+    const before = (await (await request.get(`${api}/__fixtures/team-reads`)).json()).teamReads;
+    await page.goto(path);
+    await expect(page.getByRole('link', { name: 'Credits', exact: true })).toBeVisible();
+    expect((await (await request.get(`${api}/__fixtures/team-reads`)).json()).teamReads - before).toBe(1);
+  }
+  const moved = '2099-12-06T06:00:00Z';
+  await request.post(`${api}/__fixtures/deadline`, { data: { deadline: moved } });
+  await page.goto('/kindness/app');
+  const due = (await page.locator('#submit-status').textContent()) || '';
+  expect(due).toMatch(/6 Dec/i); expect(due).toMatch(/5:00\s*pm/i);
+  await page.getByRole('link', { name: 'Submit', exact: true }).click();
+  await expect(page.locator('.ka-hero strong')).toHaveText(due.replace('Video due ', ''));
+  await page.getByLabel('Project name').fill('Moved deadline project');
+  await page.getByLabel('Video link').fill('https://youtu.be/abcdefghijk');
+  // Close it after the form was loaded: action must refetch, not trust client state.
+  await request.post(`${api}/__fixtures/deadline`, { data: { deadline: '2020-01-01T00:00:00Z' } });
+  await page.getByRole('button', { name: 'Submit', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Submissions closed', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Project name')).toHaveCount(0);
+  const submissions = await request.get(`${api}/api/v1/hackathons/kindness/app/submissions/`, { headers: { Cookie: 'access_token=alice' } });
+  expect(await submissions.json()).toEqual([]);
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.locator('#submit-status')).toHaveText('Submissions closed');
 });

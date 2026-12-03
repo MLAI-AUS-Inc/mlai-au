@@ -10,11 +10,11 @@ export const headers: Route.HeadersFunction = kindnessHeaders;
 export async function loader({ request }: Route.LoaderArgs) {
   try {
     const { ctx, credits, state } = await loadBuilderCredits(request);
-    return data({ credits, state }, { status: state === "team_required" ? 403 : 200, headers: responseHeaders(ctx) });
+    return data({ credits, state, hasTeam: state === "ready" }, { status: state === "team_required" ? 403 : 200, headers: responseHeaders(ctx) });
   } catch (error) {
     if (error instanceof Response) throw error;
     const forbidden = error instanceof BackendError && error.status === 403;
-    return data({ credits: null, state: forbidden ? "team_required" : "unavailable" }, {
+    return data({ credits: null, hasTeam: false, state: forbidden ? "team_required" : "unavailable" }, {
       status: forbidden ? 403 : 503, headers: PRIVATE_HEADERS,
     });
   }
