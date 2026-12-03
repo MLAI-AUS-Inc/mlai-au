@@ -376,3 +376,13 @@
   .ka-offer > header { grid-template-columns: 1fr; }
   .ka-offer > header img { width: 150px; height: 75px; }
 }
+
+/* Location choice and organiser tools */
+.ka-choices { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; }
+.ka-choices legend { font-weight: 700; margin-bottom: 8px; }
+.ka-choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 1px solid #7da4c7; border-radius: 6px; background: #fffdfb; cursor: pointer; font-size: 18px; }
+.ka-choice:has(input:checked) { background: #eaf4ff; border-color: #254d87; box-shadow: inset 0 0 0 1px #254d87; }
+.ka-choice input { width: 20px; height: 20px; }
+.ka-wrap { flex-wrap: wrap; gap: 10px; }
+.ka-code-inline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; }
+.ka-who .ka-plain-button { text-decoration: underline; text-underline-offset: 3px; }

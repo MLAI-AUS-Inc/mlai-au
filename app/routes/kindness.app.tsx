@@ -1,7 +1,9 @@
-import { data, Form, isRouteErrorResponse, NavLink, Outlet, useLoaderData, useMatches } from "react-router";
 import type { Route } from "./+types/kindness.app";
+import { data, Form, isRouteErrorResponse, Link, NavLink, Outlet, redirect, useLoaderData, useMatches } from "react-router";
 import { KindnessGround, kindnessAppLinks, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
-import { displayName, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
+import { BackendError, displayName, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
+import { LOCATION_PATH, locationLabel } from "~/lib/kindness-app/organisers";
+import { getParticipant } from "~/lib/kindness-app/teams.server";
 
 
 export const links: Route.LinksFunction = kindnessAppLinks;
@@ -9,7 +11,25 @@ export const meta: Route.MetaFunction = () => kindnessAppMeta("Your hackathon");
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
-  return data({ name: displayName(user), email: user.email }, { headers: responseHeaders(ctx) });
+  const isStaff = Boolean(user.is_staff);
+  // Null when the backend can't say (e.g. it's down): then nobody is held up at the location step.
+  const location = await getParticipant(ctx).then(
+    participant => participant.location ?? "",
+    (error: unknown) => {
+      console.warn("Kindness location load failed", error instanceof BackendError ? error.status : error);
+      return null;
+    },
+  );
+  const url = new URL(request.url);
+  // Every participant says where they're taking part from before anything else. Organisers aren't held up.
+  if (location === "" && !isStaff && url.pathname !== LOCATION_PATH) {
+    const next = url.pathname + url.search;
+    throw redirect(`${LOCATION_PATH}?next=${encodeURIComponent(next)}`, { headers: responseHeaders(ctx) });
+  }
+  return data(
+    { name: displayName(user), email: user.email, isStaff, location: location || null },
+    { headers: responseHeaders(ctx) },
+  );
 }
 
 export const headers: Route.HeadersFunction = kindnessHeaders;
@@ -22,7 +42,7 @@ const NAV = [
 ];
 
 export default function KindnessAppLayout() {
-  const { name } = useLoaderData<typeof loader>();
+  const { name, isStaff, location } = useLoaderData<typeof loader>();
   // Presentation only. Child loaders already fetch membership; Credits still checks it
   // on every server request and the backend independently authorizes the content.
   const hasTeam = useMatches().some(match => (match.data as { hasTeam?: boolean } | undefined)?.hasTeam === true);
@@ -38,9 +58,15 @@ export default function KindnessAppLayout() {
               </NavLink>
             ))}
             {hasTeam ? <NavLink to="/kindness/app/credits">Credits</NavLink> : null}
+            {isStaff ? <NavLink to="/kindness/app/organisers">Organisers</NavLink> : null}
           </nav>
           <div className="ka-who">
             <span>{name}</span>
+            {location ? (
+              <Link className="ka-plain-button" to={LOCATION_PATH} title="Change where you're taking part from">
+                {locationLabel(location)}
+              </Link>
+            ) : null}
             <Form method="post" action="/kindness/logout">
               <button type="submit" className="ka-plain-button">Sign out</button>
             </Form>

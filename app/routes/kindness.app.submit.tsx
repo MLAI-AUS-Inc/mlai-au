@@ -19,7 +19,7 @@ const deadlineLabel = (deadline: string) => releaseFormat.format(new Date(deadli
 const closedMessage = (deadline: string) => `Submissions closed at ${deadlineLabel(deadline)}.`;
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { ctx } = await requireUser(request);
+  const { ctx, user } = await requireUser(request);
   const [team, submissions, deadline] = await Promise.all([
     getCurrentTeam(ctx).then(
       value => ({ value, failed: false }),
@@ -35,6 +35,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     {
       teamName: team.value?.team_name ?? null,
       hasTeam: Boolean(team.value),
+      isStaff: Boolean(user.is_staff),
       failed: team.failed,
       deadline,
       open: isSubmissionOpen(deadline),
@@ -81,7 +82,7 @@ function submitterName(submission: KindnessSubmission) {
 }
 
 export default function KindnessAppSubmit() {
-  const { teamName, failed, deadline, open, latest, earlierCount } = useLoaderData<typeof loader>();
+  const { teamName, failed, deadline, open, latest, earlierCount, isStaff } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
 
@@ -94,6 +95,14 @@ export default function KindnessAppSubmit() {
 
       {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
       {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}
+
+      {isStaff ? (
+        <section className="ka-card ka-organiser">
+          <p className="ka-eyebrow">Organisers only</p>
+          <p>Need more time, or to close early? Move the deadline from the Organisers page.</p>
+          <Link className="ka-link" to="/kindness/app/organisers">Change the deadline</Link>
+        </section>
+      ) : null}
 
       {latest ? (
         <section className="ka-card" aria-labelledby="latest">

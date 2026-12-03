@@ -14,7 +14,8 @@ export interface KindnessMember {
 export interface KindnessTeam {
   id: number;
   team_id: number;
-  code: string;
+  /** Only teammates and staff see the join code; null for anyone else. */
+  code: string | null;
   team_name: string;
   member_count: number;
   members: KindnessMember[];
@@ -127,4 +128,49 @@ export function getHackathon(ctx: BackendContext) {
 export async function getSubmissionDeadline(ctx: BackendContext): Promise<string> {
   const hackathon = await getHackathon(ctx).catch(() => null);
   return effectiveDeadline(hackathon?.submission_deadline);
+}
+
+/** Staff only: move the submission deadline (ISO time), or null to clear it. */
+export function setSubmissionDeadline(ctx: BackendContext, deadline: string | null) {
+  return callBackend<KindnessHackathon>(ctx, appPath(""), { method: "PATCH", body: { submission_deadline: deadline } });
+}
+
+export interface KindnessParticipant {
+  location: string | null;
+}
+
+export function getParticipant(ctx: BackendContext) {
+  return callBackend<KindnessParticipant>(ctx, appPath("me/"));
+}
+
+export function setParticipantLocation(ctx: BackendContext, location: string) {
+  return callBackend<KindnessParticipant>(ctx, appPath("me/"), { method: "PUT", body: { location } });
+}
+
+export interface KindnessStaffMember {
+  id: number;
+  full_name: string;
+  email: string | null;
+  role: "leader" | "member";
+  location: string | null;
+}
+
+export interface KindnessStaffTeam {
+  id: number;
+  team_name: string;
+  code: string | null;
+  created_at: string;
+  member_count: number;
+  pending_requests: number;
+  members: KindnessStaffMember[];
+}
+
+export interface KindnessStaffTeams {
+  teams: KindnessStaffTeam[];
+  participants: { with_location: number; by_location: Record<string, number>; without_team: number };
+}
+
+/** Staff only: every registered team with members, emails and locations. */
+export function getAllTeams(ctx: BackendContext) {
+  return callBackend<KindnessStaffTeams>(ctx, appPath("staff/teams/"));
 }

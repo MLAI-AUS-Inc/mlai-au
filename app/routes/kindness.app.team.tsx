@@ -246,7 +246,7 @@ export default function KindnessAppTeam() {
             <Form method="post" className="ka-form ka-form--inline">
               <label className="ka-field">
                 Team code
-                <input type="text" name="code" placeholder="TEAM12" autoComplete="off" required />
+                <input type="text" name="code" placeholder="e.g. KQMWRT" autoComplete="off" autoCapitalize="characters" spellCheck={false} required />
               </label>
               <Button value="join_team" disabled={busy}>Ask to join</Button>
             </Form>
