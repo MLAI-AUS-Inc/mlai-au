@@ -1,10 +1,11 @@
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/kindness.app._index";
-import { ResourceCard, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
+import { PortalHero, ResourceCard, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { isSubmissionOpen } from "~/lib/kindness-app/submissions";
 import { requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 import { getCurrentTeam, getResources, getSubmissionDeadline, type KindnessResource } from "~/lib/kindness-app/teams.server";
-import { isInfo, isReleased } from "~/lib/kindness-app/resources";
+import { releasedChallenges } from "~/lib/kindness-app/challenges.server";
+import { isReleased } from "~/lib/kindness-app/resources";
 
 export const headers: Route.HeadersFunction = kindnessHeaders;
 export const meta: Route.MetaFunction = () => kindnessAppMeta("Home");
@@ -25,7 +26,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       firstName: user.first_name || null,
       team: team ? { name: team.team_name, code: team.code, members: team.member_count } : null,
       sections: INFO_CATEGORIES.map(category => ({ category, items: byCategory(category) })),
-      briefCount: resources.filter(item => !isInfo(item)).length,
+      briefCount: releasedChallenges(resources).length,
+      hasTeam: Boolean(team),
       deadline,
       submissionsOpen: isSubmissionOpen(deadline),
     },
@@ -42,10 +44,7 @@ export default function KindnessAppHome() {
   const { firstName, team, sections, briefCount, deadline, submissionsOpen } = useLoaderData<typeof loader>();
   return (
     <>
-      <div>
-        <h1 className="ka-title">{firstName ? `G'day, ${firstName}` : "G'day"}</h1>
-        <p className="ka-lede">Everything for the weekend in one place: your team, the schedule, judging and the briefs.</p>
-      </div>
+      <PortalHero art="home" title={firstName ? `G'day, ${firstName}` : "G'day"}><p>Everything for the weekend in one place: your team, the schedule, judging and the briefs.</p></PortalHero>
 
       <section className="ka-card" aria-labelledby="team-status">
         <p className="ka-eyebrow">Your team</p>
@@ -92,6 +91,8 @@ export default function KindnessAppHome() {
         </p>
         <Link className="ka-link" to="/kindness/app/submit">Go to submissions</Link>
       </section>
+
+      {team ? <section className="ka-card"><p className="ka-eyebrow">Team resources</p><h2>Your builder credits</h2><p>Partner offers and setup instructions for your team.</p><Link className="ka-link" to="/kindness/app/credits">View builder credits</Link></section> : null}
 
       {sections.map(section =>
         section.items.length ? (

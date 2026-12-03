@@ -1,7 +1,8 @@
-import { data, Form, isRouteErrorResponse, NavLink, Outlet, useLoaderData } from "react-router";
+import { data, Form, isRouteErrorResponse, NavLink, Outlet, useLoaderData, useMatches } from "react-router";
 import type { Route } from "./+types/kindness.app";
 import { KindnessGround, kindnessAppLinks, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
 import { displayName, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
+
 
 export const links: Route.LinksFunction = kindnessAppLinks;
 export const meta: Route.MetaFunction = () => kindnessAppMeta("Your hackathon");
@@ -22,8 +23,11 @@ const NAV = [
 
 export default function KindnessAppLayout() {
   const { name } = useLoaderData<typeof loader>();
+  // Presentation only. Child loaders already fetch membership; Credits still checks it
+  // on every server request and the backend independently authorizes the content.
+  const hasTeam = useMatches().some(match => (match.data as { hasTeam?: boolean } | undefined)?.hasTeam === true);
   return (
-    <div className="rk-page">
+    <div className="rk-page ka-quest">
       <div className="ka-shell">
         <header className="ka-top">
           <a className="ka-brand" href="/kindness">Hacks of Kindness</a>
@@ -33,6 +37,7 @@ export default function KindnessAppLayout() {
                 {item.label}
               </NavLink>
             ))}
+            {hasTeam ? <NavLink to="/kindness/app/credits">Credits</NavLink> : null}
           </nav>
           <div className="ka-who">
             <span>{name}</span>

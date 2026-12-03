@@ -1,6 +1,6 @@
 import { data, Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/kindness.app.submit";
-import { Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
+import { PortalHero, Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { BackendError, backendMessage, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 import { DEFAULT_SUMMARY, MAX_TITLE_LENGTH, isSubmissionOpen, normaliseVideoLink } from "~/lib/kindness-app/submissions";
 import {
@@ -34,6 +34,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data(
     {
       teamName: team.value?.team_name ?? null,
+      hasTeam: Boolean(team.value),
       failed: team.failed,
       deadline,
       open: isSubmissionOpen(deadline),
@@ -86,13 +87,10 @@ export default function KindnessAppSubmit() {
 
   return (
     <>
-      <div>
-        <h1 className="ka-title">Submit your video</h1>
-        <p className="ka-lede">
+      <PortalHero art="submit" title="Submit your video"><p>
           Due <strong>{deadlineLabel(deadline)}</strong>. Anyone on your team can submit, and you can resubmit until the deadline:
           we judge your latest submission.
-        </p>
-      </div>
+        </p></PortalHero>
 
       {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
       {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}

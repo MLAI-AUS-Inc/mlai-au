@@ -1,6 +1,6 @@
 import { data, Form, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/kindness.app.team";
-import { Button, Notice, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
+import { PortalHero, Button, Notice, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
 import { BackendError, backendMessage, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 import {
   answerJoinRequest,
@@ -35,7 +35,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     ),
     getJoinRequests(ctx).catch(() => NO_REQUESTS),
   ]);
-  return data({ userId: user.id, team: loaded.team, requests, status: loaded.status }, { headers: responseHeaders(ctx) });
+  return data({ userId: user.id, hasTeam: Boolean(loaded.team), team: loaded.team, requests, status: loaded.status }, { headers: responseHeaders(ctx) });
 }
 
 const CLOSED_MESSAGE = "Team registration isn't open yet. Check back soon.";
@@ -109,13 +109,10 @@ export default function KindnessAppTeam() {
 
   return (
     <>
-      <div>
-        <h1 className="ka-title">Your team</h1>
-        <p className="ka-lede">
+      <PortalHero art="team" title="Your team"><p>
           Teams are 2 to 6 people. One person registers the team and shares the code; everyone else asks to join with
           it, and the team leader accepts them.
-        </p>
-      </div>
+        </p></PortalHero>
 
       {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
       {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}

@@ -144,7 +144,10 @@ export default function Team() {
   const [selectedIndex, setSelectedIndex] = useState(14); // Start with Callum (matching reference)
   const selectedPerson = people[selectedIndex];
   const [reducedMotion, setReducedMotion] = useState(false);
+  // SSR renders before React can handle the first Start click.
+  const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
+    setHydrated(true);
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
     update(); media.addEventListener("change", update);
@@ -269,6 +272,7 @@ export default function Team() {
             {arcadeEnabled && <button
               type="button"
               onClick={openArcade}
+              disabled={!hydrated}
               className="fighter-mobile-press-start"
             >
               PRESS START
@@ -366,6 +370,7 @@ export default function Team() {
               {arcadeEnabled && <button
                 type="button"
                 onClick={openArcade}
+                disabled={!hydrated}
                 className="fighter-press-start"
               >
                 PRESS START
@@ -386,6 +391,7 @@ export default function Team() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
+        .fighter-press-start:disabled, .fighter-mobile-press-start:disabled { opacity: 0.5; cursor: wait; }
         .fighter-press-start { background: transparent; border: 0; text-align: right; }
         .fighter-mobile-profile { color: #e7ebff; font: 12px monospace; text-decoration: underline; }
         .fighter-arcade-loading { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; background: #3537dcf5; padding: 24px; text-align: center; }

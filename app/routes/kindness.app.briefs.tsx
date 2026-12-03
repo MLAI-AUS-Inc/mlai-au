@@ -1,9 +1,10 @@
 import { data, Form, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/kindness.app.briefs";
-import { Button, Notice, ResourceCard, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
+import { PortalHero, Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { BackendError, backendMessage, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
-import { getResources, releaseResources, type KindnessResource } from "~/lib/kindness-app/teams.server";
-import { isInfo, isReleased } from "~/lib/kindness-app/resources";
+import { getCurrentTeam, getResources, releaseResources, type KindnessResource } from "~/lib/kindness-app/teams.server";
+import { releasedChallenges } from "~/lib/kindness-app/challenges.server";
+import { isReleased } from "~/lib/kindness-app/resources";
 
 export const headers: Route.HeadersFunction = kindnessHeaders;
 export const meta: Route.MetaFunction = () => kindnessAppMeta("Briefs");
@@ -11,19 +12,19 @@ export const meta: Route.MetaFunction = () => kindnessAppMeta("Briefs");
 export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
   let failed = false;
-  const resources = await getResources(ctx).catch((): KindnessResource[] => {
+  const [team, resources] = await Promise.all([getCurrentTeam(ctx).catch(() => null), getResources(ctx).catch((): KindnessResource[] => {
     failed = true;
     return [];
-  });
+  })]);
   const now = Date.now();
-  const briefs = resources.filter(item => isReleased(item, now) && !isInfo(item));
+  const briefs = releasedChallenges(resources, now);
   // Only staff ever receive sealed items from the backend.
   const sealed = user.is_staff
     ? resources
         .filter(item => !isReleased(item, now))
         .map(item => ({ id: item.id, title: item.title, category: item.category || "", release_at: item.release_at! }))
     : [];
-  return data({ briefs, sealed, isStaff: Boolean(user.is_staff), failed }, { headers: responseHeaders(ctx) });
+  return data({ hasTeam: Boolean(team), briefs, sealed, isStaff: Boolean(user.is_staff), failed }, { headers: responseHeaders(ctx) });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -104,13 +105,10 @@ export default function KindnessAppBriefs() {
   const result = useActionData<typeof action>();
   return (
     <>
-      <div>
-        <h1 className="ka-title">The briefs</h1>
-        <p className="ka-lede">
+      <PortalHero art="briefs" title="The briefs"><p>
           Each brief comes from a for-purpose business with a real problem. New briefs and videos appear here as soon as
           they're released.
-        </p>
-      </div>
+        </p></PortalHero>
       {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
       {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}
       {isStaff ? <OrganiserPanel sealed={sealed} /> : null}
@@ -120,7 +118,20 @@ export default function KindnessAppBriefs() {
         </div>
       ) : briefs.length ? (
         <div className="ka-section">
-          {briefs.map(item => <ResourceCard key={item.id} resource={item} />)}
+          {briefs.map((item, index) => <article className="ka-card ka-challenge" key={item.id}>
+            <header className="ka-challenge-head">
+              <div className="ka-challenge-logo">{item.logo ? <img src={`/kindness/portal/${item.logo}.webp`} alt={item.logoLabel} width="228" height="102" /> : null}</div>
+              <div><p className="ka-eyebrow">Challenge {String(index + 1).padStart(2, "0")}</p><h2>{item.title}</h2><p>{item.summary}</p></div>
+              {item.art ? <img className="ka-challenge-art" src={`/kindness/portal/${item.art}.webp`} alt="" width="56" height="56" /> : null}
+            </header>
+            {item.notes.map((note, i) => <p className="ka-body" key={i}>{note}</p>)}
+            <div className="ka-resource-grid">{item.links.map(link => <section className="ka-resource" key={link.href}>
+              <h3>{link.kind === "video" ? "Watch the video" : link.kind === "brief" ? "Read the brief" : "Challenge resource"}</h3>
+              {link.embedUrl ? <div className="ka-video"><iframe src={link.embedUrl} title={`${item.title} video`} loading="lazy" referrerPolicy="no-referrer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div> : null}
+              <a className="ka-link" href={link.href} target="_blank" rel="noreferrer noopener">{link.label}<span className="rk-sr"> for {item.title} (opens in a new tab)</span></a>
+            </section>)}</div>
+            {!item.links.length ? <p>Links will appear when the organiser adds them.</p> : null}
+          </article>)}
         </div>
       ) : (
         <div className="ka-card">

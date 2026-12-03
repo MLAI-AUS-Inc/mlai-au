@@ -14,11 +14,11 @@ async function home(page: Page) {
   // current build's SSR document rather than a previous local build's HTML.
   await page.goto("/?arcade-check=browser", { waitUntil: "domcontentloaded" });
   await page.locator(".fighter-select-wrapper").scrollIntoViewIfNeeded();
-  await page
-    .locator(".fighter-select-wrapper")
-    .getByRole("button", { name: "Select Sam Donegan", exact: true })
-    .filter({ visible: true })
-    .click();
+  const team = page.locator(".fighter-select-wrapper");
+  await expect(team.getByRole("button", { name: "PRESS START", exact: true }).filter({ visible: true })).toBeEnabled();
+  const sam = team.getByRole("button", { name: "Select Sam Donegan", exact: true }).filter({ visible: true });
+  await sam.click();
+  await expect(sam).toHaveClass(/fighter-(?:mobile-)?select-box-active/);
 }
 async function open(page: Page) {
   await page
@@ -80,6 +80,38 @@ test.beforeEach(async ({ page }) => {
     (url) => !url.hostname.match(/^(127\.0\.0\.1|localhost)$/),
     (route) => route.abort(),
   );
+});
+
+test("server-rendered Start waits for hydration and opens on the first ready click", async ({ page }) => {
+  let resume!: () => void;
+  let intercepted!: () => void;
+  const held = new Promise<void>(resolve => { intercepted = resolve; });
+  const released = new Promise<void>(resolve => { resume = resolve; });
+  await page.route(/\/assets\/entry\.client-[^/]+\.js(?:\?|$)/, async route => {
+    intercepted();
+    await released;
+    await route.continue();
+  });
+  // Hold the actual hydration entry, not the arcade import or a fake component.
+  // DOMContentLoaded waits for this module, so inspect SSR after navigation commits.
+  await page.goto("/?arcade-check=hydration", { waitUntil: "commit" });
+  await held;
+  const start = page.locator(".fighter-select-wrapper")
+    .getByRole("button", { name: "PRESS START", exact: true }).filter({ visible: true });
+  try {
+    // At navigation commit, WebKit can expose both SSR layouts before CSS settles.
+    // Wait for the responsive layout while hydration is still deliberately held.
+    await expect(start).toHaveCount(1);
+    await expect(start).toBeVisible();
+    await expect(start).toBeDisabled();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  } finally {
+    resume();
+  }
+  await expect(start).toBeEnabled();
+  await start.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".arcade-selection")).toHaveAttribute("data-selection-step", "player");
 });
 
 test("one minimal roster selects all fifteen fighters in sequence and defers mirrored fight assets", async ({
