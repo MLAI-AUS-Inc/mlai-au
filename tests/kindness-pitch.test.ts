@@ -92,7 +92,7 @@ test("room rows: blank rows skipped, ids kept, half-filled rows refused", () => 
         room_name_0: " Room 1 ",
         room_url_0: "https://zoom.us/j/1",
         room_location_0: "melbourne",
-        room_location_2: "perth",
+        room_location_2: "virtual",
         room_name_2: "Room 2",
         room_url_2: "https://us02web.zoom.us/j/2?pwd=x",
       }),
@@ -100,11 +100,17 @@ test("room rows: blank rows skipped, ids kept, half-filled rows refused", () => 
   ).toEqual({
     rooms: [
       { id: 7, name: "Room 1", url: "https://zoom.us/j/1", location: "melbourne" },
-      { name: "Room 2", url: "https://us02web.zoom.us/j/2?pwd=x", location: "" },
+      { name: "Room 2", url: "https://us02web.zoom.us/j/2?pwd=x", location: "virtual" },
     ],
   });
   expect(parseRoomRows(form({}))).toEqual({ error: "Add at least one room." });
   expect(parseRoomRows(form({ room_url_0: "https://zoom.us/j/1" }))).toEqual({ error: "Give room 1 a name." });
+  expect(parseRoomRows(form({ room_name_0: "Room 1", room_url_0: "https://zoom.us/j/1", room_location_0: "perth" }))).toEqual({
+    error: "Choose Sydney, Melbourne or Virtual for room 1.",
+  });
+  expect(parseRoomRows(form({ room_name_0: "Room 1", room_url_0: "https://zoom.us/j/1" }))).toEqual({
+    error: "Choose Sydney, Melbourne or Virtual for room 1.",
+  });
   expect(parseRoomRows(form({ room_name_0: "Room 1", room_url_0: "zoom.us/j/1" }))).toEqual({
     error: "Room 1 needs a full Zoom link starting with https://",
   });
@@ -153,7 +159,7 @@ test("schedule grid lays teams out by time and room", () => {
     minutes: 8,
     rooms: [
       { id: 1, name: "R1", url: "https://zoom.us/j/1", location: "sydney" },
-      { id: 2, name: "R2", url: "https://zoom.us/j/2", location: "" },
+      { id: 2, name: "R2", url: "https://zoom.us/j/2", location: "virtual" },
     ],
     teams: [
       team(1, 1, "2026-12-05T02:08:00Z"),

@@ -142,9 +142,9 @@ function RoomsForm({ rooms }: { rooms: KindnessPitchSchedule["rooms"] }) {
     <Form method="post" className="ka-form" key={rooms.map(room => room.id).join("-")}>
       <h3>Zoom rooms</h3>
       <p className="ka-hint">
-        One row per room. Tag a room with a location and only teams from there pitch in it; "Any location" takes teams
-        whose location has no room of its own. A team's location is where most of its members are (ties go to Virtual).
-        Leave a row blank to skip it. Removing a room clears its teams' slots.
+        One row per room. Each room is for Sydney, Melbourne or Virtual teams, and you need at least one room for every
+        location that has teams. A team's location is where most of its members are (ties go to Virtual). Leave a row
+        blank to skip it. Removing a room clears its teams' slots.
       </p>
       {Array.from({ length: rows }, (_, index) => {
         const room = rooms[index];
@@ -162,7 +162,9 @@ function RoomsForm({ rooms }: { rooms: KindnessPitchSchedule["rooms"] }) {
             <label className="ka-field">
               For teams in
               <select name={`room_location_${index}`} defaultValue={room?.location ?? ""}>
-                <option value="">Any location</option>
+                <option value="" disabled>
+                  Choose
+                </option>
                 {LOCATIONS.map(option => (
                   <option key={option.value} value={option.value}>
                     {option.label}
@@ -252,7 +254,7 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
             <h3>
               {room.name}{" "}
               <small>
-                ({room.location ? locationLabel(room.location) : "any location"} · {teams.length}{" "}
+                ({locationLabel(room.location)} · {teams.length}{" "}
                 {teams.length === 1 ? "team" : "teams"})
               </small>
             </h3>

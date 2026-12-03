@@ -159,7 +159,7 @@ export interface KindnessPitchRoom {
   id: number;
   name: string;
   url: string;
-  /** "sydney" | "melbourne" | "virtual", or "" for any location. */
+  /** "sydney" | "melbourne" | "virtual": only that location's teams pitch here. */
   location: string;
 }
 

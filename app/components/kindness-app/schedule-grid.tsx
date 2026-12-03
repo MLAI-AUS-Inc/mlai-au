@@ -22,7 +22,7 @@ export function ScheduleTable({ grid }: { grid: ScheduleGrid }) {
             {grid.rooms.map(room => (
               <th scope="col" key={room.id}>
                 {room.name}
-                <small>{room.location ? locationLabel(room.location) : "Any location"}</small>
+                <small>{locationLabel(room.location)}</small>
               </th>
             ))}
           </tr>

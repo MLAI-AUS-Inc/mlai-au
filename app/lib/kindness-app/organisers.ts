@@ -89,8 +89,8 @@ export function parseRoomRows(form: FormData): { rooms: RoomRow[] } | { error: s
     if (!name && !url) continue;
     if (!name) return { error: `Give room ${index + 1} a name.` };
     if (!isMeetingLink(url)) return { error: `Room ${index + 1} needs a full Zoom link starting with https://` };
-    const raw = String(form.get(`room_location_${index}`) || "");
-    const location = isLocation(raw) ? raw : "";
+    const location = String(form.get(`room_location_${index}`) || "");
+    if (!isLocation(location)) return { error: `Choose Sydney, Melbourne or Virtual for room ${index + 1}.` };
     const id = Number(form.get(`room_id_${index}`));
     const row = { name: name.slice(0, 80), url, location };
     rooms.push(Number.isInteger(id) && id > 0 ? { id, ...row } : row);
