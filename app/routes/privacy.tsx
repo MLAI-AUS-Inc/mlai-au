@@ -514,6 +514,7 @@ const sections: LegalSection[] = [
       },
       { type: "p", text: "OAuth tokens are retained while the relevant connection is active." },
       { type: "p", text: "If you disconnect or revoke access, we delete or invalidate stored OAuth tokens within a reasonable time." },
+      { type: "p", text: "ChatGPT session credentials for a connected ChatGPT Dot are kept only on MLAI’s bridge server while the connection is active and are not backed up. We delete them when you sign out of ChatGPT in MLAI Chat, when your Dot is removed or when the feature is withdrawn. Any copy at OpenAI is governed by OpenAI’s own policies." },
       { type: "p", text: "Gmail artifacts and Google source context are retained only while needed for the user-facing workflow, support, security, troubleshooting, legal compliance or your account history, unless you request deletion or law permits or requires longer retention." },
       { type: "p", text: "Generated outputs such as drafts, summaries, reports, marketing content and final updates may be retained while your account, project or product history remains active or until deleted or requested for deletion." },
       { type: "p", text: "Event, workshop, volunteer, sponsor, grant, project, licence and payment records may be retained for operational, accounting, legal, tax, grant reporting, insurance and governance purposes." },
