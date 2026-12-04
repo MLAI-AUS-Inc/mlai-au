@@ -1,4 +1,5 @@
 import { data, Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
+import { judgeList, roomJudges } from "~/lib/kindness-app/room-judges";
 import type { Route } from "./+types/kindness.app.organisers";
 import { Button, Notice, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { ScheduleTable } from "~/components/kindness-app/schedule-grid";
@@ -252,6 +253,7 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
                 {teams.length === 1 ? "team" : "teams"})
               </small>
             </h3>
+            {roomJudges(room.name).length ? <p className="ka-hint">Judges: {judgeList(roomJudges(room.name))}</p> : null}
             {teams.length ? (
               <ol className="ka-list">
                 {teams.map(team => (

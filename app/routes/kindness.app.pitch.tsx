@@ -1,4 +1,5 @@
 import { data, Link, useLoaderData } from "react-router";
+import { judgeList, roomJudges } from "~/lib/kindness-app/room-judges";
 import type { Route } from "./+types/kindness.app.pitch";
 import { JudgingCriteria } from "~/components/kindness-app/judging-criteria";
 import { PortalHero, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
@@ -99,6 +100,9 @@ export default function KindnessAppPitch() {
             <strong>{view.roomName}</strong>
             {view.order ? ` · team ${view.order} of ${view.roomSize}` : ""}
           </p>
+          {roomJudges(view.roomName).length ? (
+            <p className="ka-pitch-judges">Your judges: {judgeList(roomJudges(view.roomName))}</p>
+          ) : null}
           <a className="rk-btn ka-pitch-join" href={view.roomUrl} target="_blank" rel="noopener noreferrer">
             <span className="rk-btn__label">Join Zoom</span>
           </a>
