@@ -23,7 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const token = url.searchParams.get("token");
   const retry = loginHref(next);
   if (url.searchParams.get("app") !== KINDNESS_AUTH_APP || !token) {
-    return data({ retry }, { status: 400, headers: PRIVATE_HEADERS });
+    return data({ retry, again: null }, { status: 400, headers: PRIVATE_HEADERS });
   }
 
   const ctx = createBackendContext(request);
@@ -32,9 +32,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   const result = await backendRequest(ctx, "/api/v1/auth/verify-magic-link/", {
     query: { token, app: KINDNESS_AUTH_APP, next },
   });
+  if (result.status === 429) {
+    // Busy, not used: the same link still works once the rate window passes.
+    return data({ retry, again: url.pathname + url.search }, { status: 429, headers: PRIVATE_HEADERS });
+  }
   if (!result.ok || !result.setCookies.length) {
     console.warn("Kindness sign-in link verification failed", result.status);
-    return data({ retry }, { status: 400, headers: PRIVATE_HEADERS });
+    return data({ retry, again: null }, { status: 400, headers: PRIVATE_HEADERS });
   }
 
   const headers = new Headers({ ...PRIVATE_HEADERS, "Referrer-Policy": "no-referrer" });
@@ -43,7 +47,20 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function KindnessVerifyEmail() {
-  const { retry } = useLoaderData<typeof loader>();
+  const { retry, again } = useLoaderData<typeof loader>();
+  if (again) {
+    return (
+      <KindnessGround>
+        <h1 className="ka-title">Busy right now</h1>
+        <div className="ka-card">
+          <p>Lots of people are signing in at once. Your link still works. Wait a few seconds, then try again.</p>
+          <a className="rk-btn rk-btn--small" href={again}>
+            <span className="rk-btn__label">Try again</span>
+          </a>
+        </div>
+      </KindnessGround>
+    );
+  }
   return (
     <KindnessGround>
       <h1 className="ka-title">Link expired</h1>
