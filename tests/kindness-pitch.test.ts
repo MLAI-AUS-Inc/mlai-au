@@ -188,7 +188,7 @@ test("update messages link https URLs only, without trailing punctuation", () =>
 
 test("room judges: listed by room name, empty for unknown rooms", async () => {
   const { judgeList, roomJudges } = await import("../app/lib/kindness-app/room-judges");
-  expect(judgeList(roomJudges("Room C"))).toBe("John and Daniel");
+  expect(judgeList(roomJudges("Room C"))).toBe("John, Daniel and Jeremy");
   expect(judgeList(roomJudges("Room A"))).toBe("Rodger Liang, Dr Sam Donegan and Andrew Scott");
   expect(roomJudges("Room Z")).toEqual([]);
   expect(roomJudges(null)).toEqual([]);
