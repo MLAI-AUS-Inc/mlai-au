@@ -481,6 +481,11 @@ export default function KindnessAppOrganisers() {
       <div>
         <h1 className="ka-title">Organisers</h1>
         <p className="ka-lede">Only staff can see this page.</p>
+        <p>
+          <Link className="ka-link" to="/kindness/app/organisers/judging">
+            Judging: make judges, set the criteria and see the results →
+          </Link>
+        </p>
       </div>
       {result && "error" in result ? <Notice tone="error">{result.error}</Notice> : null}
       {result && "ok" in result ? <Notice tone="ok">{result.ok}</Notice> : null}

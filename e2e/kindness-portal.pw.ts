@@ -183,3 +183,100 @@ test('organisers post an update and participants see it', async ({ page, context
   await alice.screenshot({ path: `.local/updates-${info.project.name}.png`, fullPage: true });
   await participant.close();
 });
+
+test('organisers make a judge and edit criteria; the judge scores; organisers see the result', async ({ page, context, browser }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'carol', url: origin }]);
+  await page.goto('/kindness/app/organisers');
+  await page.getByRole('link', { name: /Judging: make judges/ }).click();
+  await expect(page).toHaveURL(/\/organisers\/judging$/);
+  await page.getByLabel('Make someone a judge (their email)').fill('bob@example.invalid');
+  await page.getByRole('button', { name: 'Make judge' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Bob Fixture is now a judge' })).toBeVisible();
+  const card = page.locator('.ka-judge').filter({ hasText: 'Bob Fixture' });
+  await card.getByLabel('Sydney room (Sydney)').check();
+  await card.getByRole('button', { name: 'Save rooms' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Rooms saved.' })).toBeVisible();
+  await page.locator('input[name="crit_label_0"]').fill('Originality');
+  await page.locator('input[name="crit_points_0"]').fill('10');
+  await page.getByRole('button', { name: 'Save criteria' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Saved 6 criteria. Totals are now out of 55.' })).toBeVisible();
+
+  const bob = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await bob.addCookies([{ name: 'access_token', value: 'bob', url: origin }]);
+  const judgePage = await bob.newPage();
+  await judgePage.goto('/kindness/app');
+  await judgePage.getByRole('navigation', { name: 'Hackathon' }).getByRole('link', { name: 'Judging' }).click();
+  await expect(judgePage.getByRole('heading', { name: 'Sydney room' })).toBeVisible();
+  await expect(judgePage.getByText('Not scored yet')).toBeVisible();
+  const scoring = judgePage.locator('.ka-judge-team').filter({ hasText: 'Kind Coders' });
+  await scoring.getByRole('button', { name: 'Save scores' }).click();
+  await expect(judgePage.getByRole('alert').filter({ hasText: 'Score Originality from 0 to 5.' })).toBeVisible();
+  for (const select of await scoring.locator('select').all()) await select.selectOption('4');
+  await scoring.getByLabel(/Comments/).fill('Clear demo');
+  await scoring.getByRole('button', { name: 'Save scores' }).click();
+  await expect(judgePage.getByRole('status').filter({ hasText: 'Saved your scores for Kind Coders.' })).toBeVisible();
+  await expect(judgePage.getByText('Scored 44 / 55')).toBeVisible();
+  expect(await judgePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await judgePage.screenshot({ path: `.local/judging-${info.project.name}.png`, fullPage: true });
+  await bob.close();
+
+  await page.reload();
+  const row = page.getByRole('row').filter({ hasText: 'Kind Coders' });
+  await expect(row).toContainText('44');
+  await page.getByText('Kind Coders: 1 card').click();
+  await expect(page.getByText('“Clear demo”')).toBeVisible();
+  await page.screenshot({ path: `.local/organisers-judging-${info.project.name}.png`, fullPage: true });
+});
+
+test('people who are not judges are sent home from Judging', async ({ page, context }) => {
+  await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  await page.goto('/kindness/app/judging');
+  await expect(page).toHaveURL(/\/kindness\/app$/);
+  await expect(page.getByRole('navigation', { name: 'Hackathon' }).getByText('Judging')).toHaveCount(0);
+});
+
+test('a judge with a private link scores without signing in; an old link stops working', async ({ page, context, browser }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'carol', url: origin }]);
+  await page.goto('/kindness/app/organisers/judging');
+  await page.getByLabel(/add a judge by name/).fill('Elsa Tsia');
+  await page.getByRole('button', { name: 'Add judge with link' }).click();
+  const linkBox = page.getByRole('textbox', { name: 'Private link', exact: true });
+  await expect(linkBox).toHaveValue(new RegExp(`^${origin}/kindness/judge/[A-Za-z0-9_-]{20,}$`));
+  const firstLink = await linkBox.inputValue();
+  const card = page.locator('.ka-judge').filter({ hasText: 'Elsa Tsia' });
+  await expect(card).toContainText('No account');
+  await card.getByLabel('Sydney room (Sydney)').check();
+  await card.getByRole('button', { name: 'Save rooms' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Rooms saved.' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Private link', exact: true })).toHaveCount(0);
+
+  const judge = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const judgePage = await judge.newPage();
+  const response = await judgePage.goto(firstLink);
+  expect(response?.headers()['referrer-policy']).toBe('no-referrer');
+  expect(response?.headers()['cache-control']).toContain('no-store');
+  await expect(judgePage.getByText('Private judging link · Elsa Tsia')).toBeVisible();
+  await expect(judgePage.getByRole('heading', { name: 'Sydney room' })).toBeVisible();
+  const scoring = judgePage.locator('.ka-judge-team').filter({ hasText: 'Kind Coders' });
+  for (const select of await scoring.locator('select').all()) await select.selectOption('5');
+  await scoring.getByRole('button', { name: 'Save scores' }).click();
+  await expect(judgePage.getByRole('status').filter({ hasText: 'Saved your scores for Kind Coders.' })).toBeVisible();
+  await expect(judgePage.getByText('Scored 50 / 50')).toBeVisible();
+  expect((await judge.cookies()).filter(c => c.name.endsWith('_token'))).toHaveLength(0);
+  expect(await judgePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await judgePage.screenshot({ path: `.local/judge-link-${info.project.name}.png`, fullPage: true });
+
+  await page.reload();
+  await expect(page.getByRole('row').filter({ hasText: 'Kind Coders' })).toContainText('50');
+  const elsa = page.locator('.ka-judge').filter({ hasText: 'Elsa Tsia' });
+  await elsa.locator('summary', { hasText: 'Private link' }).click();
+  await elsa.getByRole('button', { name: 'Make a new link' }).click();
+  await expect(page.getByRole('textbox', { name: 'Private link', exact: true })).not.toHaveValue(firstLink);
+
+  const stale = await judgePage.goto(firstLink);
+  expect(stale?.status()).toBe(404);
+  await expect(judgePage.getByText("This judging link isn't working.")).toBeVisible();
+  const junk = await judgePage.goto('/kindness/judge/not!a!token');
+  expect(junk?.status()).toBe(404);
+  await judge.close();
+});

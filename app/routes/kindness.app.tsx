@@ -13,21 +13,20 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { ctx, user } = await requireUser(request);
   const isStaff = Boolean(user.is_staff);
   // Null when the backend can't say (e.g. it's down): then nobody is held up at the location step.
-  const location = await getParticipant(ctx).then(
-    participant => participant.location ?? "",
-    (error: unknown) => {
-      console.warn("Kindness location load failed", error instanceof BackendError ? error.status : error);
-      return null;
-    },
-  );
+  const participant = await getParticipant(ctx).catch((error: unknown) => {
+    console.warn("Kindness location load failed", error instanceof BackendError ? error.status : error);
+    return null;
+  });
+  const location = participant ? participant.location ?? "" : null;
+  const isJudge = participant?.is_judge === true;
   const url = new URL(request.url);
-  // Every participant says where they're taking part from before anything else. Organisers aren't held up.
-  if (location === "" && !isStaff && url.pathname !== LOCATION_PATH) {
+  // Every participant says where they're taking part from before anything else. Organisers and judges aren't held up.
+  if (location === "" && !isStaff && !isJudge && url.pathname !== LOCATION_PATH) {
     const next = url.pathname + url.search;
     throw redirect(`${LOCATION_PATH}?next=${encodeURIComponent(next)}`, { headers: responseHeaders(ctx) });
   }
   return data(
-    { name: displayName(user), email: user.email, isStaff, location: location || null },
+    { name: displayName(user), email: user.email, isStaff, isJudge, location: location || null },
     { headers: responseHeaders(ctx) },
   );
 }
@@ -43,7 +42,7 @@ const NAV = [
 ];
 
 export default function KindnessAppLayout() {
-  const { name, isStaff, location } = useLoaderData<typeof loader>();
+  const { name, isStaff, isJudge, location } = useLoaderData<typeof loader>();
   // Presentation only. Child loaders already fetch membership; Credits still checks it
   // on every server request and the backend independently authorizes the content.
   const hasTeam = useMatches().some(match => (match.data as { hasTeam?: boolean } | undefined)?.hasTeam === true);
@@ -59,6 +58,7 @@ export default function KindnessAppLayout() {
               </NavLink>
             ))}
             {hasTeam ? <NavLink to="/kindness/app/credits">Credits</NavLink> : null}
+            {isJudge ? <NavLink to="/kindness/app/judging">Judging</NavLink> : null}
             {isStaff ? <NavLink to="/kindness/app/organisers">Organisers</NavLink> : null}
           </nav>
           <div className="ka-who">
