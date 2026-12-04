@@ -15,6 +15,7 @@ import HopIn from "./HopIn";
 import Faq from "./Faq";
 import Why from "./Why";
 import Behind from "./Behind";
+import Sponsors from "./Sponsors";
 import LastTime from "./LastTime";
 import Encore from "./Encore";
 
@@ -47,6 +48,7 @@ export default function KindnessPage() {
           <Why />
         </div>
         <Behind />
+        <Sponsors />
         <LastTime />
       </main>
       <Encore />
