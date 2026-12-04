@@ -10,14 +10,15 @@ test("the public Kindness page has linked sponsor credits grouped by role", () =
   const section = document.querySelector("#sponsors")!;
   expect(document.querySelector('[aria-label="Chapters"] a[href="#sponsors"]')!.textContent).toContain("Sponsors");
   expect(section.querySelector("h2 .rk-sr")!.textContent).toBe("SPONSORS & PARTNERS");
-  expect(section.querySelector("#rk-sponsors-tickets")!.parentElement!.textContent).toContain("John Allsopp");
+  expect(section.querySelector("#rk-sponsors-presenters")!.parentElement!.textContent).toContain("John Allsopp");
   expect([...section.querySelectorAll("#rk-sponsors-tools + ul h4")].map(h => h.textContent)).toEqual(["Prune", "Exa", "AutoHand AI"]);
-  expect(section.querySelector("#rk-sponsors-venues")!.parentElement!.textContent).toContain("University of Technology Sydney");
-  expect([...section.querySelectorAll("#rk-sponsors-community + ul h4")].map(h => h.textContent)).toEqual([
-    "Open Build", "UTS Tech Society", "UNSW No Code Society", "Collage Social", "Macquarie AI & Data Science Society",
+  expect(section.querySelector("#rk-sponsors-venues")!.parentElement!.textContent).toContain("UTS Startups");
+  expect([...section.querySelectorAll("#rk-sponsors-event + ul h4")].map(h => h.textContent)).toEqual(["Open Build", "Collage Social"]);
+  expect([...section.querySelectorAll("#rk-sponsors-university + ul h4")].map(h => h.textContent)).toEqual([
+    "UTS Tech Society", "UNSW No Code Society", "Macquarie AI & Data Science Society", "SoftSoc USYD",
   ]);
   const cards = [...section.querySelectorAll("li")];
-  expect(cards).toHaveLength(13);
+  expect(cards).toHaveLength(14);
   for (const card of cards) {
     const img = card.querySelector("img")!;
     expect(img.alt).toBe("");
