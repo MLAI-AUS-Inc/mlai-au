@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "3 December 2026";
+const LAST_UPDATED = "4 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
@@ -213,6 +213,28 @@ const sections: LegalSection[] = [
       {
         "type": "p",
         "text": "Roo is an AI assistant. Messages directed to Roo, relevant conversation context, attachments you share with it, and account or community information needed to fulfil your request may be processed by MLAI’s assistant service and its configured AI providers. The Roo service supports Google (Gemini), OpenAI and Anthropic; the providers used depend on the enabled feature and service configuration. Slack is also involved when you use the Slack conversation with Roo. AI responses can be inaccurate. Do not send passwords, payment credentials, sensitive personal information or confidential information you are not authorised to share."
+      },
+      {
+        "type": "h3",
+        "text": "Connecting your own ChatGPT agent"
+      },
+      {
+        "type": "p",
+        "text": "MLAI Chat lets you connect your own ChatGPT agent (a ChatGPT “Dot”) so you can message it from Chat. This is optional and only happens if you press Connect and sign in to ChatGPT yourself. When you do, ChatGPT issues session credentials (access and session tokens) for your ChatGPT account, and MLAI’s server stores them on a private bridge server so it can relay messages between Chat and ChatGPT while your devices are offline. MLAI does not see or store your ChatGPT password."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Those credentials can act on your whole ChatGPT account, not only the agent. We use them only to deliver messages between you and your agent and to check that the connection is still working.",
+          "The bridge server has no public inbound access, its storage is not backed up, and access is restricted to authorised MLAI staff. MLAI’s main service passes the credentials to the bridge once at sign-in and does not store or log them itself.",
+          "Messages you send to your agent, and its replies, pass through MLAI’s servers and are sent to OpenAI. OpenAI handles them under your own agreement with OpenAI, and may process them outside Australia.",
+          "The bridge is unofficial open-source software (chatgpt-dots, by Beeper) that MLAI runs unmodified. It is not provided or endorsed by OpenAI, and changes at ChatGPT may interrupt it.",
+          "Your agent replies only to you. If another member mentions it in a shared channel, it sends a fixed notice and does not pass their message to ChatGPT."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "You can press Disconnect at any time. This deletes the stored credentials from the bridge. It does not sign MLAI out of your ChatGPT session at OpenAI, so you should also sign out of all sessions in ChatGPT’s security settings. If your agent is removed, you lose access to the feature, or the feature is withdrawn, we delete the stored credentials in the same way."
       },
       {
         "type": "h3",
@@ -496,6 +518,7 @@ const sections: LegalSection[] = [
       },
       { type: "p", text: "OAuth tokens are retained while the relevant connection is active." },
       { type: "p", text: "If you disconnect or revoke access, we delete or invalidate stored OAuth tokens within a reasonable time." },
+      { type: "p", text: "ChatGPT session credentials for a connected ChatGPT agent are kept only on MLAI’s bridge server while the connection is active and are not backed up. We delete them when you disconnect, when your agent is removed or when the feature is withdrawn. Any copy at OpenAI is governed by OpenAI’s own policies." },
       { type: "p", text: "Gmail artifacts and Google source context are retained only while needed for the user-facing workflow, support, security, troubleshooting, legal compliance or your account history, unless you request deletion or law permits or requires longer retention." },
       { type: "p", text: "Generated outputs such as drafts, summaries, reports, marketing content and final updates may be retained while your account, project or product history remains active or until deleted or requested for deletion." },
       { type: "p", text: "Event, workshop, volunteer, sponsor, grant, project, licence and payment records may be retained for operational, accounting, legal, tax, grant reporting, insurance and governance purposes." },
