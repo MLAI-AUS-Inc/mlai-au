@@ -25,9 +25,9 @@ const SLOTS: ReadonlyArray<{
   pinned?: boolean;
 }> = [
   { n: 5, x: 32, y: 30, w: 27, r: -4, field: "cream" },
-  { n: 6, x: 68, y: 31, w: 28, r: 4, field: "ink" },
+  { n: 6, x: 68, y: 30, w: 28, r: 3, field: "ink" },
   { n: 7, x: 31, y: 40, w: 24, r: -5, field: "cream" },
-  { n: 8, x: 67, y: 40, w: 25, r: 5, field: "cream" },
+  { n: 8, x: 67, y: 40, w: 25, r: 3, field: "cream" },
   { n: 9, x: 32, y: 50, w: 26, r: -4, field: "cream" },
   { n: 10, x: 68, y: 50, w: 27, r: 3, field: "cream" },
   { n: 11, x: 32, y: 60, w: 26, r: 4, field: "cream" },
@@ -36,7 +36,8 @@ const SLOTS: ReadonlyArray<{
   { n: 14, x: 68, y: 70, w: 25, r: 4, field: "cream" },
   { n: 15, x: 32, y: 80, w: 29, r: -3, field: "cream", pinned: true },
   { n: 16, x: 68, y: 80, w: 25, r: 4, field: "cream", pinned: true },
-  { n: 17, x: 50, y: 90, w: 26, r: -3, field: "cream" },
+  { n: 17, x: 33, y: 90, w: 26, r: -3, field: "cream" },
+  { n: 18, x: 67, y: 90, w: 25, r: 3, field: "cream" },
 ];
 
 /** The four decorative patches that are always on the vest: sheet cells 0 to 3. */

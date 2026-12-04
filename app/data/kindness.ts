@@ -249,21 +249,22 @@ export const crew = {
     /** Accessible name of the list of communities on the vest. */
     listLabel: "Event sponsors and partners",
   },
-  /** Verified event sponsor, organiser, venue and community marks on the vest. */
+  /** Opening-deck partner marks and the MLAI co-organiser logo. */
   communities: [
-    { name: "AI Engineer Sydney", role: "ticket sponsor", slot: 1, field: "cream", width: 739, height: 135, src: "/kindness/partners/aie.svg", url: "https://webdirections.org/ai-engineer/" },
-    { name: "University of Technology Sydney (UTS)", role: "Sydney venue sponsor", slot: 2, field: "ink", width: 235, height: 54, src: "/kindness/partners/uts.svg", url: "https://www.uts.edu.au/" },
-    { name: "Prune", role: "hack partner and sponsor", slot: 3, field: "cream", width: 340, height: 150, src: "/kindness/partners/prune.svg", url: "https://www.withprune.com/" },
-    { name: "Exa", role: "hack partner and sponsor", slot: 4, field: "cream", width: 399, height: 111, src: "/kindness/partners/exa.svg", url: "https://exa.ai/" },
-    { name: "AutoHand AI", role: "hack partner and sponsor", slot: 5, field: "cream", width: 677, height: 151, src: "/kindness/partners/autohand.svg", url: "https://autohand.ai/" },
-    { name: "Stone & Chalk", role: "Melbourne venue", slot: 6, field: "cream", width: 130, height: 41, src: "/kindness/partners/stone-and-chalk.svg", url: "https://www.stoneandchalk.com.au/" },
-    { name: "NCS UNSW", role: "community partner", slot: 7, field: "cream", caption: true, width: 500, height: 500, src: "/kindness/partners/ncs.png", url: "https://luma.com/user/ncsunsw" },
-    { name: "Collage Social", role: "community partner", slot: 8, field: "cream", caption: true, width: 256, height: 256, src: "/kindness/partners/collage.png", url: "https://play.google.com/store/apps/details?id=au.com.collageapp" },
-    { name: "UTS Tech Society", role: "community partner", slot: 9, field: "cream", caption: true, width: 256, height: 256, src: "/kindness/partners/techsoc.png", url: "https://www.utstechsoc.club/" },
-    { name: "Open Build", role: "community partner", slot: 10, field: "cream", caption: true, width: 512, height: 512, src: "/kindness/partners/open-build.png", url: "https://webdirections.org/ai-engineer/hack-day/#partners" },
-    { name: "Macquarie AI & Data Science Society", captionLabel: "MQAIS", role: "university partner", slot: 13, field: "cream", caption: true, width: 192, height: 192, src: "/kindness/partners/mqais.webp", url: "https://webdirections.org/ai-engineer/hack-day/#partners" },
-    { name: "Web Directions", role: "co-organiser", slot: 11, field: "cream", width: 95, height: 16, src: "/kindness/partners/web-directions.svg", url: "https://webdirections.org/" },
+    { name: "AI Engineer Sydney", role: "ticket sponsor", slot: 1, field: "ink", width: 528, height: 150, src: "/kindness/partners/opening-deck/ai-engineer-sydney.webp", url: "https://webdirections.org/ai-engineer/" },
+    { name: "UTS Startups at the University of Technology Sydney", role: "Sydney venue sponsor", slot: 2, field: "cream", caption: true, captionLabel: "UTS Startups", width: 185, height: 184, src: "/kindness/partners/opening-deck/uts-startups.webp", url: "https://www.uts.edu.au/for-students/current-students/support/opportunities/uts-startups" },
+    { name: "Prune", role: "hack partner and sponsor", slot: 3, field: "ink", width: 417, height: 98, src: "/kindness/partners/opening-deck/prune.webp", url: "https://www.withprune.com/" },
+    { name: "Exa", role: "hack partner and sponsor", slot: 4, field: "ink", width: 454, height: 144, src: "/kindness/partners/opening-deck/exa.webp", url: "https://exa.ai/" },
+    { name: "AutoHand AI", role: "hack partner and sponsor", slot: 5, field: "ink", width: 604, height: 114, src: "/kindness/partners/opening-deck/autohand.webp", url: "https://autohand.ai/" },
+    { name: "Stone & Chalk", role: "Melbourne venue", slot: 6, field: "ink", width: 437, height: 197, src: "/kindness/partners/opening-deck/stone-and-chalk.webp", url: "https://www.stoneandchalk.com.au/" },
+    { name: "NCS UNSW", role: "university partner", slot: 7, field: "ink", caption: true, width: 198, height: 152, src: "/kindness/partners/opening-deck/unsw-ncs.webp", url: "https://luma.com/user/ncsunsw" },
+    { name: "Collage", role: "university partner", slot: 8, field: "ink", width: 395, height: 93, src: "/kindness/partners/opening-deck/collage.webp", url: "https://play.google.com/store/apps/details?id=au.com.collageapp" },
+    { name: "UTS Tech Society", role: "university partner", slot: 9, field: "ink", width: 400, height: 139, src: "/kindness/partners/opening-deck/uts-tech-society.webp", url: "https://www.utstechsoc.club/" },
+    { name: "Open Build", role: "university partner", slot: 10, field: "ink", width: 396, height: 75, src: "/kindness/partners/opening-deck/open-build.webp", url: "https://open-build.org/" },
+    { name: "Web Directions", role: "co-organiser", slot: 11, field: "ink", width: 635, height: 108, src: "/kindness/partners/opening-deck/web-directions.webp", url: "https://webdirections.org/" },
     { name: "MLAI", role: "co-organiser", slot: 12, field: "cream", width: 741, height: 257, src: "/kindness/partners/mlai.png", url: "https://mlai.au/" },
+    { name: "Macquarie AI & Data Science Society", role: "university partner", slot: 13, field: "cream", caption: true, captionLabel: "MQAIS", width: 179, height: 179, src: "/kindness/partners/opening-deck/mqais.webp", url: "https://webdirections.org/ai-engineer/hack-day/partners/" },
+    { name: "SoftSoc USYD", role: "university partner", slot: 14, field: "cream", caption: true, width: 269, height: 269, src: "/kindness/partners/opening-deck/softsoc-usyd.webp", url: "https://softsoc.org/" },
   ] as Array<
     KindnessLogo & {
       role: string;

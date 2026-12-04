@@ -881,6 +881,10 @@
   --rk-patch-pad: .8cqw 1.2cqw;
 }
 
+.rk-patch--partner.rk-patch--ink {
+  --rk-patch-ink: var(--rk-cream);
+}
+
 .rk-patch--partner .rk-patch__logo {
   display: block;
   height: 7cqw;

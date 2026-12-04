@@ -26,3 +26,13 @@ Autohand has only surrounding blank margins trimmed. Tech Society was downsample
 
 UTS and UTS Tech Society are credited separately. John Allsopp has no verified
 standalone mark; thank him by name alongside AI Engineer Sydney instead.
+
+## Opening deck artwork
+
+The vest uses the 13 logo crops from the organiser-supplied Hacks of Kindness
+opening deck in `opening-deck/`, encoded as pixel-identical lossless WebP.
+These take precedence over the earlier candidate marks above. MLAI is retained
+from its press kit as the co-organiser, for 14 patches total. UTS Startups is
+credited as the University of Technology Sydney venue; UTS Tech Society and
+SoftSoc USYD are separate university partners. Each deck logo retains its
+original proportions and colours on a field chosen for contrast.
