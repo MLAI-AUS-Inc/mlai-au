@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "3 December 2026";
+const LAST_UPDATED = "4 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
@@ -213,6 +213,24 @@ const sections: LegalSection[] = [
       {
         "type": "p",
         "text": "Roo is an AI assistant. Messages directed to Roo, relevant conversation context, attachments you share with it, and account or community information needed to fulfil your request may be processed by MLAI’s assistant service and its configured AI providers. The Roo service supports Google (Gemini), OpenAI and Anthropic; the providers used depend on the enabled feature and service configuration. Slack is also involved when you use the Slack conversation with Roo. AI responses can be inaccurate. Do not send passwords, payment credentials, sensitive personal information or confidential information you are not authorised to share."
+      },
+      {
+        "type": "h3",
+        "text": "Connecting your own AI agent (ChatGPT Dot)"
+      },
+      {
+        "type": "p",
+        "text": "You can choose to connect your own ChatGPT Dot so you can message it in MLAI Chat. To do this you sign in to ChatGPT in a private window inside the MLAI Chat app. The app reads the ChatGPT sign-in session from that window and sends it once to MLAI, which passes it to a connector program (a bridge) that MLAI runs on its own private server. We do not see or store your ChatGPT password."
+      },
+      {
+        "type": "list",
+        "items": [
+          "The bridge stores your ChatGPT session tokens so your Dot can keep answering when your device is off. These tokens give access to your whole ChatGPT account, not only the Dot. They are kept only on the bridge server, are not backed up, and are never written to MLAI’s main database or logs.",
+          "The bridge uses the session only to send the messages you write to your Dot, receive its replies and approval questions, and keep the session signed in. It starts from the time you connect and does not import your earlier ChatGPT conversations.",
+          "Messages you send your Dot and its replies are processed by OpenAI under OpenAI’s own terms and privacy policy, and stored by MLAI like other Chat messages so they appear in your conversation. Only you can use your Dot; when other members mention it, MLAI sends a fixed reply and does not send their message to OpenAI.",
+          "Choosing Sign out of ChatGPT, removing the Dot, or our checks finding the connection inactive deletes the session from the bridge. This does not sign you out at ChatGPT itself: to end the session there too, use ChatGPT’s settings to sign out of all devices.",
+          "Access to the bridge server is limited to authorised MLAI staff. The bridge is open-source software from Beeper, run by MLAI; it is not made or endorsed by OpenAI, and changes at ChatGPT may interrupt it."
+        ]
       },
       {
         "type": "h3",
@@ -496,6 +514,7 @@ const sections: LegalSection[] = [
       },
       { type: "p", text: "OAuth tokens are retained while the relevant connection is active." },
       { type: "p", text: "If you disconnect or revoke access, we delete or invalidate stored OAuth tokens within a reasonable time." },
+      { type: "p", text: "ChatGPT session credentials for a connected ChatGPT Dot are kept only on MLAI’s bridge server while the connection is active and are not backed up. We delete them when you sign out of ChatGPT in MLAI Chat, when your Dot is removed or when the feature is withdrawn. Any copy at OpenAI is governed by OpenAI’s own policies." },
       { type: "p", text: "Gmail artifacts and Google source context are retained only while needed for the user-facing workflow, support, security, troubleshooting, legal compliance or your account history, unless you request deletion or law permits or requires longer retention." },
       { type: "p", text: "Generated outputs such as drafts, summaries, reports, marketing content and final updates may be retained while your account, project or product history remains active or until deleted or requested for deletion." },
       { type: "p", text: "Event, workshop, volunteer, sponsor, grant, project, licence and payment records may be retained for operational, accounting, legal, tax, grant reporting, insurance and governance purposes." },
