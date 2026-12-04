@@ -1,5 +1,6 @@
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/kindness.app.pitch";
+import { JudgingCriteria } from "~/components/kindness-app/judging-criteria";
 import { PortalHero, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
 import { BackendError, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
 import { getCurrentTeam, getMyPitch, type KindnessPitch } from "~/lib/kindness-app/teams.server";
@@ -114,6 +115,7 @@ export default function KindnessAppPitch() {
           </ul>
         </section>
       )}
+      <JudgingCriteria />
     </>
   );
 }

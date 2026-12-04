@@ -1,3 +1,4 @@
+import { JudgingCriteria } from "~/components/kindness-app/judging-criteria";
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/kindness.app._index";
 import { PortalHero, ResourceCard, kindnessAppMeta, kindnessHeaders, releaseFormat } from "~/components/kindness-app/ui";
@@ -102,6 +103,8 @@ export default function KindnessAppHome() {
         </p>
         <Link className="ka-link" to="/kindness/app/pitch">{pitch ? "Get your Zoom link" : "Go to your pitch"}</Link>
       </section>
+
+      <JudgingCriteria />
 
       {team ? <section className="ka-card"><p className="ka-eyebrow">Team resources</p><h2>Your builder credits</h2><p>Partner offers and setup instructions for your team.</p><Link className="ka-link" to="/kindness/app/credits">View builder credits</Link></section> : null}
 

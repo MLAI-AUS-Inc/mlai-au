@@ -280,3 +280,17 @@ test('a judge with a private link scores without signing in; an old link stops w
   expect(junk?.status()).toBe(404);
   await judge.close();
 });
+
+test('every participant sees the judging criteria on Home and Pitch', async ({ page, context }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'bob', url: origin }]);
+  for (const path of ['/kindness/app', '/kindness/app/pitch']) {
+    await page.goto(path);
+    const card = page.getByRole('region', { name: "How you're judged" });
+    await expect(card).toBeVisible();
+    await expect(card.getByRole('row')).toHaveCount(8);
+    await expect(card.getByRole('row', { name: /Usefulness/ })).toContainText('10');
+    await expect(card.getByRole('row', { name: /Total/ })).toContainText('50');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  await page.getByRole('region', { name: "How you're judged" }).screenshot({ path: `.local/criteria-${info.project.name}.png` });
+});

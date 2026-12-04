@@ -479,3 +479,24 @@
 .ka-new-link input { font-family: ui-monospace, monospace; font-size: 14px; }
 .ka-judge details { margin-top: 8px; }
 .ka-judge details summary { cursor: pointer; font-weight: 700; }
+
+/* Judging criteria for participants */
+.ka-criteria-scroll { overflow-x: auto; max-width: 100%; }
+.ka-criteria-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.ka-criteria-table th, .ka-criteria-table td { padding: 10px 12px; border-top: 1px solid #d3e2f1; text-align: left; vertical-align: top; }
+.ka-criteria-table thead th { background: #eaf4ff; color: #19243b; border-top: 0; }
+.ka-criteria-table tbody th { white-space: nowrap; }
+.ka-criteria-table td:last-child, .ka-criteria-table th:last-child { text-align: right; white-space: nowrap; }
+.ka-criteria-table tfoot th, .ka-criteria-table tfoot td { font-weight: 700; border-top: 2px solid #7da4c7; }
+@media (max-width: 560px) {
+  /* Stack each criterion: name and points on one line, what judges look for underneath. */
+  .ka-criteria-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ka-criteria-table, .ka-criteria-table tbody, .ka-criteria-table tfoot { display: block; }
+  .ka-criteria-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding: 10px 0; border-top: 1px solid #d3e2f1; }
+  .ka-criteria-table th, .ka-criteria-table td { padding: 0; border-top: 0; }
+  .ka-criteria-table tbody td:nth-of-type(1) { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
+  .ka-criteria-table tbody td:last-child::after, .ka-criteria-table tfoot td:last-child::after { content: " points"; }
+  .ka-criteria-table tfoot tr { border-top: 2px solid #7da4c7; }
+  .ka-criteria-table tfoot th, .ka-criteria-table tfoot td { border-top: 0; }
+  .ka-criteria-table tfoot td:empty { display: none; }
+}
