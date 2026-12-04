@@ -9,7 +9,7 @@ export const JUDGING_CRITERIA = [
   { label: "Viability", look: "Is it scalable, cost-effective and easy to adopt?", points: 10 },
   { label: "Technical", look: "What has been built, and is the technical vision feasible?", points: 10 },
   { label: "Business", look: "Could it be implemented and attract support or funding?", points: 10 },
-  { label: "Sustainability", look: "Will it reduce long-term environmental impact and endure?", points: 5 },
+  { label: "Sustainability", look: "Will it create lasting environmental or social impact, and will it endure?", points: 5 },
 ] as const;
 
 export const JUDGING_TOTAL = JUDGING_CRITERIA.reduce((sum, c) => sum + c.points, 0);
