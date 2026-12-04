@@ -98,7 +98,7 @@ export default function KindnessAppHome() {
         <h2 id="pitch-status">{pitch ? releaseFormat.format(new Date(pitch.at)) : "Released on Saturday"}</h2>
         <p>
           {pitch
-            ? `${pitch.room} on Zoom. Join 5 minutes early.`
+            ? `${pitch.room} on Zoom. Join 5 minutes early, then choose ${pitch.room} under Breakout Rooms.`
             : "Every team pitches live on Zoom on Saturday, in a random order. Your room and time appear here when they're published."}
         </p>
         <Link className="ka-link" to="/kindness/app/pitch">{pitch ? "Get your Zoom link" : "Go to your pitch"}</Link>

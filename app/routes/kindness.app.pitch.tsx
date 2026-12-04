@@ -109,7 +109,10 @@ export default function KindnessAppPitch() {
             </a>
           </p>
           <ul className="ka-pitch-tips">
-            <li>Join 5 minutes early and wait in the waiting room until you're let in.</li>
+            <li>
+              Join 5 minutes early. In Zoom, click <strong>Breakout Rooms</strong> and choose <strong>{view.roomName}</strong>,
+              then wait there until the judges call you.
+            </li>
             {view.minutes ? <li>Your slot is {view.minutes} minutes, including questions.</li> : null}
             <li>Have your demo open and your screen share ready.</li>
           </ul>
