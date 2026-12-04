@@ -85,36 +85,36 @@ function form(entries: Record<string, string>) {
   return data;
 }
 
-test("room rows: blank rows skipped, ids kept, half-filled rows refused", () => {
+test("room rows: links only, named by location in order, ids kept", () => {
   expect(
     parseRoomRows(
       form({
-        room_id_0: "7",
-        room_name_0: " Room 1 ",
-        room_url_0: "https://zoom.us/j/1",
-        room_location_0: "melbourne",
-        room_location_2: "virtual",
-        room_name_2: "Room 2",
-        room_url_2: "https://us02web.zoom.us/j/2?pwd=x",
+        room_id_sydney_0: "7",
+        room_url_sydney_0: " https://zoom.us/j/1 ",
+        room_url_sydney_2: "https://zoom.us/j/3",
+        room_url_melbourne_0: "https://us02web.zoom.us/j/2?pwd=x",
+        room_id_virtual_1: "9",
+        room_url_virtual_1: "https://zoom.us/j/4",
       }),
     ),
   ).toEqual({
     rooms: [
-      { id: 7, name: "Room 1", url: "https://zoom.us/j/1", location: "melbourne" },
-      { name: "Room 2", url: "https://us02web.zoom.us/j/2?pwd=x", location: "virtual" },
+      { id: 7, name: "SYD 1", url: "https://zoom.us/j/1", location: "sydney" },
+      { name: "SYD 2", url: "https://zoom.us/j/3", location: "sydney" },
+      { name: "MEL 1", url: "https://us02web.zoom.us/j/2?pwd=x", location: "melbourne" },
+      { id: 9, name: "VRT 1", url: "https://zoom.us/j/4", location: "virtual" },
     ],
   });
-  expect(parseRoomRows(form({}))).toEqual({ error: "Add at least one room." });
-  expect(parseRoomRows(form({ room_url_0: "https://zoom.us/j/1" }))).toEqual({ error: "Give room 1 a name." });
-  expect(parseRoomRows(form({ room_name_0: "Room 1", room_url_0: "https://zoom.us/j/1", room_location_0: "perth" }))).toEqual({
-    error: "Choose Sydney, Melbourne or Virtual for room 1.",
+  expect(parseRoomRows(form({}))).toEqual({ error: "Add at least one Zoom link." });
+  expect(parseRoomRows(form({ room_id_sydney_0: "7" }))).toEqual({ error: "Add at least one Zoom link." });
+  expect(parseRoomRows(form({ room_url_melbourne_0: "https://zoom.us/j/1", room_url_melbourne_1: "zoom.us/j/1" }))).toEqual({
+    error: "MEL 2 needs a full Zoom link starting with https://",
   });
-  expect(parseRoomRows(form({ room_name_0: "Room 1", room_url_0: "https://zoom.us/j/1" }))).toEqual({
-    error: "Choose Sydney, Melbourne or Virtual for room 1.",
-  });
-  expect(parseRoomRows(form({ room_name_0: "Room 1", room_url_0: "zoom.us/j/1" }))).toEqual({
-    error: "Room 1 needs a full Zoom link starting with https://",
-  });
+  const tooMany: Record<string, string> = {};
+  for (const location of ["sydney", "melbourne", "virtual"]) {
+    for (let i = 0; i < 5; i++) tooMany[`room_url_${location}_${i}`] = `https://zoom.us/j/${location}${i}`;
+  }
+  expect(parseRoomRows(form(tooMany))).toEqual({ error: "Up to 12 rooms in total." });
 });
 
 test("meeting links must be https without credentials", () => {

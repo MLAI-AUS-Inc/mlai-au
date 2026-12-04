@@ -75,26 +75,37 @@ export function isMeetingLink(value: string): boolean {
   }
 }
 
+/** Short room codes: rooms are named automatically, e.g. "SYD 1", "VRT 2". */
+export const ROOM_PREFIX: Record<KindnessLocation, string> = { sydney: "SYD", melbourne: "MEL", virtual: "VRT" };
+export const MAX_ROOMS_PER_LOCATION = 6;
+
+export function roomName(location: KindnessLocation, n: number): string {
+  return `${ROOM_PREFIX[location]} ${n}`;
+}
+
 /**
- * Rows from the rooms form (room_id_N, room_name_N, room_url_N). Fully blank
- * rows are skipped; a half-filled row is an error.
+ * Rows from the rooms form: room_url_<location>_<i> (and room_id_<location>_<i>
+ * for a saved room). Organisers only paste links; blank boxes are skipped and
+ * each location's rooms are numbered 1..n in order.
  */
 export type RoomRow = { id?: number; name: string; url: string; location: string };
 
 export function parseRoomRows(form: FormData): { rooms: RoomRow[] } | { error: string } {
   const rooms: RoomRow[] = [];
-  for (let index = 0; index < MAX_PITCH_ROOMS; index++) {
-    const name = String(form.get(`room_name_${index}`) || "").trim();
-    const url = String(form.get(`room_url_${index}`) || "").trim();
-    if (!name && !url) continue;
-    if (!name) return { error: `Give room ${index + 1} a name.` };
-    if (!isMeetingLink(url)) return { error: `Room ${index + 1} needs a full Zoom link starting with https://` };
-    const location = String(form.get(`room_location_${index}`) || "");
-    if (!isLocation(location)) return { error: `Choose Sydney, Melbourne or Virtual for room ${index + 1}.` };
-    const id = Number(form.get(`room_id_${index}`));
-    const row = { name: name.slice(0, 80), url, location };
-    rooms.push(Number.isInteger(id) && id > 0 ? { id, ...row } : row);
+  for (const { value: location } of LOCATIONS) {
+    let n = 0;
+    for (let index = 0; index < MAX_ROOMS_PER_LOCATION; index++) {
+      const url = String(form.get(`room_url_${location}_${index}`) || "").trim();
+      if (!url) continue;
+      n += 1;
+      const name = roomName(location, n);
+      if (!isMeetingLink(url)) return { error: `${name} needs a full Zoom link starting with https://` };
+      const id = Number(form.get(`room_id_${location}_${index}`));
+      const row = { name, url, location };
+      rooms.push(Number.isInteger(id) && id > 0 ? { id, ...row } : row);
+    }
   }
-  if (!rooms.length) return { error: "Add at least one room." };
+  if (!rooms.length) return { error: "Add at least one Zoom link." };
+  if (rooms.length > MAX_PITCH_ROOMS) return { error: `Up to ${MAX_PITCH_ROOMS} rooms in total.` };
   return { rooms };
 }

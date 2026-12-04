@@ -7,7 +7,8 @@ import { BackendError, backendMessage, responseHeaders } from "~/lib/kindness-ap
 import { requireStaff } from "~/lib/kindness-app/staff.server";
 import {
   LOCATIONS,
-  MAX_PITCH_ROOMS,
+  MAX_ROOMS_PER_LOCATION,
+  ROOM_PREFIX,
   isLocation,
   isoToSydneyLocal,
   locationLabel,
@@ -137,42 +138,41 @@ export async function action({ request }: Route.ActionArgs) {
 
 function RoomsForm({ rooms }: { rooms: KindnessPitchSchedule["rooms"] }) {
   const busy = useNavigation().state !== "idle";
-  const rows = Math.min(MAX_PITCH_ROOMS, Math.max(rooms.length + 2, 3));
   return (
-    <Form method="post" className="ka-form" key={rooms.map(room => room.id).join("-")}>
+    <Form method="post" className="ka-form" key={rooms.map(room => `${room.id}:${room.url}`).join("-")}>
       <h3>Zoom rooms</h3>
       <p className="ka-hint">
-        One row per room. Each room is for Sydney, Melbourne or Virtual teams, and you need at least one room for every
-        location that has teams. A team's location is where most of its members are (ties go to Virtual). Leave a row
-        blank to skip it. Removing a room clears its teams' slots.
+        Paste a Zoom link for each room. Rooms are named automatically (SYD 1, MEL 1, VRT 1…). Leave a box empty to
+        skip it; clearing a saved link removes that room and its teams lose their slots. A team's location is where
+        most of its members are (ties go to Virtual).
       </p>
-      {Array.from({ length: rows }, (_, index) => {
-        const room = rooms[index];
+      {LOCATIONS.map(({ value: location, label }) => {
+        const saved = rooms.filter(room => room.location === location);
+        const rows = Math.min(MAX_ROOMS_PER_LOCATION, saved.length + 2);
         return (
-          <div key={index} className="ka-room-row">
-            {room ? <input type="hidden" name={`room_id_${index}`} value={room.id} /> : null}
-            <label className="ka-field">
-              Room name
-              <input type="text" name={`room_name_${index}`} defaultValue={room?.name ?? ""} placeholder={`Room ${index + 1}`} maxLength={80} autoComplete="off" />
-            </label>
-            <label className="ka-field">
-              Zoom link
-              <input type="url" name={`room_url_${index}`} defaultValue={room?.url ?? ""} placeholder="https://zoom.us/j/..." autoComplete="off" />
-            </label>
-            <label className="ka-field">
-              For teams in
-              <select name={`room_location_${index}`} defaultValue={room?.location ?? ""}>
-                <option value="" disabled>
-                  Choose
-                </option>
-                {LOCATIONS.map(option => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <fieldset key={location} className="ka-room-group">
+            <legend>
+              {label} ({ROOM_PREFIX[location]})
+            </legend>
+            {Array.from({ length: rows }, (_, index) => {
+              const room = saved[index];
+              return (
+                <div key={index} className="ka-room-row ka-room-row--link">
+                  {room ? <input type="hidden" name={`room_id_${location}_${index}`} value={room.id} /> : null}
+                  <label className="ka-field">
+                    <span className="ka-room-code">{room ? room.name : `${ROOM_PREFIX[location]} (new)`}</span>
+                    <input
+                      type="url"
+                      name={`room_url_${location}_${index}`}
+                      defaultValue={room?.url ?? ""}
+                      placeholder="https://zoom.us/j/..."
+                      autoComplete="off"
+                    />
+                  </label>
+                </div>
+              );
+            })}
+          </fieldset>
         );
       })}
       <Button value="save_rooms" disabled={busy}>Save rooms</Button>
