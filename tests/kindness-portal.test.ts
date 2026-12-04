@@ -46,6 +46,16 @@ test("separate released brief/video rows group by challenge; future sibling stay
   expect(releasedChallenges([brief, video])[0].links).toHaveLength(2);
   expect(releasedChallenges([brief, { ...video, release_at: "2099-01-01" }])[0].links).toHaveLength(1);
 });
+test("SafeTrase brief and video share one card with the SafeTrase logo", () => {
+  const brief = { ...example, title: "SafeTrase Wellbeing: brief", release_at: null, body: "" };
+  const video = { ...brief, id: 2, title: "SafeTrase Wellbeing: video", url: "https://www.youtube.com/watch?v=abcdefghijk" };
+  const [card, ...rest] = releasedChallenges([brief, video]);
+  expect(rest).toHaveLength(0);
+  expect(card.title).toBe("SafeTrase Wellbeing");
+  expect(card.logo).toBe("safetrase");
+  expect(card.art).toBeNull();
+  expect(card.links.map(link => link.kind)).toEqual(["brief", "video"]);
+});
 test("unsafe links and URL credentials are refused", () => {
   expect(resourceLinks({ ...example, url: "javascript:alert(1)", body: "https://user:pass@example.invalid/private" })).toEqual([]);
 });
