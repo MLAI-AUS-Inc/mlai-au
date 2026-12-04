@@ -127,7 +127,7 @@ export default function KindnessAppBriefs() {
             {item.notes.map((note, i) => <p className="ka-body" key={i}>{note}</p>)}
             <div className="ka-resource-grid">{item.links.map(link => <section className="ka-resource" key={link.href}>
               <h3>{link.kind === "video" ? "Watch the video" : link.kind === "brief" ? "Read the brief" : "Challenge resource"}</h3>
-              {link.embedUrl ? <div className="ka-video"><iframe src={link.embedUrl} title={`${item.title} video`} loading="lazy" referrerPolicy="no-referrer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div> : null}
+              {link.embedUrl ? <div className="ka-video"><iframe src={link.embedUrl} title={`${item.title} video`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div> : null}
               <a className="ka-link" href={link.href} target="_blank" rel="noreferrer noopener">{link.label}<span className="rk-sr"> for {item.title} (opens in a new tab)</span></a>
             </section>)}</div>
             {!item.links.length ? <p>Links will appear when the organiser adds them.</p> : null}
