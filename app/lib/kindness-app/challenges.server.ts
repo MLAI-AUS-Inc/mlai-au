@@ -15,6 +15,8 @@ const artwork = [
   { match: /^Pausentry$/i, art: "scam", logo: "pausentry", label: "Pausentry" },
   { match: /^Rural Healthcare$/i, art: "rural", logo: null, label: "" },
   { match: /^Stone & Chalk$/i, art: "onboarding", logo: "stone-and-chalk", label: "Stone & Chalk" },
+  // "SafeTrase Wellbeing" and any other SafeTrase brief title. Logo only, no illustration yet.
+  { match: /^SafeTrase\b/i, art: null, logo: "safetrase", label: "SafeTrase" },
 ];
 export function releasedChallenges(resources: KindnessResource[], now = Date.now()) {
   const groups = new Map<string, { id: number; title: string; summary: string; art: string | null; logo: string | null; logoLabel: string; links: { href: string; label: string; kind: string; embedUrl: string | null }[]; notes: string[] }>();
