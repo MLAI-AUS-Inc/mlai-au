@@ -7,8 +7,8 @@ import { BackendError, backendMessage, responseHeaders } from "~/lib/kindness-ap
 import { requireStaff } from "~/lib/kindness-app/staff.server";
 import {
   LOCATIONS,
-  MAX_ROOMS_PER_LOCATION,
-  ROOM_PREFIX,
+  MAX_PITCH_ROOMS,
+  roomName,
   isLocation,
   isoToSydneyLocal,
   locationLabel,
@@ -142,37 +142,20 @@ function RoomsForm({ rooms }: { rooms: KindnessPitchSchedule["rooms"] }) {
     <Form method="post" className="ka-form" key={rooms.map(room => `${room.id}:${room.url}`).join("-")}>
       <h3>Zoom rooms</h3>
       <p className="ka-hint">
-        Paste a Zoom link for each room. Rooms are named automatically (SYD 1, MEL 1, VRT 1…). Leave a box empty to
-        skip it; clearing a saved link removes that room and its teams lose their slots. A team's location is where
-        most of its members are (ties go to Virtual).
+        Paste one Zoom link per room, up to {MAX_PITCH_ROOMS}. Rooms are named automatically in order (Room A, Room B,
+        Room C…), so paste them in the same order as your Zoom meetings. Any team can pitch in any room. Leave a box
+        empty to skip it; clearing a saved link removes that room and its teams lose their slots.
       </p>
-      {LOCATIONS.map(({ value: location, label }) => {
-        const saved = rooms.filter(room => room.location === location);
-        const rows = Math.min(MAX_ROOMS_PER_LOCATION, saved.length + 2);
+      {Array.from({ length: MAX_PITCH_ROOMS }, (_, index) => {
+        const room = rooms[index];
         return (
-          <fieldset key={location} className="ka-room-group">
-            <legend>
-              {label} ({ROOM_PREFIX[location]})
-            </legend>
-            {Array.from({ length: rows }, (_, index) => {
-              const room = saved[index];
-              return (
-                <div key={index} className="ka-room-row ka-room-row--link">
-                  {room ? <input type="hidden" name={`room_id_${location}_${index}`} value={room.id} /> : null}
-                  <label className="ka-field">
-                    <span className="ka-room-code">{room ? room.name : `${ROOM_PREFIX[location]} (new)`}</span>
-                    <input
-                      type="url"
-                      name={`room_url_${location}_${index}`}
-                      defaultValue={room?.url ?? ""}
-                      placeholder="https://zoom.us/j/..."
-                      autoComplete="off"
-                    />
-                  </label>
-                </div>
-              );
-            })}
-          </fieldset>
+          <div key={index} className="ka-room-row ka-room-row--link">
+            {room ? <input type="hidden" name={`room_id_${index}`} value={room.id} /> : null}
+            <label className="ka-field">
+              <span className="ka-room-code">{room ? room.name : roomName(index + 1)}</span>
+              <input type="url" name={`room_url_${index}`} defaultValue={room?.url ?? ""} placeholder="https://zoom.us/j/..." autoComplete="off" />
+            </label>
+          </div>
         );
       })}
       <Button value="save_rooms" disabled={busy}>Save rooms</Button>
@@ -224,7 +207,7 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
       <Form method="post" className="ka-form">
         <h3>Shuffle and assign</h3>
         <p className="ka-hint">
-          Puts every team in a random order and spreads them across the rooms for their location. Rooms run at the same
+          Puts every team in a random order and spreads them evenly across all the rooms. Rooms run at the same
           time. This hides the schedule from teams until you publish again.
         </p>
         <input type="hidden" name="has_schedule" value={scheduled.length ? "yes" : "no"} />
@@ -254,7 +237,7 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
             <h3>
               {room.name}{" "}
               <small>
-                ({locationLabel(room.location)} · {teams.length}{" "}
+                ({teams.length}{" "}
                 {teams.length === 1 ? "team" : "teams"})
               </small>
             </h3>
