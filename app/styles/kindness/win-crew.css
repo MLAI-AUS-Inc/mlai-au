@@ -875,6 +875,35 @@
   cursor: pointer;
 }
 
+/* Keep the full sponsor roster readable on the mobile-size vest. */
+.rk-patch--partner {
+  min-height: 9cqw;
+  --rk-patch-pad: .8cqw 1.2cqw;
+}
+
+.rk-patch--partner .rk-patch__logo {
+  display: block;
+  height: 7cqw;
+  object-fit: contain;
+}
+
+.rk-patch--captioned .rk-patch__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqw;
+}
+
+.rk-patch--captioned .rk-patch__logo {
+  flex: 0 0 6.5cqw;
+  width: 6.5cqw;
+}
+
+.rk-patch--captioned .rk-patch__caption {
+  margin-top: 0;
+  color: inherit;
+}
+
 .rk-patch__name {
   display: block;
   font-family: var(--rk-display);

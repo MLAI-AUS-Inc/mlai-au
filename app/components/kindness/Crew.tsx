@@ -24,25 +24,27 @@ const SLOTS: ReadonlyArray<{
   bare?: boolean;
   pinned?: boolean;
 }> = [
-  { n: 5, x: 31, y: 33, w: 28, r: 4, field: "ink-2" },
-  { n: 6, x: 65, y: 33, w: 29, r: 5, field: "cream" },
-  { n: 7, x: 50, y: 83, w: 19, r: -6, field: "blue", pinned: true },
-  { n: 8, x: 33, y: 67, w: 24, r: 6, field: "teal" },
-  { n: 9, x: 70, y: 49, w: 22, r: 8, field: "ink", bare: true },
-  { n: 10, x: 34, y: 48, w: 27, r: -4, field: "purple", pinned: true },
-  { n: 11, x: 69, y: 89, w: 27, r: -10, field: "yellow", pill: true },
-  { n: 12, x: 37, y: 89, w: 37, r: 3, field: "ink", pill: true },
-  { n: 13, x: 69, y: 69, w: 24, r: 8, field: "cream-2", pinned: true },
-  { n: 14, x: 34, y: 62, w: 29, r: -3, field: "blue" },
-  { n: 15, x: 67, y: 61, w: 32, r: 4, field: "ink-2" },
+  { n: 5, x: 32, y: 30, w: 27, r: -4, field: "cream" },
+  { n: 6, x: 68, y: 31, w: 28, r: 4, field: "ink" },
+  { n: 7, x: 31, y: 40, w: 24, r: -5, field: "cream" },
+  { n: 8, x: 67, y: 40, w: 25, r: 5, field: "cream" },
+  { n: 9, x: 32, y: 50, w: 26, r: -4, field: "cream" },
+  { n: 10, x: 68, y: 50, w: 27, r: 3, field: "cream" },
+  { n: 11, x: 32, y: 60, w: 26, r: 4, field: "cream" },
+  { n: 12, x: 69, y: 60, w: 27, r: -4, field: "cream" },
+  { n: 13, x: 32, y: 70, w: 30, r: -4, field: "cream" },
+  { n: 14, x: 68, y: 70, w: 25, r: 4, field: "cream" },
+  { n: 15, x: 32, y: 80, w: 29, r: -3, field: "cream", pinned: true },
+  { n: 16, x: 68, y: 80, w: 25, r: 4, field: "cream", pinned: true },
+  { n: 17, x: 50, y: 90, w: 26, r: -3, field: "cream" },
 ];
 
 /** The four decorative patches that are always on the vest: sheet cells 0 to 3. */
 const DECOS = [
   { n: 1, x: 25, y: 19.5, w: 12, r: -12 },
   { n: 2, x: 76, y: 19.5, w: 11, r: 14 },
-  { n: 3, x: 56, y: 47, w: 11, r: 9 },
-  { n: 4, x: 52, y: 63, w: 9, r: -7 },
+  { n: 3, x: 50, y: 48, w: 7, r: 9 },
+  { n: 4, x: 50, y: 65, w: 7, r: -7 },
 ];
 
 function opensTab(href: string) {
@@ -91,7 +93,7 @@ function CommunityPatch({ community, slot }: { community: Community; slot: (type
       src={community.src}
       width={community.width}
       height={community.height}
-      alt={community.caption ? "" : community.name}
+      alt={community.caption && !community.captionLabel ? "" : community.name}
       loading="lazy"
       decoding="async"
     />
@@ -102,7 +104,7 @@ function CommunityPatch({ community, slot }: { community: Community; slot: (type
   const external = url ? opensTab(url) : false;
   const labelledLogo = <>
     {logo}
-    {community.caption ? <span className="rk-patch__caption">{community.name}</span> : null}
+    {community.caption ? <span className="rk-patch__caption" aria-hidden={community.captionLabel ? true : undefined}>{community.captionLabel ?? community.name}</span> : null}
     <Sr> — {community.role}</Sr>
   </>;
   let content: ReactNode = labelledLogo;
@@ -117,7 +119,8 @@ function CommunityPatch({ community, slot }: { community: Community; slot: (type
   return (
     <li
       className={cx(
-        "rk-patch",
+        "rk-patch rk-patch--partner",
+        community.caption && "rk-patch--captioned",
         !bare && `rk-patch--${field}`,
         shape && `rk-patch--${shape}`,
         community.mono && "rk-patch--mono",

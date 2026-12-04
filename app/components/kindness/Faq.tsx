@@ -2,7 +2,7 @@
 // question mark, the wall of pinned question cards and the "ask a human" strip
 // with Cocky. Server-rendered, no client state.
 // Spec: 06-faq-why.md. Styles: app/styles/kindness/faq-why.css.
-import { faq, sections } from "~/data/kindness";
+import { facts, faq, sections } from "~/data/kindness";
 import { HopHeading, ShoutEyebrow, type Style } from "./ui";
 
 /**
@@ -78,6 +78,17 @@ function AskStrip({ email }: { email: string }) {
   );
 }
 
+/** Keep confirmed contact and registration destinations usable in FAQ copy. */
+function Answer({ text }: { text: string }) {
+  return text.split(/(yana@mlai\.au|Luma)/g).map((part, i) => {
+    if (part === "yana@mlai.au") return <a key={i} href="mailto:yana@mlai.au">{part}</a>;
+    if (part === "Luma" && facts.luma.both) {
+      return <a key={i} href={facts.luma.both} target="_blank" rel="noopener noreferrer">{part}<span className="rk-sr"> (opens in a new tab)</span></a>;
+    }
+    return part;
+  });
+}
+
 export default function Faq() {
   if (!sections.faq.show) return null;
   const titleId = `${sections.faq.id}-title`;
@@ -117,7 +128,7 @@ export default function Faq() {
                   <span className="rk-qa__mark" aria-hidden="true" />
                 </span>
               </summary>
-              <p className="rk-qa__a">{answer}</p>
+              <p className="rk-qa__a"><Answer text={answer} /></p>
             </details>
           );
         })}

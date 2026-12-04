@@ -16,3 +16,6 @@ LUMA_API_KEY=
 # (served at https://mlai.au/<key>.txt). Set in the build env; leave blank to
 # skip IndexNow submission.
 INDEXNOW_KEY=
+
+# New public founder entry; enable after destination parity/continuation acceptance.
+VITE_MY_STARTUP_MEMBER_ENTRY_ENABLED=false

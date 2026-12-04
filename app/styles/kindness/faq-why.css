@@ -217,6 +217,17 @@
   line-height: 1.6;
 }
 
+.rk-qa__a a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.rk-qa__a a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* Keyboard focus picks the card up like hover, with the ink ring round the whole card. */
 .rk-faq .rk-qa:has(.rk-qa__q:focus-visible) {
   rotate: 0deg;

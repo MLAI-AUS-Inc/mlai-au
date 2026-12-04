@@ -6,6 +6,7 @@ import {
   MegaphoneIcon,
 } from "@heroicons/react/24/outline";
 import { Link, redirect } from "react-router";
+import { founderMemberEntryEnabled, memberJoinUrl } from "~/lib/member-entry";
 
 import type { Route } from "./+types/founder-tools-start";
 
@@ -66,6 +67,7 @@ const PRODUCTS = [
 ];
 
 export default function FounderToolsStart() {
+  const memberEntry = founderMemberEntryEnabled();
   return (
     <main className="min-h-screen bg-[var(--brutalist-beige)] px-4 py-10 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-6xl">
@@ -81,6 +83,13 @@ export default function FounderToolsStart() {
             consistent investor updates and create marketing from approved evidence.
             Open your workspace in MLAI Chat.
           </p>
+          {memberEntry && (
+            <div className="mt-8 rounded-2xl border border-white/20 bg-white/5 p-6">
+              <h2 className="text-2xl font-bold">Your founder workspace, inside MLAI</h2>
+              <p className="mt-3 max-w-2xl leading-7 text-gray-300">Sign in or join the community, then continue to My startup in MLAI Chat.</p>
+              <a href={memberJoinUrl("startup")} className="mt-5 inline-flex min-h-12 items-center rounded-full bg-[#00ffd7] px-6 py-3 font-bold text-gray-950">Continue in My startup →</a>
+            </div>
+          )}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               to="https://chat.mlai.au/my-startup"

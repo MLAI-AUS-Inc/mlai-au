@@ -125,7 +125,7 @@ export function ChipLink({
   href: string;
   children: ReactNode;
   arrow?: string;
-  variant?: "quiet" | "outline";
+  variant?: "quiet" | "outline" | "enter";
   /** Resting tilt in degrees, between -2.5 and 2.5. */
   rot?: number;
   cta?: string;

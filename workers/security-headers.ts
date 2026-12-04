@@ -64,7 +64,7 @@ const CSP_REPORT_ONLY = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.loom.com https://docs.google.com",
-  "connect-src 'self' https://api.mlai.au https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://connect.facebook.net",
+  "connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com https://api.mlai.au https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://connect.facebook.net",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",

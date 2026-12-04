@@ -13,3 +13,16 @@ Source assets checked on 19 November 2026. Marks keep their original colours and
 | techsoc.png | [UTS Tech Society](https://www.utstechsoc.club/assets/techsocLogo-B3iNtB9Z.png) |
 
 Autohand has only surrounding blank margins trimmed. Tech Society was downsampled to 256px for the small patch display. The UTS university SVG is unchanged from its official source. The original jacket and decorative artwork are unchanged. Partner names and roles are maintained in `app/data/kindness.ts`.
+
+## December update
+
+| Asset | Official source |
+| --- | --- |
+| prune.svg, autohand.svg, web-directions.svg | [Web Directions' event site and partner credits](https://webdirections.org/ai-engineer/hack-day/) |
+| open-build.png, mqais.webp | [Web Directions' university partner credits](https://webdirections.org/ai-engineer/hack-day/partners/) and linked partner profiles |
+| exa.svg, exa-white.svg | Current blue and white wordmarks from [Exa’s brand kit](https://exa.ai/brand) |
+| mlai.png | [MLAI press kit](https://mlai.au/press-kit/) |
+| stone-and-chalk.svg | [Stone & Chalk’s website](https://www.stoneandchalk.com.au/) |
+
+UTS and UTS Tech Society are credited separately. John Allsopp has no verified
+standalone mark; thank him by name alongside AI Engineer Sydney instead.

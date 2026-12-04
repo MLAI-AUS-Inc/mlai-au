@@ -1273,3 +1273,107 @@
     text-align: left;
   }
 }
+
+/* Attendee tracks, within the existing weekend section. */
+.rk-schedule {
+  margin-top: 44px;
+  scroll-margin-top: 80px;
+  color: var(--rk-ink);
+}
+
+.rk-schedule h3 {
+  font-family: var(--rk-display);
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.15;
+}
+
+.rk-schedule__note {
+  max-width: 70ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.rk-schedule__tracks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.rk-schedule__track {
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 28px);
+  border: 2px solid var(--rk-quest-border, var(--rk-ink));
+  border-radius: 12px;
+  background: var(--rk-quest-card, var(--rk-cream));
+  box-shadow: 5px 5px 0 var(--rk-quest-shadow, var(--rk-ink));
+}
+
+.rk-schedule h4 {
+  margin: 0 0 18px;
+  font-family: var(--rk-display);
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.rk-schedule__day dl {
+  margin: 0;
+}
+
+.rk-schedule__entry {
+  display: grid;
+  gap: 4px;
+  padding-block: 12px;
+  border-top: 1px solid var(--rk-quest-border, var(--rk-ink));
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.rk-schedule__entry dt {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-schedule__entry time {
+  white-space: nowrap;
+}
+
+.rk-schedule__entry dd {
+  margin: 0;
+}
+
+@media (min-width: 1100px) {
+  .rk-schedule__tracks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.rk-schedule__track p,
+.rk-schedule__monday p {
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.rk-schedule__notice {
+  margin-top: 20px;
+  padding: 16px;
+  border-left: 5px solid var(--rk-ink);
+  background: var(--rk-quest-card, var(--rk-cream));
+  font-size: 18px;
+  line-height: 1.5;
+}
+.rk-schedule__day { margin-top: 24px; }
+.rk-schedule__day h5 { margin: 0 0 12px; font-size: 18px; line-height: 1.4; }
+.rk-schedule__bring { margin-top: 24px; }
+.rk-schedule__monday { margin-top: 32px; max-width: 80ch; }
+
+.rk-schedule__notice p + p { margin-top: 12px; }
+.rk-schedule__notice a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.rk-schedule__notice a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

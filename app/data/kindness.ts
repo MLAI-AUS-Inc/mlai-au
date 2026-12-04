@@ -29,11 +29,16 @@ export const facts = {
   /** ISO dates with the Melbourne and Sydney summer offset. */
   fridayDate: "2026-12-04",
   saturdayDate: "2026-12-05",
-  grandFinalDate: "2026-12-07",
-  /** Start time on Friday evening, as an ISO instant. Not confirmed yet. */
+  showcaseDate: "2026-12-07",
+  /** Optional countdown clock. Keep disabled on the statically published page. */
   fridayStartAt: null as string | null,
-  /** Venue lines. Not confirmed yet. */
-  venues: { sydney: null as string | null, melbourne: null as string | null },
+  /** Confirmed in-person onboarding kickoff, not the later challenge reveal. */
+  fridayKickoffAt: "2026-12-04T18:30:00+11:00",
+  /** Confirmed attendee venues. */
+  venues: {
+    sydney: "UTS Central (Building 2), Level 6, Room 150 (CB02.06.150), 61 Broadway, Ultimo NSW 2007",
+    melbourne: "Stone & Chalk (MLAI space), 121 King St, Melbourne VIC 3000",
+  },
   /** Luma registration pages. City-specific links are not confirmed. */
   luma: {
     sydney: null as string | null,
@@ -69,7 +74,7 @@ export const phase = {
 export const meta = {
   title: "Hacks of Kindness: build in one day for a for-purpose business",
   description:
-    "A free hackathon in Sydney and Melbourne, 4 to 5 December 2026. Use tech and AI to solve a real problem for a for-purpose business. Presented by Web Directions and MLAI.",
+    "A free hackathon: Friday 4 Dec in Sydney and Melbourne only, Saturday 5 Dec in Sydney, Melbourne and online. Build for a for-purpose business.",
   image: "https://mlai.au/kindness/social-card.jpg",
   imageAlt:
     "Hacks of Kindness: Roo the kangaroo in pixel sunglasses over a teal hand-lettered wordmark. Sydney and Melbourne, 4 to 5 December 2026. Free.",
@@ -125,6 +130,8 @@ export const chrome = {
   cornerButton: "FREE TICKET",
   /** Each top link: label, arrow glyph, resting tilt in degrees (Top links). */
   topLinks: {
+    /** Into the signed-in area: sign in, register a team, get the briefs. */
+    enter: { label: "ENTER THE HACKATHON", arrow: "→", rot: 1, href: "/kindness/app" },
     society: { label: "BRING YOUR SOCIETY", arrow: "↗", rot: -2, href: "#crew" },
     /** No destination yet, so this chip is not rendered. */
     problem: { label: "GOT A PROBLEM TO SOLVE?", arrow: "↗", rot: 1.5, href: facts.pitchProblemUrl },
@@ -152,16 +159,17 @@ export const hero = {
     flicker: "1",
   },
   where: {
-    cities: "SYDNEY + MELBOURNE",
+    cities: "SYDNEY + MELBOURNE + ONLINE",
     /** Confirmation pending; shown after the cities with a " · " when set. */
     soloOrTeam: null as string | null,
     dates: ["FRI 4 DEC, EVENING", "SAT 5 DEC, ALL DAY"],
     lines: [
-      "Free. Fully catered. Places are limited.",
+      "Free. Meals provided in person. Places are limited.",
       "For-purpose businesses bring real problems. You bring your laptop.",
-      "Finalists pitch on stage at AI Engineer Sydney on Mon 7 Dec.",
+      "Semi-finals and finals are on Sat 5 Dec. Three winning teams’ videos are shown at AI Engineer Sydney on Mon 7 Dec.",
     ],
-    stepByStep: { label: "Step by step", arrow: "↓", href: "#run-sheet" },
+    teamNotice: "Friday’s program and team formation are in person only, in Sydney or Melbourne. There is no online program on Friday. Virtual ticket holders who need team help can find email instructions in the attendee guide.",
+    stepByStep: { label: "Times, venues and tracks", arrow: "↓", href: "#kindness-schedule" },
     slack: { label: "Join the Slack", arrow: "→", href: facts.slackUrl },
   },
   button: {
@@ -195,19 +203,19 @@ export const whatsInIt = {
   monument: {
     number: "$0",
     stamp: "FREE",
-    plate: "TO GET IN. FOOD'S ON US.",
+    plate: "TO GET IN. MEALS IN PERSON.",
     /** A positive whole number turns on the count-up (P2). */
     countTo: null as number | null,
   },
   ribbon: {
-    /** The chip above the line: the grand final's date (facts.grandFinalDate). Empty string removes it. */
+    /** The chip above the line: the video showcase date (facts.showcaseDate). Empty string removes it. */
     lead: "MON 7 DEC",
-    line: "FINALISTS PITCH TO 800 AT AI ENGINEER SYDNEY",
+    line: "WINNERS’ VIDEOS ON STAGE AT AI ENGINEER SYDNEY",
   },
   perks: [
-    { text: "A ticket to AI Engineer Sydney for every finalist." },
+    { text: "Three winning teams are announced on Saturday 5 Dec, after the semi-finals and finals." },
     {
-      text: "Your build in front of 800 engineers, founders and AI leaders, plus the AI Engineer YouTube channel.",
+      text: "Winners record a short video on Sunday and submit it for the conference. Their videos are shown on stage on Monday 7 Dec to 800 engineers, founders and AI leaders, plus a livestream audience. No one needs to travel to Sydney. Winners who can be in Sydney are welcome to attend.",
     },
     {
       text: "Prizes from our partners.",
@@ -241,93 +249,26 @@ export const crew = {
     /** Accessible name of the list of communities on the vest. */
     listLabel: "Event sponsors and partners",
   },
-  /**
-   * Verified event sponsor and partner marks on the vest. Optional
-   * patch settings: `slot` (1 to 11, see the slot table in Crew), `field`
-   * (patch colour), `shape` ("pill" or "round"), `mono` (logo forced to ink on
-   * light fields), `crop` (only with the community's say-so), `bare` (a logo
-   * that is already a badge).
-   */
+  /** Verified event sponsor, organiser, venue and community marks on the vest. */
   communities: [
-  {
-    "name": "AI Engineer Sydney",
-    "url": "https://webdirections.org/ai-engineer/",
-    "role": "ticket sponsor",
-    "slot": 1,
-    "field": "cream",
-    "width": 739,
-    "height": 135,
-    "src": "/kindness/partners/aie.svg"
-  },
-  {
-    "name": "University of Technology Sydney (UTS)",
-    "url": "https://www.uts.edu.au/",
-    "role": "venue sponsor",
-    "slot": 2,
-    "field": "ink",
-    "width": 235,
-    "height": 54,
-    "src": "/kindness/partners/uts.svg"
-  },
-  {
-    "name": "Collage Social",
-    "url": "https://play.google.com/store/apps/details?id=au.com.collageapp",
-    "role": "event partner",
-    "slot": 3,
-    "field": "cream",
-    "caption": true,
-    "width": 256,
-    "height": 256,
-    "src": "/kindness/partners/collage.png"
-  },
-  {
-    "name": "NCS UNSW",
-    "url": "https://luma.com/user/ncsunsw",
-    "role": "event partner",
-    "slot": 4,
-    "field": "cream",
-    "caption": true,
-    "width": 500,
-    "height": 500,
-    "src": "/kindness/partners/ncs.png"
-  },
-  {
-    "name": "Autohand AI",
-    "url": "https://autohand.ai/",
-    "role": "hack partner and sponsor",
-    "slot": 5,
-    "field": "cream",
-    "bare": false,
-    "caption": true,
-    "width": 190,
-    "height": 137,
-    "src": "/kindness/partners/autohand.png"
-  },
-  {
-    "name": "Exa",
-    "url": "https://exa.ai/",
-    "role": "hack partner and sponsor",
-    "slot": 6,
-    "field": "cream",
-    "width": 413,
-    "height": 129,
-    "src": "/kindness/partners/exa.svg"
-  },
-  {
-    "name": "UTS Tech Society",
-    "url": "https://www.utstechsoc.club/",
-    "role": "event partner",
-    "slot": 9,
-    "field": "cream",
-    "caption": true,
-    "width": 256,
-    "height": 256,
-    "src": "/kindness/partners/techsoc.png"
-  }
-] as Array<
+    { name: "AI Engineer Sydney", role: "ticket sponsor", slot: 1, field: "cream", width: 739, height: 135, src: "/kindness/partners/aie.svg", url: "https://webdirections.org/ai-engineer/" },
+    { name: "University of Technology Sydney (UTS)", role: "Sydney venue sponsor", slot: 2, field: "ink", width: 235, height: 54, src: "/kindness/partners/uts.svg", url: "https://www.uts.edu.au/" },
+    { name: "Prune", role: "hack partner and sponsor", slot: 3, field: "cream", width: 340, height: 150, src: "/kindness/partners/prune.svg", url: "https://www.withprune.com/" },
+    { name: "Exa", role: "hack partner and sponsor", slot: 4, field: "cream", width: 399, height: 111, src: "/kindness/partners/exa.svg", url: "https://exa.ai/" },
+    { name: "AutoHand AI", role: "hack partner and sponsor", slot: 5, field: "cream", width: 677, height: 151, src: "/kindness/partners/autohand.svg", url: "https://autohand.ai/" },
+    { name: "Stone & Chalk", role: "Melbourne venue", slot: 6, field: "cream", width: 130, height: 41, src: "/kindness/partners/stone-and-chalk.svg", url: "https://www.stoneandchalk.com.au/" },
+    { name: "NCS UNSW", role: "community partner", slot: 7, field: "cream", caption: true, width: 500, height: 500, src: "/kindness/partners/ncs.png", url: "https://luma.com/user/ncsunsw" },
+    { name: "Collage Social", role: "community partner", slot: 8, field: "cream", caption: true, width: 256, height: 256, src: "/kindness/partners/collage.png", url: "https://play.google.com/store/apps/details?id=au.com.collageapp" },
+    { name: "UTS Tech Society", role: "community partner", slot: 9, field: "cream", caption: true, width: 256, height: 256, src: "/kindness/partners/techsoc.png", url: "https://www.utstechsoc.club/" },
+    { name: "Open Build", role: "community partner", slot: 10, field: "cream", caption: true, width: 512, height: 512, src: "/kindness/partners/open-build.png", url: "https://webdirections.org/ai-engineer/hack-day/#partners" },
+    { name: "Macquarie AI & Data Science Society", captionLabel: "MQAIS", role: "university partner", slot: 13, field: "cream", caption: true, width: 192, height: 192, src: "/kindness/partners/mqais.webp", url: "https://webdirections.org/ai-engineer/hack-day/#partners" },
+    { name: "Web Directions", role: "co-organiser", slot: 11, field: "cream", width: 95, height: 16, src: "/kindness/partners/web-directions.svg", url: "https://webdirections.org/" },
+    { name: "MLAI", role: "co-organiser", slot: 12, field: "cream", width: 741, height: 257, src: "/kindness/partners/mlai.png", url: "https://mlai.au/" },
+  ] as Array<
     KindnessLogo & {
       role: string;
       caption?: boolean;
+      captionLabel?: string;
       slot?: number;
       field?: "ink" | "ink-2" | "cream" | "cream-2" | "teal" | "yellow" | "blue" | "purple" | "orange";
       shape?: "pill" | "round";
@@ -356,7 +297,7 @@ export const whatYouDo = {
     {
       n: "01",
       title: "HEAR THE BRIEF",
-      body: "Friday night. A for-purpose business tells you what's broken and why it matters. Ask anything.",
+      body: "Friday doors open at 5:30 pm AEDT, with onboarding from 6:30 pm in Sydney and Melbourne only. There is no online program on Friday. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
       /** The "●" is drawn by CSS (a pinging dot); only the words are rendered. */
       badge: "● REAL PROBLEM" as string | null,
       art: { src: "/kindness/card-brief.webp", alt: "", width: 720, height: 482 },
@@ -364,14 +305,14 @@ export const whatYouDo = {
     {
       n: "02",
       title: "BUILD THE FIX",
-      body: "Saturday. Ship something small that works. Mentors on hand, snacks on tap.",
+      body: "Saturday starts at 9:00 am AEDT. The 9:30 am opening briefing is live in Sydney and streamed into Melbourne and online. Build with mentors and technical support.",
       badge: null as string | null,
       art: { src: "/kindness/card-build.webp", alt: "", width: 720, height: 481 },
     },
     {
       n: "03",
       title: "HAND IT OVER",
-      body: "Demo it, get judged, and leave it with the people who will use it.",
+      body: "Every team pitches through an online meeting room, whether on site or remote. Semi-finals and finals are on Saturday. Leave your build with the people who will use it.",
       badge: null as string | null,
       art: { src: "/kindness/card-handover.webp", alt: "", width: 720, height: 572 },
     },
@@ -394,7 +335,7 @@ export const briefs = {
   /** Visually hidden status read after each zine's number (the stamp is decorative). */
   statusSr: "sealed",
   title: ["SEALED UNTIL", "FRIDAY NIGHT."],
-  body: "Every brief comes from a for-purpose business with a real problem and a real person to answer your questions. We open them together on Friday 4 December.",
+  body: "Every brief comes from a for-purpose business with a real problem and a real person to answer your questions. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
   /** Four sealed briefs. Cause areas are not confirmed yet. */
   items: [
     { n: "01", label: "BRIEF 01", causeArea: null as string | null, cover: "/kindness/brief-01.webp" },
@@ -404,7 +345,7 @@ export const briefs = {
   ],
   causeAreaLabel: "CAUSE AREA",
   stamp: "SEALED",
-  grand: ["GRAND FINAL", "MON 7 DEC", "AI ENGINEER SYDNEY"],
+  grand: ["WINNERS’ VIDEOS", "MON 7 DEC", "AI ENGINEER SYDNEY"],
   /**
    * Countdown to the Friday evening opening (facts.fridayStartAt). With a time
    * set, the line reads "> briefs open in 18d 04h 12m_", computed when the page
@@ -415,8 +356,8 @@ export const briefs = {
     prefix: "> briefs open in",
     openedLine: "> briefs are open",
     openedSr: "The briefs are open.",
-    pendingLine: "> briefs open fri 4 dec" as string | null,
-    pendingSr: "Briefs open on Friday 4 December.",
+    pendingLine: "> briefs open after friday team formation" as string | null,
+    pendingSr: "Challenges are revealed at the end of team formation on Friday night.",
   },
   pitch: {
     question: "Work at a for-purpose business?",
@@ -432,11 +373,31 @@ export type HopInStep = {
   name: string;
   /** A second line in body type, continuing the same sentence (steps 2 and 6). */
   detail?: string;
-  /** Step 3's outlined link. Not rendered while `href` is null. */
+  /** An outlined link (Slack on step 3, team registration on step 5). Not rendered while `href` is null. */
   link?: { label: string; arrow: "→"; href: string | null };
   /** Step 4's time slot, an ISO instant. Not rendered while null. */
   time?: string | null;
 };
+
+/** The two in-person tracks share these confirmed attendee instructions. */
+const inPersonDays = [
+  {
+    date: facts.fridayDate, title: "Friday 4 December",
+    entries: [
+      { at: "17:30", time: "5:30 pm", activity: "Arrive from" },
+      { at: "18:30", time: "6:30 pm", activity: "Kickoff" },
+    ],
+    body: "Get onboarded and form teams in person. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away. Dinner is provided.",
+  },
+  {
+    date: facts.saturdayDate, title: "Saturday 5 December",
+    entries: [
+      { at: "09:00", time: "9:00 am", activity: "Doors open" },
+      { at: "09:30", time: "9:30 am", activity: "Opening briefing, live in Sydney and streamed into Melbourne and online" },
+    ],
+    body: "Build with mentors and technical support. Lunch and early dinner are provided. Every team pitches its semi-final on Zoom: a 3-minute pitch followed by 4–5 minutes of questions, whether on site or remote. Semi-finals and finals happen on Saturday 5 Dec, with the three winning teams announced on the day. Then enjoy a drink and time to unwind.",
+  },
+];
 
 export const hopIn = {
   eyebrow: "HOW TO GET IN",
@@ -445,7 +406,7 @@ export const hopIn = {
   ticket: {
     step: "STEP 1",
     title: ["GRAB A FREE", "TICKET"],
-    body: "Pick your city. Tell us what you'd love to fix. We approve tickets by hand, so say something real.",
+    body: "Choose Sydney, Melbourne or online. Tell us what you'd love to fix. We approve tickets by hand, so say something real.",
     /** One button per city. A city whose Luma link is null is not rendered. */
     cities: [
       { key: "sydney", label: "SYDNEY", href: facts.luma.sydney },
@@ -483,15 +444,19 @@ export const hopIn = {
         name: "Join the Slack and say g'day.",
         link: { label: "Join the Slack", arrow: "→", href: facts.slackUrl },
       },
-      { name: "Friday night: hear the briefs", time: facts.fridayStartAt },
-      { name: "Pick a brief, find a team." },
-      { name: "Saturday: build", detail: "with mentors and the for-purpose businesses in the room" },
+      { name: "Friday night: get onboarded in Sydney or Melbourne", time: facts.fridayKickoffAt },
+      {
+        name: "Start your challenge on Friday night.",
+        detail: "challenges are revealed at the end of team formation; virtual ticket holders can find team-help email instructions in the attendee guide",
+        link: { label: "Register your team", arrow: "→", href: "/kindness/app/team" },
+      },
+      { name: "Saturday: build", detail: "with mentors and technical support, in person or online" },
       { name: "Demo, judging, handover." },
     ] as HopInStep[],
   },
   /** The taped Slack strip. Not rendered while `href` is null. */
   slack: {
-    lead: "FIND YOUR TEAM NOW:",
+    lead: "MEET THE COMMUNITY:",
     link: "JOIN THE MLAI SLACK",
     arrow: "→",
     href: facts.slackUrl,
@@ -507,11 +472,59 @@ export const hopIn = {
     eyebrow: "THE WEEKEND",
     /** `when` is split on " · " into the day and the part of day; `date` feeds the time element. */
     days: [
-      { when: "FRI 4 DEC · EVENING", what: "DOORS, BRIEFS, TEAMS", date: facts.fridayDate },
-      { when: "SAT 5 DEC · MORNING", what: "BUILD", date: facts.saturdayDate },
-      { when: "SAT 5 DEC · ARVO", what: "DEMOS + JUDGING", date: facts.saturdayDate },
-      { when: "MON 7 DEC", what: "FINALISTS ON THE BIG STAGE", date: facts.grandFinalDate },
+      { when: "FRI 4 DEC · EVENING", what: "IN-PERSON TEAM FORMATION + BRIEFS", date: facts.fridayDate },
+      { when: "SAT 5 DEC · DAY", what: "BUILD WITH SUPPORT", date: facts.saturdayDate },
+      { when: "SAT 5 DEC · LATER", what: "SEMI-FINALS + FINALS", date: facts.saturdayDate },
+      { when: "MON 7 DEC", what: "WINNERS’ VIDEOS ON STAGE", date: facts.showcaseDate },
     ],
+    schedule: {
+      title: "Times, venues and tracks",
+      note: "Friday 4 and Saturday 5 December 2026. All times are AEDT for Sydney, Melbourne and online.",
+      virtualTickets: {
+        title: "Virtual tickets & team formation",
+        formationBefore: "Team formation on Friday 4 Dec is ",
+        formationEmphasis: "in person only",
+        formationAfter: ", in Sydney or Melbourne. There’s no online team formation.",
+        helpBefore: "If you need help finding a team, email us at ",
+        email: "yana@mlai.au",
+        deadlineBefore: " before ",
+        deadline: "Friday team formation",
+        helpAfter: ". Any remaining team gaps will be sorted on Saturday morning.",
+        revealEmphasis: "Challenges are revealed at the end of team formation on Friday night",
+        revealAfter: ", so you can start working on them straight away.",
+      },
+      fridayNote: "Friday’s program is in Sydney and Melbourne only. There is no online program on Friday. In-person Friday attendance is optional if you already have a team, but encouraged for onboarding and meeting mentors.",
+      tracks: [
+        { id: "sydney", title: "Sydney", venue: facts.venues.sydney, days: inPersonDays, bring: "Bring your laptop, charger, ideas and your team if you already have one." },
+        { id: "melbourne", title: "Melbourne", venue: facts.venues.melbourne, days: inPersonDays, bring: "Bring your laptop, charger, ideas and your team if you already have one." },
+        {
+          id: "online",
+          title: "Online",
+          venue: "Join via Google Meet. Joining details will be emailed to registered online participants before Friday. Check your event email.",
+          days: [
+            {
+              date: facts.fridayDate, title: "Friday 4 December",
+              entries: [],
+              body: "There is no online program on Friday. For team help, see the email instructions above. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away.",
+            },
+            {
+              date: facts.saturdayDate, title: "Saturday 5 December",
+              entries: [
+                { at: "09:00", time: "9:00 am", activity: "Start" },
+                { at: "09:30", time: "9:30 am", activity: "Opening briefing streamed live from Sydney" },
+              ],
+              body: "Build with mentors and technical support, followed by submissions and judging. Every team pitches its semi-final on Zoom: a 3-minute pitch followed by 4–5 minutes of questions. Semi-finals and finals happen on Saturday 5 Dec, with the three winning teams announced on the day.",
+            },
+          ],
+          bring: "Bring your laptop with a working mic and camera, plus your ideas.",
+        },
+      ],
+      monday: {
+        title: "Monday 7 December: winners’ video showcase",
+        body: "The three winning teams are announced after Saturday’s semi-finals and finals. Winners record a short video on Sunday and submit their video pitches for AI Engineer Sydney. Their videos are shown on stage on Monday 7 December in front of 800 engineers, founders and AI leaders, plus a livestream audience. No one needs to travel to Sydney. Winners who can be in Sydney are welcome to attend.",
+      },
+      help: "For dietary requirements, reply to your event email. If you cannot attend, cancel your registration on Luma.",
+    },
     /** The perched Roo on the first card (IMG-02, the 280px copy), decorative. */
     roo: {
       src: "/kindness/roo-bust-280.webp",
@@ -529,18 +542,28 @@ export const faq = {
   /** A card whose answer is null is not rendered. */
   items: [
     {
+      q: "When and where is it?",
+      a: `Friday 4 and Saturday 5 December 2026. All times are AEDT. Friday is in person only in Sydney and Melbourne: doors open at 5:30 pm and kick-off is at 6:30 pm. Saturday is build day from 9:00 am, in person and online. The opening briefing is at 9:30 am, live in Sydney and streamed into Melbourne and online. Sydney: ${facts.venues.sydney}. Melbourne: ${facts.venues.melbourne}.`,
+    },
+    {
       q: "I can't code. Can I come?",
       a: "Yes. Good fixes need designers, writers, researchers, organisers and people who ask annoying questions. With AI tools, everyone can build.",
     },
     {
       q: "Do I need a team?",
-      a: "No. Come solo and find one on Friday night, or bring your crew.",
-      /** Team-size rule. Not confirmed yet; appended when set. */
-      extra: null as string | null,
+      a: "Teams can have up to six people. Aim for a mix of hustler, hipster and hacker skills: business, design and technology. Solo participants are welcome at the Friday mixer in Sydney or Melbourne. Otherwise, email yana@mlai.au before Friday team formation for help finding a team. Any remaining team gaps will be sorted on Saturday morning. Solo participation is allowed, but we encourage teaming up. There’s no online team formation on Friday.",
     },
     {
-      q: "What does it cost?",
-      a: "Nothing. It's free and fully catered. Places are limited, so we approve tickets by hand.",
+      q: "Do I need to attend Friday?",
+      a: "Friday is for meeting people, forming teams and hearing the challenges; Saturday is for building. In-person Friday attendance is optional if you already have a team. Dinner is provided. Challenges are revealed at the end of team formation on Friday night, so you can start working on them straight away. If you miss Friday, you miss the mixer and early look at the challenges; briefs will be emailed at the end of the night. There is no online program on Friday.",
+    },
+    {
+      q: "What does it cost, and does everyone need a ticket?",
+      a: "The hackathon is free. Every teammate must register separately on Luma, including anyone joining an existing team. In-person capacity is capped, and a virtual option is available; check Luma for current availability or waitlist status. There are no plus-ones because of venue security. Friends must register independently.",
+    },
+    {
+      q: "Can I join remotely or from overseas?",
+      a: "Yes. Remote participants, including those overseas, can join the Saturday online program. All event times are AEDT. Online joining details will be emailed before Friday. There is no online program on Friday; briefs will be emailed at the end of Friday night.",
     },
     {
       q: "Who are the for-purpose businesses?",
@@ -548,12 +571,31 @@ export const faq = {
     },
     {
       q: "Who owns what I build?",
-      /** Not confirmed with the organisers yet, so this card is hidden. */
       a: null as string | null,
     },
     {
+      q: "How do teams pitch?",
+      a: "All teams pitch through an online meeting room, whether on site or remote. Semi-finals are around 3 pm and finals around 5 pm on Saturday 5 December AEDT. These are approximate times, not assigned slots. Every team pitches its semi-final on Zoom: a 3-minute pitch followed by 4–5 minutes of questions. Pitches are three minutes, and slots and meeting links will be sent on the day.",
+    },
+    {
       q: "What happens after Saturday?",
-      a: "Finalists pitch on stage at AI Engineer Sydney on Monday 7 December. Everyone's build goes home with the for-purpose business that it was made for.",
+      a: "Semi-finals and finals happen on Saturday 5 Dec, and the three winning teams are announced on the day. Winners record a short video on Sunday and submit their video pitches for the conference. Their videos are shown on stage at AI Engineer Sydney on Monday 7 December. No one needs to travel to Sydney. If you win and happen to be in Sydney, you get a free conference ticket.",
+    },
+    {
+      q: "Are there tool credits?",
+      a: "Credits are available from Exa, Prune and Autohand. A claim page will be shared.",
+    },
+    {
+      q: "What food is provided?",
+      a: "In-person participants get dinner on Friday, then lunch and early dinner on Saturday. Reply to your event email with any dietary requirements.",
+    },
+    {
+      q: "What if I booked the wrong city or cannot attend?",
+      a: "Email yana@mlai.au to ask the organisers to switch your city. If you cannot attend, cancel your registration on Luma. Friends must register independently; your ticket does not cover a plus-one.",
+    },
+    {
+      q: "What should I bring?",
+      a: "Bring your laptop, charger and ideas. Online participants also need a working microphone and camera.",
     },
   ] as Array<{ q: string; a: string | null; extra?: string | null }>,
   ask: {
@@ -568,7 +610,7 @@ export const why = {
   label: "WHY WE'RE DOING THIS",
   note: [
     "For-purpose businesses do some of the most important work in the country on some of the worst software. Spreadsheets held together with hope. Forms nobody can find. One day of your skills can save them a year of pain.",
-    "So we're putting builders and for-purpose businesses in one room, feeding everyone, and seeing what a weekend of loud kindness can do. Come build something that matters to someone.",
+    "So we're bringing builders and for-purpose businesses together in Sydney, Melbourne and online, and seeing what a weekend of loud kindness can do. Come build something that matters to someone.",
   ],
   /** Who signs the note. Not confirmed yet, so the signature line is hidden. */
   signers: null as string[] | null,
@@ -633,7 +675,7 @@ export const footer = {
   names: ["WEB DIRECTIONS", "×", "MLAI"],
   emails: [facts.contactEmail, facts.secondContactEmail],
   ticket: {
-    line: "FRI 4 TO SAT 5 DEC 2026 ✦ SYDNEY + MELBOURNE ✦ FREE",
+    line: "FRI 4 TO SAT 5 DEC 2026 ✦ SYDNEY + MELBOURNE + ONLINE ✦ FREE",
     links: [
       { label: "Code of conduct", href: facts.codeOfConductUrl },
       { label: "Privacy", href: facts.privacyUrl },

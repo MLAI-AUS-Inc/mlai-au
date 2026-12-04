@@ -24,6 +24,7 @@ export default function AiPilotWorksheet() {
   const [brief, setBrief] = useState("");
   const [downloadError, setDownloadError] = useState("");
   const [handoffError, setHandoffError] = useState("");
+  const [exportBeforeLeaving, setExportBeforeLeaving] = useState(false);
   let inputs: AiPilotInputs | null = null;
   let result: ReturnType<typeof calculateAiPilot> | null = null;
   try {
@@ -51,12 +52,22 @@ export default function AiPilotWorksheet() {
     }
   }
 
+  function trackStudioContinuation() {
+    trackArticleCtaClick({ articleSlug: PILOT_ARTICLE_SLUG, ctaType: "studio-project", primaryIcp: "SMB",
+      destination: "/mlai-studio/start-project", placement: "article-inline", version: PILOT_HANDOFF_CTA_VERSION });
+  }
+
   function continueToStudio() {
     if (!inputs || !result) return;
+    if (document.documentElement.dataset.mlaiAnalyticsDocument === "true") {
+      // The analytics boundary deliberately replaces this document. Volatile
+      // notes cannot cross it; let the reader save a copy before choosing to leave.
+      setExportBeforeLeaving(true);
+      return;
+    }
     try {
       if (!stageStudioPilotHandoff(inputs, brief)) throw new Error("Handoff unavailable");
-      trackArticleCtaClick({ articleSlug: PILOT_ARTICLE_SLUG, ctaType: "studio-project", primaryIcp: "SMB",
-        destination: "/mlai-studio/start-project", placement: "article-inline", version: PILOT_HANDOFF_CTA_VERSION });
+      trackStudioContinuation();
       navigate("/mlai-studio/start-project");
     } catch {
       setHandoffError("Your worksheet could not be carried across. Download or copy it, then open a Studio project brief from the link below.");
@@ -65,7 +76,7 @@ export default function AiPilotWorksheet() {
 
   return <section id="pilot-worksheet" data-clarity-mask="true" aria-labelledby={`${id}-title`} className="not-prose my-10 rounded-3xl border border-gray-300 bg-white p-5 text-gray-950 sm:p-8">
     <h2 id={`${id}-title`} className="text-2xl font-black">Your pilot cost and decision worksheet</h2>
-    <p className="mt-3 text-sm leading-6">The initial values are an illustrative example, not customer results. Replace them with your measurements. All costs are AUD; use a consistent GST basis. Entries stay in this page unless you download them or choose to carry them to the Studio form. Avoid confidential information on this analytics-enabled website.</p>
+    <p className="mt-3 text-sm leading-6">The initial values are an illustrative example, not customer results. Replace them with your measurements. All costs are AUD; use a consistent GST basis. Entries stay in this page unless you download them or choose to include them in a Studio brief. Avoid confidential information on this analytics-enabled website.</p>
     <div className="mt-6 grid gap-5 sm:grid-cols-2">
       {FIELDS.map(({ key, label, hint, step }) => <label key={key} htmlFor={`${id}-${key}`} className="block text-sm font-bold">
         {label}
@@ -91,7 +102,7 @@ export default function AiPilotWorksheet() {
     <textarea id={`${id}-brief`} maxLength={PILOT_BRIEF_MAX_LENGTH} aria-describedby={`${id}-brief-help`} value={brief} onChange={e => setBrief(e.target.value)} rows={6} className="mt-2 w-full rounded-xl border border-gray-400 p-3" placeholder="Workflow: …\nBaseline: …\nAllowed / prohibited actions: …\nReviewer: …\nAcceptance and stop rules: …\nDecision date: …" />
     <button type="button" disabled={!result} onClick={download} className="mt-4 rounded-full bg-purple-800 px-5 py-3 font-bold text-white disabled:opacity-40">Download my worksheet (.txt)</button>
     {downloadError && <p role="alert" className="mt-3 text-red-800">{downloadError}</p>}
-    {inputs && result && <details className="mt-4">
+    {inputs && result && <details className="mt-4" open={exportBeforeLeaving || undefined}>
       <summary className="cursor-pointer font-bold underline">View or copy the worksheet text</summary>
       <p className="mt-2 text-sm">If your browser does not save the download, select and copy this same export into a text file. It includes your current inputs, results, brief, limitations and a blank evaluation sheet for recording actual cases.</p>
       <label htmlFor={`${id}-export`} className="mt-3 block text-sm font-bold">Worksheet export (read only)</label>
@@ -99,8 +110,13 @@ export default function AiPilotWorksheet() {
     </details>}
     <div className="mt-6 border-t border-gray-300 pt-5">
       <h3 className="text-lg font-black">Need help implementing this workflow?</h3>
-      <p id={`${id}-handoff-help`} className="mt-2 text-sm leading-6">Carry your current inputs, calculated estimates and notes to the Studio form in this tab, then review whether to include them. Nothing is submitted by this button. Refreshing or closing the tab loses the handoff; it expires after 30 minutes. Download a copy if you want to keep it.</p>
+      <p id={`${id}-handoff-help`} className="mt-2 text-sm leading-6">Continue with your current inputs, calculated estimates and notes, then review whether to include them in your Studio brief. If opening the form requires a new page for privacy, save a download or copy first and paste it there. Nothing is submitted by this button. Temporary in-tab transfers expire after 30 minutes and are lost on refresh or closing the tab.</p>
       <button type="button" onClick={continueToStudio} disabled={!result} aria-describedby={`${id}-handoff-help`} className="mt-4 min-h-12 rounded-full bg-gray-950 px-5 py-3 font-bold text-white disabled:opacity-40">Use my worksheet in a Studio brief</button>
+      {exportBeforeLeaving && <div role="status" className="mt-4 space-y-3 rounded-xl border border-gray-300 p-4">
+        <h4 className="font-bold">Save your worksheet before opening Studio</h4>
+        <p>The Studio form opens in a new page for privacy. Your worksheet cannot carry across automatically. Download it or copy the expanded worksheet text above, then paste it into the form if you want to include it.</p>
+        <a href="/mlai-studio/start-project" onClick={trackStudioContinuation} className="inline-flex min-h-12 items-center font-bold underline">Open the Studio form without carrying worksheet notes</a>
+      </div>}
       {handoffError && <p role="alert" className="mt-3 text-red-800">{handoffError}</p>}
     </div>
   </section>;

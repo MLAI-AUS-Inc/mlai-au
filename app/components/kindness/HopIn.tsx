@@ -132,16 +132,22 @@ function RunStep({ step, n }: { step: HopInStep; n: number }) {
           </p>
         ) : null}
         {step.link?.href ? (
-          <a
-            href={step.link.href}
-            className="rk-run-sheet__go"
-            target="_blank"
-            rel="noopener"
-            data-rk-cta="hop-in-runsheet-slack"
-          >
-            {step.link.label} <span aria-hidden="true">{step.link.arrow}</span>
-            <Sr> (opens in a new tab)</Sr>
-          </a>
+          step.link.href.startsWith("/") ? (
+            <a href={step.link.href} className="rk-run-sheet__go" data-rk-cta="hop-in-runsheet-team">
+              {step.link.label} <span aria-hidden="true">{step.link.arrow}</span>
+            </a>
+          ) : (
+            <a
+              href={step.link.href}
+              className="rk-run-sheet__go"
+              target="_blank"
+              rel="noopener"
+              data-rk-cta="hop-in-runsheet-slack"
+            >
+              {step.link.label} <span aria-hidden="true">{step.link.arrow}</span>
+              <Sr> (opens in a new tab)</Sr>
+            </a>
+          )
         ) : null}
       </div>
     </li>
@@ -213,6 +219,51 @@ function Weekend() {
           );
         })}
       </ol>
+      <section id="kindness-schedule" className="rk-schedule" aria-labelledby="kindness-schedule-title">
+        <h3 id="kindness-schedule-title">{weekend.schedule.title}</h3>
+        <p className="rk-schedule__note">{weekend.schedule.note}</p>
+        <section id="kindness-virtual-tickets" className="rk-schedule__notice" aria-labelledby="kindness-virtual-tickets-title">
+          <h4 id="kindness-virtual-tickets-title">{weekend.schedule.virtualTickets.title}</h4>
+          <p>
+            {weekend.schedule.virtualTickets.formationBefore}<strong>{weekend.schedule.virtualTickets.formationEmphasis}</strong>{weekend.schedule.virtualTickets.formationAfter}
+          </p>
+          <p>
+            {weekend.schedule.virtualTickets.helpBefore}
+            <strong><a href={`mailto:${weekend.schedule.virtualTickets.email}`}>{weekend.schedule.virtualTickets.email}</a></strong>
+            {weekend.schedule.virtualTickets.deadlineBefore}<strong>{weekend.schedule.virtualTickets.deadline}</strong>{weekend.schedule.virtualTickets.helpAfter}
+          </p>
+          <p><strong>{weekend.schedule.virtualTickets.revealEmphasis}</strong>{weekend.schedule.virtualTickets.revealAfter}</p>
+        </section>
+        <p className="rk-schedule__note">{weekend.schedule.fridayNote}</p>
+        <div className="rk-schedule__tracks">
+          {weekend.schedule.tracks.map(track => (
+            <section className="rk-schedule__track" key={track.id} aria-labelledby={`schedule-${track.id}`}>
+              <h4 id={`schedule-${track.id}`}>{track.title}</h4>
+              <p>{track.venue}</p>
+              {track.days.map(day => (
+                <section className="rk-schedule__day" key={day.date} aria-labelledby={`schedule-${track.id}-${day.date}`}>
+                  <h5 id={`schedule-${track.id}-${day.date}`}>{day.title}</h5>
+                  <dl>
+                    {day.entries.map(entry => (
+                      <div className="rk-schedule__entry" key={entry.at}>
+                        <dt><time dateTime={`${day.date}T${entry.at}:00+11:00`}>{entry.time}</time> AEDT</dt>
+                        <dd>{entry.activity}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p>{day.body}</p>
+                </section>
+              ))}
+              <p className="rk-schedule__bring"><strong>{track.bring}</strong></p>
+            </section>
+          ))}
+        </div>
+        <section className="rk-schedule__monday" aria-labelledby="schedule-monday">
+          <h4 id="schedule-monday">{weekend.schedule.monday.title}</h4>
+          <p>{weekend.schedule.monday.body}</p>
+        </section>
+        <p className="rk-schedule__note">{weekend.schedule.help}</p>
+      </section>
     </div>
   );
 }

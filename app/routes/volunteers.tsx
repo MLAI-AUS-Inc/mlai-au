@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LinksFunction, MetaFunction } from "react-router";
+import { memberJoinUrl } from "~/lib/member-entry";
 import {
   ACTIVITIES, APPROVAL_STEPS, BENEFITS, ESTIMATOR_DEFAULT, FAQS, JUMP_ITEMS,
   PERKS, ROLES, ROO_URL, SLACK_INVITE, STATS, STEPS, unlockText,
@@ -130,7 +131,7 @@ export default function Volunteers() {
               Help run Australia's AI community — and earn <b style={{ color: "#fff" }}>Roo Points</b> for every meaningful contribution. No experience required. Just show up and build.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 34 }}>
-              <a href="#join" onClick={anchor("join")} className="vol-btn" style={{ background: "var(--orange)", color: "#fff", padding: "17px 28px", fontSize: 16 }}>I want to volunteer →</a>
+              <a href="/join?intent=volunteer" className="vol-btn" style={{ background: "var(--orange)", color: "#fff", padding: "17px 28px", fontSize: 16 }}>I want to volunteer →</a>
               <a href="#roles" onClick={anchor("roles")} className="vol-btn" style={{ background: "var(--yellow)", color: "var(--ink)", padding: "17px 28px", fontSize: 16 }}>See volunteer roles</a>
             </div>
           </div>
@@ -194,7 +195,7 @@ export default function Volunteers() {
               <span style={{ display: "inline-block", color: "var(--teal)", ...KICKER }}>Get started</span>
               <h2 className="vol-disp" style={{ fontSize: 46, lineHeight: 0.95, margin: "12px 0 0", color: "#fff" }}>How to become a volunteer</h2>
               <p style={{ fontSize: 18, lineHeight: 1.55, color: "#b8b2a4", margin: "16px 0 0", maxWidth: 680 }}>
-                No applications to agonise over. The fastest path in is small, useful and visible — start helping and the rest follows.
+                Start in the MLAI member app: join the community, explore an opportunity and tell its organiser how you would like to help.
               </p>
               <div className="vol-g4" style={{ marginTop: 36 }}>
                 {STEPS.map((s) => (
@@ -207,9 +208,10 @@ export default function Volunteers() {
               </div>
               <div style={{ background: "var(--ink2)", borderRadius: 18, padding: "22px 26px", marginTop: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 15, lineHeight: 1.5, color: "#b8b2a4", maxWidth: 620 }}>
-                  That's it — no CV, no interview. Reliability beats credentials. Pick something small first and build momentum.
+                  Choose a small contribution that fits your time. Organisers confirm participation and any task or shift details with you.
                 </span>
-                <a href={SLACK_INVITE} target="_blank" rel="noopener noreferrer" className="vol-btn" style={{ background: "var(--orange)", color: "#fff", padding: "14px 24px", fontSize: 15 }}>Join Slack &amp; say hi →</a>
+                <a href={memberJoinUrl("volunteer")} className="vol-btn" style={{ background: "var(--orange)", color: "#fff", padding: "14px 24px", fontSize: 15 }}>Open Volunteer →</a>
+                <a href={SLACK_INVITE} target="_blank" rel="noopener noreferrer" style={{ color: "#b8b2a4", textDecoration: "underline" }}>Prefer Slack? Join the conversation</a>
               </div>
             </section>
 
@@ -361,7 +363,7 @@ export default function Volunteers() {
           <span style={{ fontFamily: "var(--fq)", fontStyle: "italic", fontSize: 24, color: "#ffd9cc" }}>Keen to jump aboard the pirate ship?</span>
           <h2 className="vol-disp" style={{ fontSize: 62, lineHeight: 0.92, margin: "14px 0 0", color: "#fff" }}>Wait no longer,<br />click the button sailor.</h2>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap", marginTop: 34 }}>
-            <a href="#roles" onClick={anchor("roles")} className="vol-btn vol-btn--big" style={{ background: "var(--ink)", color: "#fff", padding: "18px 32px", fontSize: 17 }}>I want to volunteer →</a>
+            <a href="/join?intent=volunteer" className="vol-btn vol-btn--big" style={{ background: "var(--ink)", color: "#fff", padding: "18px 32px", fontSize: 17 }}>I want to volunteer →</a>
             <a href={ROO_URL} className="vol-btn" style={{ background: "var(--yellow)", color: "var(--ink)", padding: "18px 32px", fontSize: 17 }}>See the Roo Points system</a>
           </div>
         </section>

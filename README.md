@@ -99,3 +99,13 @@ Keep task scratchpads, handoff notes, PR drafts, dated audits, and generated
 reports local. Common filenames and output directories are gitignored; use
 `.local/` for other working files. Commit maintained documentation and shared
 configuration, and put review summaries in the pull request itself.
+
+MLAI Chat drafts and publishes this site's articles through its GitHub connection.
+
+## Public website analytics
+
+Set `VITE_POSTHOG_PROJECT_TOKEN` to the public token for US PostHog project 782600 in the production Cloudflare **build environment** to enable the integration. Rebuild without the variable to disable it. Test and preview domains are excluded. Eligible public documents emit one `$pageview` and eligible links to the member portal emit `portal_link_clicked`. Both carry `surface=website` and `public_path`.
+
+The SDK uses an in-memory anonymous identifier for the document. Global Privacy Control and Do Not Track suppress PostHog. Page titles, identity, referrers, query strings and fragments are excluded from its event payloads.
+
+To verify the published page markup and SDK together, build locally with `VITE_POSTHOG_PROJECT_TOKEN=phc_local_build_fixture bun run build`, then run `node scripts/check-posthog-browser.mjs`. The check intercepts every browser request and inspects the event payloads locally.

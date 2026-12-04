@@ -5,7 +5,10 @@ async function open(page: Page) {
   await page.goto("/?arcade-check=mobile", { waitUntil: "domcontentloaded" });
   const team = page.locator(".fighter-select-wrapper");
   await team.scrollIntoViewIfNeeded();
-  await team.getByRole("button", { name: "Select Sam Donegan", exact: true }).filter({ visible: true }).click();
+  await expect(team.getByRole("button", { name: "PRESS START", exact: true }).filter({ visible: true })).toBeEnabled();
+  const sam = team.getByRole("button", { name: "Select Sam Donegan", exact: true }).filter({ visible: true });
+  await sam.click();
+  await expect(sam).toHaveClass(/fighter-(?:mobile-)?select-box-active/);
   await team.getByRole("button", { name: "PRESS START", exact: true }).filter({ visible: true }).click();
   await expect(page.locator(".arcade-selection")).toBeVisible();
 }

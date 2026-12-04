@@ -297,6 +297,14 @@ html:has(.rk-page) body {
   box-shadow: 0 0 0 var(--rk-teal);
 }
 
+/* --enter: the way into the signed-in hackathon area, so it reads first. */
+.rk-chip--enter {
+  background: var(--rk-teal);
+  color: var(--rk-ink);
+  border-color: var(--rk-ink);
+  font-weight: 700;
+}
+
 /* ------------------------------------------------------------------------ */
 /* Text link (rk-link)                                                       */
 /* ------------------------------------------------------------------------ */
@@ -918,6 +926,10 @@ html.rk-motion-off.rk-on-hero .rk-btn--corner {
   animation-delay: 1.4s;
 }
 
+.rk-top-links .rk-chip:nth-child(4) {
+  animation-delay: 1.6s;
+}
+
 /* Chapter rail: hidden at 960 and below. */
 .rk-rail {
   position: fixed;
@@ -1169,6 +1181,13 @@ html.rk-motion-off.rk-on-hero .rk-btn--corner {
 
   .rk-chip--outline:hover {
     box-shadow: 3px 3px 0 var(--rk-teal);
+  }
+
+  .rk-chip--enter:hover {
+    color: var(--rk-ink);
+    background: var(--rk-yellow);
+    border-color: var(--rk-ink);
+    box-shadow: 4px 4px 0 var(--rk-cream);
   }
 
   .rk-chip:hover .rk-chip__arrow {

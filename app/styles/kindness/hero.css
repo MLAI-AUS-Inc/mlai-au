@@ -662,7 +662,7 @@
 
 .rk-hero .rk-where__dates > span {
   display: block;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .rk-hero .rk-where__body {
@@ -1170,4 +1170,13 @@
   .rk-hero .rk-oval__line {
     font-size: 38px;
   }
+}
+
+/* Keep the team requirement visible before attendees choose their track. */
+.rk-where__team {
+  margin-top: 16px;
+  padding-left: 12px;
+  border-left: 3px solid currentColor;
+  font-size: 16px;
+  line-height: 1.5;
 }

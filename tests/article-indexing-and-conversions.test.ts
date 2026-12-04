@@ -480,7 +480,7 @@ describe("Sydney AI and tech event-finder rebuild", () => {
       expect(group.sessions.length).toBeGreaterThan(0);
       for (const session of group.sessions) {
         expect(session.sourceUrl.startsWith("https://")).toBeTrue();
-        expect(["2026-09-10", "2026-10-29"]).toContain(session.checkedAt.slice(0, 10));
+        expect(["2026-09-10", "2026-10-29", "2026-12-01"]).toContain(session.checkedAt.slice(0, 10));
         expect(Date.parse(session.reviewAfter)).toBeGreaterThan(Date.parse(session.checkedAt));
         expect(session.admission.length).toBeGreaterThan(40);
       }
@@ -488,7 +488,8 @@ describe("Sydney AI and tech event-finder rebuild", () => {
     const current = currentSydneySessions(Date.parse("2026-10-29T11:06:00Z")).map(event => event.id);
     expect(current).not.toContain("cursor-august");
     expect(current).toContain("sydney-ai-october");
-    expect(current).toContain("sydney-hackathon");
+    expect(current).not.toContain("sydney-hackathon");
+    expect(currentSydneySessions(Date.parse("2026-12-01T01:00:00Z")).map(event => event.id)).toContain("sydney-hackathon");
   });
 
   test("ships the directory and event-fit worksheet without search-query filler or duplicate FAQ schema", () => {

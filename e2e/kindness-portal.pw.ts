@@ -1,0 +1,296 @@
+import { expect, test } from '@playwright/test';
+const origin = 'http://127.0.0.1:4197';
+const api = 'http://127.0.0.1:8017';
+test.beforeEach(async ({ request }) => { await request.post(`${api}/__fixtures/reset`); });
+test('participant entry, native create/join/approval, Credits and pitch slot', async ({ page, context, browser, request }, info) => {
+  const outbound: string[] = [];
+  page.on('request', req => { if (!new URL(req.url()).hostname.match(/^(127\.0\.0\.1|localhost)$/)) outbound.push(req.url()); });
+  expect((await context.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(401);
+  await page.goto('/kindness/app');
+  await expect(page).toHaveURL(/\/kindness\/login/);
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await page.goto('about:blank');
+  await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  await page.goto('/kindness/app');
+  await expect(page.getByRole('navigation', { name: 'Hackathon' }).getByText('Credits')).toHaveCount(0);
+  const denied = await page.goto('/kindness/app/credits');
+  expect(denied?.status()).toBe(403);
+  await expect(page.getByRole('heading', { name: 'Join your team to unlock Credits' })).toBeVisible();
+  expect(await page.content()).not.toContain('SYNTHETIC_RUNTIME_ONLY');
+  const deniedData = await context.request.get('/kindness/app/credits.data');
+  expect(await deniedData.text()).not.toContain('SYNTHETIC_RUNTIME_ONLY');
+  expect((await context.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(403);
+  await page.getByRole('link', { name: 'Go to your team' }).click();
+  await page.getByLabel('Team name').fill('Cloud Crew Fixture');
+  await page.getByRole('button', { name: 'Register team', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Cloud Crew Fixture' })).toBeVisible();
+  await page.getByRole('link', { name: 'Credits', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your builder credits' })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  await expect(page.getByRole('button', { name: 'Copy autohand code' })).toBeVisible();
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => { (window as any).__copied = text; } } }));
+  await page.getByRole('button', { name: 'Copy autohand code' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Code copied.' })).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__copied)).toBe('SAMPLE-AUTOHAND');
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw Error('blocked'); } } }));
+  await page.getByRole('button', { name: 'Copy exa code' }).click();
+  await expect(page.getByText('Copy failed. Select the code and copy it manually.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `.local/credits-${info.project.name}.png`, fullPage: true });
+  const bob = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await bob.addCookies([{ name: 'access_token', value: 'bob', url: origin }]);
+  const joiner = await bob.newPage();
+  await joiner.goto(`${origin}/kindness/app/team`);
+  await joiner.getByLabel('Team code').fill('TEAM4');
+  await joiner.getByRole('button', { name: 'Ask to join', exact: true }).click();
+  await expect(joiner.getByText('Request sent.', { exact: false })).toBeVisible();
+  expect((await joiner.goto(`${origin}/kindness/app/credits`))?.status()).toBe(403);
+  expect((await bob.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(403);
+  expect(await (await bob.request.get(`${origin}/kindness/app/credits.data`)).text()).not.toContain('SYNTHETIC_RUNTIME_ONLY');
+  await page.getByRole('link', { name: 'Team', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept', exact: true }).click();
+  await expect(page.getByText('Teammate added.', { exact: true })).toBeVisible();
+  await joiner.goto(`${origin}/kindness/app/credits`);
+  await expect(joiner.getByRole('heading', { name: 'Your builder credits' })).toBeVisible();
+  const approvedApi = await bob.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`);
+  expect(approvedApi.status()).toBe(200);
+  expect(approvedApi.headers()['cache-control']).toBe('private, no-store');
+  await page.getByRole('link', { name: 'Pitch', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Not released yet', exact: true })).toBeVisible();
+  expect(await page.content()).not.toContain('zoom.example.invalid');
+  await request.post(`${api}/__fixtures/pitch`, { data: { published: true, room: { name: 'Room 2', url: 'https://zoom.example.invalid/j/123' }, pitch_at: '2026-12-05T02:16:00Z', order: 3, room_size: 6, minutes: 8 } });
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Join Zoom', exact: true })).toHaveAttribute('href', 'https://zoom.example.invalid/j/123');
+  await expect(page.getByRole('link', { name: 'https://zoom.example.invalid/j/123', exact: true })).toBeVisible();
+  await expect(page.getByText('Room 2', { exact: false }).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `.local/pitch-${info.project.name}.png`, fullPage: true });
+  await joiner.goto(`${origin}/kindness/app/team`);
+  await joiner.getByRole('button', { name: 'Leave this team', exact: true }).click();
+  await expect(joiner.getByText("You've left the team.", { exact: true })).toBeVisible();
+  expect((await joiner.goto(`${origin}/kindness/app/credits`))?.status()).toBe(403);
+  expect((await bob.request.get(`${api}/api/v1/hackathons/kindness/app/credits/`)).status()).toBe(403);
+  expect(await (await bob.request.get(`${origin}/kindness/app/credits.data`)).text()).not.toContain('SYNTHETIC_RUNTIME_ONLY');
+  await bob.close();
+  expect(outbound.filter(url => /posthog|example\.invalid|autohand|exa\.ai|withprune/.test(url))).toEqual([]);
+});
+test('sealed, released and resealed resource document/direct links', async ({ page, context, request }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  await page.goto('/kindness/app/briefs');
+  await expect(page.getByRole('heading', { name: 'Not released yet' })).toBeVisible();
+  expect(await page.content()).not.toContain('HomeScore');
+  expect((await context.request.get('/kindness/app/resources/11/0', { maxRedirects: 0 })).status()).toBe(404);
+  // Stub the external player: tests never contact YouTube or redeem vendor offers.
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Fixture player</p>' }));
+  await request.post(`${api}/__fixtures/release`, { data: { released: true } });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'HomeScore', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Watch the video for HomeScore/ })).toBeVisible();
+  await expect(page.locator('article.ka-challenge')).toHaveCount(5);
+  await expect(page.locator('.ka-challenge-logo img')).toHaveCount(4);
+  await expect(page.locator('iframe')).toHaveCount(5);
+  await expect(page.locator('iframe').first()).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abcdefghijk?rel=0');
+  expect(await page.content()).not.toContain('SEALED12345x');
+  expect(await page.content()).not.toContain('PRIVATE_INVALID_URL');
+  expect((await context.request.get('/kindness/app/resources/99/0', { maxRedirects: 0 })).status()).toBe(404);
+  expect((await context.request.get('/kindness/app/resources/100/0', { maxRedirects: 0 })).status()).toBe(404);
+  const rural = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Rural Healthcare', exact: true }) });
+  expect(await rural.locator('.ka-challenge-logo img').count()).toBe(0);
+  const redirect = await context.request.get('/kindness/app/resources/11/0', { maxRedirects: 0 });
+  expect(redirect.status()).toBe(302); expect(redirect.headers().location).toBe('https://example.invalid/brief.pdf');
+  expect(redirect.headers()['cache-control']).toBe('private, no-store');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `.local/briefs-${info.project.name}.png`, fullPage: true });
+  await request.post(`${api}/__fixtures/release`, { data: { released: false } });
+  expect((await context.request.get('/kindness/app/resources/11/0', { maxRedirects: 0 })).status()).toBe(404);
+  await page.reload();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(await page.content()).not.toContain('abcdefghijk');
+});
+
+test('Home and Pitch show the released slot without duplicate team reads', async ({ page, context, request }) => {
+  await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  await request.post(`${api}/api/v1/hackathons/kindness/app/teams/`, { headers: { Cookie: 'access_token=alice' }, data: { team_name: 'Pitch Fixture' } });
+  for (const path of ['/kindness/app', '/kindness/app/team', '/kindness/app/pitch', '/kindness/app/credits', '/kindness/app/briefs']) {
+    const before = (await (await request.get(`${api}/__fixtures/team-reads`)).json()).teamReads;
+    await page.goto(path);
+    await expect(page.getByRole('link', { name: 'Credits', exact: true })).toBeVisible();
+    expect((await (await request.get(`${api}/__fixtures/team-reads`)).json()).teamReads - before).toBe(1);
+  }
+  await page.goto('/kindness/app');
+  await expect(page.locator('#pitch-status')).toHaveText('Released on Saturday');
+  await request.post(`${api}/__fixtures/pitch`, { data: { published: true, room: { name: 'Room 1', url: 'https://zoom.example.invalid/j/1' }, pitch_at: '2026-12-05T02:00:00Z', order: 1, room_size: 4, minutes: 8 } });
+  await page.reload();
+  const when = (await page.locator('#pitch-status').textContent()) || '';
+  expect(when).toMatch(/5 Dec/i); expect(when).toMatch(/1:00\s*pm/i);
+  await page.getByRole('link', { name: 'Get your Zoom link', exact: true }).click();
+  await expect(page).toHaveURL(/\/kindness\/app\/pitch$/);
+  await expect(page.getByRole('link', { name: 'Join Zoom', exact: true })).toBeVisible();
+  await page.goto('/kindness/app/submit');
+  await expect(page).toHaveURL(/\/kindness\/app\/pitch$/);
+});
+
+test('organisers see every team and can move someone across teams', async ({ page, context }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'carol', url: origin }]);
+  await page.goto('/kindness/app/organisers');
+  await expect(page.getByRole('heading', { name: 'Organisers', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pitch schedule' })).toBeVisible();
+  const grid = page.getByRole('region', { name: 'Pitch schedule by room' }).first();
+  await expect(grid.getByRole('columnheader', { name: /Sydney room/ })).toBeVisible();
+  await expect(grid.getByRole('rowheader', { name: /1:00\s*pm/i })).toBeVisible();
+  await expect(grid.getByText('Kind Coders', { exact: true })).toBeVisible();
+  await expect(grid.getByText('Alice Fixture (leader)', { exact: true })).toBeVisible();
+  await expect(page.locator('input[name="team_name"][value="Kind Coders"]')).toBeVisible();
+  const gentle = page.locator('article.ka-team-edit').filter({ has: page.locator('input[value="Gentle Builders"]') });
+  await gentle.getByLabel('Add or move someone here (their email)').fill('bob@example.invalid');
+  await gentle.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('Moved bob@example.invalid from Kind Coders.', { exact: true })).toBeVisible();
+  await expect(gentle.getByText('Bob Fixture (leader)')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `.local/organisers-${info.project.name}.png`, fullPage: true });
+  await page.getByRole('link', { name: /Open the schedule on its own page/ }).click();
+  await expect(page).toHaveURL(/\/kindness\/app\/organisers\/schedule$/);
+  await expect(page.getByRole('heading', { name: 'Pitch schedule', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Pitch schedule by room' }).getByText('Bob Fixture (leader)', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `.local/schedule-${info.project.name}.png`, fullPage: true });
+});
+
+test('participants cannot open the organisers page', async ({ page, context }) => {
+  await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  await page.goto('/kindness/app/organisers');
+  await expect(page).toHaveURL(/\/kindness\/app$/);
+});
+
+test('organisers post an update and participants see it', async ({ page, context, browser }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'carol', url: origin }]);
+  await page.goto('/kindness/app/updates');
+  await expect(page.getByRole('heading', { name: 'No updates yet' })).toBeVisible();
+  await page.getByLabel('Title').fill('Lunch is here');
+  await page.getByLabel('Message').fill('Level 2 kitchen.\nMap: https://example.invalid/map.');
+  await page.getByRole('button', { name: 'Post update', exact: true }).click();
+  await expect(page.getByText('Posted. Everyone signed in can see it now.')).toBeVisible();
+  const participant = await browser.newContext({ viewport: info.project.name === 'mobile' ? { width: 320, height: 844 } : undefined });
+  await participant.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  const alice = await participant.newPage();
+  await alice.goto(`${origin}/kindness/app`);
+  await expect(alice.getByRole('heading', { name: 'Lunch is here' })).toBeVisible();
+  await alice.getByRole('link', { name: 'Read the update', exact: true }).click();
+  await expect(alice.getByRole('link', { name: 'https://example.invalid/map', exact: true })).toBeVisible();
+  await expect(alice.getByRole('heading', { name: 'Post an update' })).toHaveCount(0);
+  await expect(alice.getByText('Edit or delete')).toHaveCount(0);
+  expect(await alice.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await alice.screenshot({ path: `.local/updates-${info.project.name}.png`, fullPage: true });
+  await participant.close();
+});
+
+test('organisers make a judge and edit criteria; the judge scores; organisers see the result', async ({ page, context, browser }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'carol', url: origin }]);
+  await page.goto('/kindness/app/organisers');
+  await page.getByRole('link', { name: /Judging: make judges/ }).click();
+  await expect(page).toHaveURL(/\/organisers\/judging$/);
+  await page.getByLabel('Make someone a judge (their email)').fill('bob@example.invalid');
+  await page.getByRole('button', { name: 'Make judge' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Bob Fixture is now a judge' })).toBeVisible();
+  const card = page.locator('.ka-judge').filter({ hasText: 'Bob Fixture' });
+  await card.getByLabel('Sydney room (Sydney)').check();
+  await card.getByRole('button', { name: 'Save rooms' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Rooms saved.' })).toBeVisible();
+  await page.locator('input[name="crit_label_0"]').fill('Originality');
+  await page.locator('input[name="crit_points_0"]').fill('10');
+  await page.getByRole('button', { name: 'Save criteria' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Saved 6 criteria. Totals are now out of 55.' })).toBeVisible();
+
+  const bob = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await bob.addCookies([{ name: 'access_token', value: 'bob', url: origin }]);
+  const judgePage = await bob.newPage();
+  await judgePage.goto('/kindness/app');
+  await judgePage.getByRole('navigation', { name: 'Hackathon' }).getByRole('link', { name: 'Judging' }).click();
+  await expect(judgePage.getByRole('heading', { name: 'Sydney room' })).toBeVisible();
+  await expect(judgePage.getByText('Not scored yet')).toBeVisible();
+  const scoring = judgePage.locator('.ka-judge-team').filter({ hasText: 'Kind Coders' });
+  await scoring.getByRole('button', { name: 'Save scores' }).click();
+  await expect(judgePage.getByRole('alert').filter({ hasText: 'Score Originality from 0 to 5.' })).toBeVisible();
+  for (const select of await scoring.locator('select').all()) await select.selectOption('4');
+  await scoring.getByLabel(/Comments/).fill('Clear demo');
+  await scoring.getByRole('button', { name: 'Save scores' }).click();
+  await expect(judgePage.getByRole('status').filter({ hasText: 'Saved your scores for Kind Coders.' })).toBeVisible();
+  await expect(judgePage.getByText('Scored 44 / 55')).toBeVisible();
+  expect(await judgePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await judgePage.screenshot({ path: `.local/judging-${info.project.name}.png`, fullPage: true });
+  await bob.close();
+
+  await page.reload();
+  const row = page.getByRole('row').filter({ hasText: 'Kind Coders' });
+  await expect(row).toContainText('44');
+  await page.getByText('Kind Coders: 1 card').click();
+  await expect(page.getByText('“Clear demo”')).toBeVisible();
+  await page.screenshot({ path: `.local/organisers-judging-${info.project.name}.png`, fullPage: true });
+});
+
+test('people who are not judges are sent home from Judging', async ({ page, context }) => {
+  await context.addCookies([{ name: 'access_token', value: 'alice', url: origin }]);
+  await page.goto('/kindness/app/judging');
+  await expect(page).toHaveURL(/\/kindness\/app$/);
+  await expect(page.getByRole('navigation', { name: 'Hackathon' }).getByText('Judging')).toHaveCount(0);
+});
+
+test('a judge with a private link scores without signing in; an old link stops working', async ({ page, context, browser }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'carol', url: origin }]);
+  await page.goto('/kindness/app/organisers/judging');
+  await page.getByLabel(/add a judge by name/).fill('Elsa Tsia');
+  await page.getByRole('button', { name: 'Add judge with link' }).click();
+  const linkBox = page.getByRole('textbox', { name: 'Private link', exact: true });
+  await expect(linkBox).toHaveValue(new RegExp(`^${origin}/kindness/judge/[A-Za-z0-9_-]{20,}$`));
+  const firstLink = await linkBox.inputValue();
+  const card = page.locator('.ka-judge').filter({ hasText: 'Elsa Tsia' });
+  await expect(card).toContainText('No account');
+  await card.getByLabel('Sydney room (Sydney)').check();
+  await card.getByRole('button', { name: 'Save rooms' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Rooms saved.' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Private link', exact: true })).toHaveCount(0);
+
+  const judge = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const judgePage = await judge.newPage();
+  const response = await judgePage.goto(firstLink);
+  expect(response?.headers()['referrer-policy']).toBe('no-referrer');
+  expect(response?.headers()['cache-control']).toContain('no-store');
+  await expect(judgePage.getByText('Private judging link · Elsa Tsia')).toBeVisible();
+  await expect(judgePage.getByRole('heading', { name: 'Sydney room' })).toBeVisible();
+  const scoring = judgePage.locator('.ka-judge-team').filter({ hasText: 'Kind Coders' });
+  for (const select of await scoring.locator('select').all()) await select.selectOption('5');
+  await scoring.getByRole('button', { name: 'Save scores' }).click();
+  await expect(judgePage.getByRole('status').filter({ hasText: 'Saved your scores for Kind Coders.' })).toBeVisible();
+  await expect(judgePage.getByText('Scored 50 / 50')).toBeVisible();
+  expect((await judge.cookies()).filter(c => c.name.endsWith('_token'))).toHaveLength(0);
+  expect(await judgePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await judgePage.screenshot({ path: `.local/judge-link-${info.project.name}.png`, fullPage: true });
+
+  await page.reload();
+  await expect(page.getByRole('row').filter({ hasText: 'Kind Coders' })).toContainText('50');
+  const elsa = page.locator('.ka-judge').filter({ hasText: 'Elsa Tsia' });
+  await elsa.locator('summary', { hasText: 'Private link' }).click();
+  await elsa.getByRole('button', { name: 'Make a new link' }).click();
+  await expect(page.getByRole('textbox', { name: 'Private link', exact: true })).not.toHaveValue(firstLink);
+
+  const stale = await judgePage.goto(firstLink);
+  expect(stale?.status()).toBe(404);
+  await expect(judgePage.getByText("This judging link isn't working.")).toBeVisible();
+  const junk = await judgePage.goto('/kindness/judge/not!a!token');
+  expect(junk?.status()).toBe(404);
+  await judge.close();
+});
+
+test('every participant sees the judging criteria on Home and Pitch', async ({ page, context }, info) => {
+  await context.addCookies([{ name: 'access_token', value: 'bob', url: origin }]);
+  for (const path of ['/kindness/app', '/kindness/app/pitch']) {
+    await page.goto(path);
+    const card = page.getByRole('region', { name: "How you're judged" });
+    await expect(card).toBeVisible();
+    await expect(card.getByRole('row')).toHaveCount(8);
+    await expect(card.getByRole('row', { name: /Usefulness/ })).toContainText('10');
+    await expect(card.getByRole('row', { name: /Total/ })).toContainText('50');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  await page.getByRole('region', { name: "How you're judged" }).screenshot({ path: `.local/criteria-${info.project.name}.png` });
+});

@@ -1,0 +1,502 @@
+/* Hacks of Kindness signed-in area (/kindness/app, /kindness/login, /verify-email).
+   Reuses the page tokens and shell (buttons, reset); everything here is .ka-*. */
+
+.ka-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ka-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px var(--rk-pad);
+  border-bottom: 2px solid var(--rk-cream);
+  background: var(--rk-ink);
+}
+
+.ka-brand {
+  font-family: var(--rk-shout);
+  font-size: clamp(20px, 3vw, 28px);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--rk-teal);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.ka-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ka-nav a {
+  font-family: var(--rk-display);
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--rk-cream);
+  text-decoration: none;
+  padding: 6px 10px;
+  border: 2px solid transparent;
+}
+
+.ka-nav a[aria-current="page"] {
+  border-color: var(--rk-teal);
+  color: var(--rk-teal);
+}
+
+.ka-nav a:focus-visible,
+.ka-link:focus-visible,
+.ka-plain-button:focus-visible {
+  outline: 3px solid var(--rk-yellow);
+  outline-offset: 2px;
+}
+
+.ka-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--rk-cream-soft);
+  min-width: 0;
+}
+
+.ka-who span {
+  overflow-wrap: anywhere;
+}
+
+.ka-main {
+  flex: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px var(--rk-pad) 72px;
+  display: grid;
+  gap: 28px;
+  align-content: start;
+}
+
+.ka-main--narrow {
+  max-width: 520px;
+  align-content: center;
+}
+
+.ka-title {
+  font-family: var(--rk-shout);
+  font-size: clamp(32px, 6vw, 52px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--rk-cream);
+  text-shadow: var(--rk-shadow-head);
+  margin-bottom: 14px;
+}
+
+.ka-lede {
+  color: var(--rk-cream-soft);
+  max-width: 60ch;
+}
+
+.ka-card {
+  background: var(--rk-cream);
+  color: var(--rk-ink);
+  border: 2px solid var(--rk-ink);
+  box-shadow: 6px 6px 0 var(--rk-teal);
+  padding: clamp(18px, 3vw, 28px);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ka-card h2,
+.ka-card h3 {
+  font-family: var(--rk-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.ka-card h2 { font-size: 22px; }
+.ka-card h3 { font-size: 18px; }
+
+.ka-card p { overflow-wrap: anywhere; }
+
+.ka-eyebrow {
+  font-family: var(--rk-mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--rk-ink-3);
+}
+
+.ka-body {
+  display: grid;
+  gap: 10px;
+  white-space: pre-line;
+}
+
+.ka-form {
+  display: grid;
+  gap: 12px;
+}
+
+.ka-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.ka-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.ka-field input,
+.ka-field select {
+  font: inherit;
+  font-weight: 500;
+  font-size: 16px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--rk-ink);
+  background: #fff;
+  color: var(--rk-ink);
+  border-radius: 0;
+}
+
+.ka-field input:focus-visible,
+.ka-field select:focus-visible {
+  outline: 3px solid var(--rk-blue);
+  outline-offset: 1px;
+}
+
+.ka-hint {
+  font-size: 14px;
+  color: var(--rk-ink-3);
+}
+
+.ka-notice {
+  color: var(--rk-ink);
+  border: 2px solid var(--rk-ink);
+  padding: 10px 12px;
+  font-weight: 700;
+}
+
+.ka-notice--error { background: #ffd6de; }
+.ka-notice--ok { background: #c8fff5; }
+
+.ka-code {
+  font-family: var(--rk-mono);
+  font-size: clamp(24px, 5vw, 36px);
+  font-weight: 700;
+  letter-spacing: .06em;
+  background: var(--rk-ink);
+  color: var(--rk-teal);
+  padding: 6px 14px;
+  justify-self: start;
+}
+
+.ka-list {
+  display: grid;
+  gap: 8px;
+}
+
+.ka-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rk-cream-2);
+  min-width: 0;
+}
+
+.ka-list li:first-child { border-top: 0; }
+
+.ka-person {
+  display: grid;
+  min-width: 0;
+}
+
+.ka-person small {
+  color: var(--rk-ink-3);
+  overflow-wrap: anywhere;
+}
+
+.ka-badge {
+  font-family: var(--rk-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: var(--rk-yellow);
+  border: 1.5px solid var(--rk-ink);
+  padding: 2px 6px;
+  margin-left: 6px;
+}
+
+.ka-link {
+  color: var(--rk-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.ka-main > .ka-lede .ka-link,
+.ka-top .ka-link {
+  color: var(--rk-teal);
+}
+
+.ka-plain-button {
+  font: inherit;
+  font-weight: 700;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ka-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--rk-ink);
+  border: 2px solid var(--rk-ink);
+}
+
+.ka-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ka-danger {
+  border-top: 2px dashed var(--rk-ink-3);
+  padding-top: 14px;
+}
+
+.ka-section {
+  display: grid;
+  gap: 16px;
+}
+
+.ka-section-title {
+  font-family: var(--rk-display);
+  font-weight: 700;
+  font-size: 24px;
+  text-transform: uppercase;
+  color: var(--rk-teal);
+}
+
+.ka-card .rk-btn {
+  justify-self: start;
+}
+
+@media (min-width: 640px) {
+  .ka-form--inline {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.ka-organiser {
+  box-shadow: 6px 6px 0 var(--rk-yellow);
+}
+
+/* Participant Quest palette: scoped so existing public and sign-in pages retain their styling. */
+.ka-quest { --rk-ink: #19243b; --rk-ink-3: #45627e; --rk-cream: #fffdfb; --rk-cream-soft: #314961; --rk-teal: #254d87; --rk-blue: #254d87; --rk-yellow: #b1ccec; background: linear-gradient(#d7ecff, #edf6ff 640px, #fffdfb 1260px); color: #19243b; min-height: 100vh; }
+.ka-quest .ka-top { background: #fffdfb; border-bottom: 1px solid #a9c4de; }
+.ka-quest .ka-nav a { color: #45627e; }
+.ka-quest .ka-nav a[aria-current="page"] { border-color: #7da4c7; background: #eaf4ff; color: #254d87; }
+.ka-quest .ka-main { max-width: 1120px; }
+.ka-quest .ka-title { color: #172940; text-shadow: 3px 3px 0 #b1ccec; }
+.ka-quest .ka-card { border: 1px solid #7da4c7; border-radius: 7px; box-shadow: 5px 5px 0 #b1ccec; }
+.ka-quest .ka-card .rk-btn { background: #254d87; color: white; border-color: #254d87; border-radius: 4px; box-shadow: none; }
+.ka-quest .ka-code { background: #eaf4ff; color: #254d87; overflow-wrap: anywhere; }
+.ka-quest .ka-section-title { color: #254d87; }
+.ka-hero { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,.8fr); align-items: center; gap: 18px; padding: 18px 28px; border: 1px solid #7da4c7; border-radius: 8px; box-shadow: 5px 5px 0 #b1ccec; background: linear-gradient(90deg,#f5faffeb,#eaf4ff99,#eaf4ff16),url(/kindness/portal/quest-clouds.webp) center/cover; }
+.ka-hero .ka-title { margin-top: 12px; font-size: clamp(36px,6vw,76px); }
+.ka-hero img { width: 100%; max-width: 300px; height: auto; justify-self: center; object-fit: contain; }
+.ka-hero--team { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); }
+.ka-hero--team img { max-width: 355px; }
+.ka-challenge-head { display: grid; grid-template-columns: clamp(150px,23vw,228px) minmax(0,1fr) 56px; align-items: center; gap: 22px; padding-bottom: 16px; border-bottom: 1px solid #a4bdd4; }
+.ka-challenge-head h2 { margin: 6px 0; font-size: clamp(22px,3vw,38px); overflow-wrap: anywhere; }
+.ka-challenge-logo img { width: 100%; height: 102px; object-fit: contain; background: white; border: 1px solid #b9cde1; border-radius: 6px; padding: 10px; }
+.ka-challenge-art { width: 56px; height: 56px; border-radius: 8px; }
+.ka-resource-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.ka-resource { border: 1px solid #9cb8d5; border-radius: 5px; padding: 16px; background: #f4f9ff; display: grid; gap: 10px; }
+.ka-credits { display: grid; gap: 24px; max-width: 850px; margin: auto; width: 100%; }
+.ka-credits ol,.ka-credits ul { list-style: revert; padding-left: 1.5em; }
+.ka-credits li + li { margin-top: 14px; }
+.ka-credits li p + p { margin-top: 8px; }
+.ka-offer > header { display: grid; grid-template-columns: 180px minmax(0,1fr); align-items: center; gap: 20px; border-bottom: 1px solid #a4bdd4; padding-bottom: 14px; }
+.ka-offer > header img { width: 100%; height: 90px; object-fit: contain; }
+.ka-offer pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; background: #eaf4ff; max-width: 100%; }
+.ka-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+.ka-copy code { background: #eaf4ff; padding: 8px; user-select: all; overflow-wrap: anywhere; }
+.ka-copy-button { padding: 10px 14px; min-height: 44px; border: 1px solid #7da4c7; border-radius: 4px; background: #254d87; color: white; cursor: pointer; }
+.ka-copy-button:focus-visible { outline: 3px solid #19243b; outline-offset: 3px; }
+.ka-copy [role="status"] { flex-basis: 100%; font-size: 14px; }
+.ka-credit-callout { border-left: 3px solid #7da4c7; background: #eef5fe; padding: 12px; }
+@media(max-width: 650px) {
+  .ka-hero { grid-template-columns: minmax(0,1fr) minmax(0,.65fr); gap: 5px; padding: 16px; }
+  .ka-hero--team { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); }
+  .ka-hero .ka-title { font-size: clamp(28px,8vw,48px); }
+  .ka-hero .ka-lede { font-size: 14px; }
+  .ka-challenge-head { grid-template-columns: clamp(75px,24vw,140px) minmax(0,1fr) 28px; gap: 10px; }
+  .ka-challenge-head h2 { font-size: 20px; }
+  .ka-challenge-head p:not(.ka-eyebrow) { font-size: 14px; }
+  .ka-challenge-logo img { height: 70px; padding: 5px; }
+  .ka-challenge-art { width: 28px; height: 28px; }
+  .ka-resource-grid { grid-template-columns: 1fr; }
+  .ka-offer > header { grid-template-columns: 110px minmax(0,1fr); gap: 12px; }
+  .ka-offer > header img { height: 70px; }
+}
+
+@media(max-width: 380px) {
+  .ka-challenge-head { grid-template-columns: 70px minmax(0,1fr); }
+  .ka-challenge-art { display: none; }
+  .ka-challenge-head h2 { font-size: 18px; }
+  .ka-offer > header { grid-template-columns: 1fr; }
+  .ka-offer > header img { width: 150px; height: 75px; }
+}
+
+/* Location choice and organiser tools */
+.ka-choices { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; }
+.ka-choices legend { font-weight: 700; margin-bottom: 8px; }
+.ka-choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 1px solid #7da4c7; border-radius: 6px; background: #fffdfb; cursor: pointer; font-size: 18px; }
+.ka-choice:has(input:checked) { background: #eaf4ff; border-color: #254d87; box-shadow: inset 0 0 0 1px #254d87; }
+.ka-choice input { width: 20px; height: 20px; }
+.ka-wrap { flex-wrap: wrap; gap: 10px; }
+.ka-code-inline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; }
+.ka-who .ka-plain-button { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Live pitches */
+.ka-pitch-time { font-size: clamp(28px, 6vw, 48px); margin: 6px 0; }
+.ka-pitch-room { font-size: 20px; margin: 0 0 16px; }
+.ka-pitch-join { margin: 4px 0 10px; }
+.ka-pitch-link { margin: 0 0 16px; overflow-wrap: anywhere; font-size: 15px; }
+.ka-pitch-tips { list-style: disc; padding-left: 1.4em; display: grid; gap: 6px; }
+.ka-status { font-weight: 700; padding: 10px 12px; border-radius: 6px; background: #fff4d6; border: 1px solid #e3c26b; }
+.ka-status--live { background: #e3f6e8; border-color: #6dbb84; }
+.ka-room-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+.ka-running-order { margin-top: 18px; }
+.ka-running-order h3 small { font-weight: 400; color: var(--rk-ink-3); }
+.ka-slot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; width: 100%; }
+.ka-slot-edit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ka-slot-edit select, .ka-slot-edit input { min-height: 40px; padding: 6px 8px; border: 1px solid #7da4c7; border-radius: 4px; background: #fff; font: inherit; max-width: 100%; }
+@media (max-width: 650px) {
+  .ka-room-row { grid-template-columns: 1fr; }
+  .ka-slot-edit { width: 100%; }
+  .ka-slot-edit input { flex: 1 1 180px; }
+}
+
+/* Organiser team editing */
+.ka-inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.ka-grow { flex: 1 1 220px; }
+.ka-team-name { font-weight: 700; font-size: 20px; }
+.ka-member-edit { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.ka-member-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ka-member-actions select { min-height: 40px; padding: 6px 8px; border: 1px solid #7da4c7; border-radius: 4px; background: #fff; font: inherit; }
+.ka-team-edit .ka-hint { margin-top: 4px; }
+
+/* Schedule at a glance */
+.ka-grid-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #a9c4de; border-radius: 6px; background: #fff; }
+.ka-grid-wrap:focus-visible { outline: 3px solid #254d87; outline-offset: 2px; }
+.ka-grid { border-collapse: collapse; width: 100%; font-size: 15px; }
+.ka-grid-caption { margin: 0 0 6px; font-weight: 700; color: #45627e; }
+.ka-grid th, .ka-grid td { border-top: 1px solid #d3e2f1; padding: 10px 12px; text-align: left; vertical-align: top; }
+.ka-grid td + td, .ka-grid th + th, .ka-grid th + td { border-left: 1px solid #d3e2f1; }
+.ka-grid thead th { background: #eaf4ff; color: #19243b; }
+.ka-grid td, .ka-grid thead th + th { min-width: 160px; }
+.ka-grid thead th:first-child, .ka-grid tbody th { min-width: 0; width: 1%; white-space: nowrap; }
+.ka-grid thead th small { display: block; font-weight: 400; color: #45627e; }
+.ka-grid tbody th { background: #f4f9ff; font-weight: 700; }
+.ka-grid td strong { display: block; }
+.ka-grid td ul { margin: 4px 0 0; padding: 0; list-style: none; color: #45627e; font-size: 14px; }
+.ka-grid-free { color: #8aa2b8; font-style: italic; }
+.ka-schedule-page { display: grid; gap: 16px; }
+.ka-schedule-head { justify-content: space-between; }
+.ka-schedule-page .ka-grid { font-size: 17px; }
+@media print {
+  .ka-top, .ka-no-print { display: none !important; }
+  .ka-quest { background: #fff !important; }
+  .ka-grid-wrap { overflow: visible; border: 0; }
+  .ka-grid { font-size: 12px; }
+}
+
+/* Updates */
+.ka-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ka-update { border-left: 5px solid #254d87; }
+.ka-edit { margin-top: 12px; border-top: 1px dashed #a4bdd4; padding-top: 10px; }
+.ka-edit summary { cursor: pointer; font-weight: 700; color: #254d87; }
+.ka-edit[open] summary { margin-bottom: 10px; }
+.ka-field textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--rk-ink, #19243b); border-radius: 0; font: inherit; resize: vertical; background: #fff; }
+
+/* Judging */
+.ka-crit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 90px; gap: 10px; }
+@media (max-width: 640px) {
+  .ka-crit-row { grid-template-columns: 1fr; }
+}
+.ka-judge-team { padding: 14px 0; border-top: 1px solid #d3e2f1; }
+.ka-judge-team h3 { margin: 0 0 4px; }
+.ka-score-card { gap: 10px; }
+.ka-score-field { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; align-items: center; }
+@media (max-width: 640px) {
+  .ka-score-field { grid-template-columns: 1fr; }
+}
+.ka-checks { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.ka-checks legend { font-weight: 700; margin-bottom: 6px; }
+.ka-judge h3 small { font-weight: 400; color: #45627e; overflow-wrap: anywhere; }
+.ka-table-scroll { overflow-x: auto; max-width: 100%; border: 1px solid #a9c4de; border-radius: 6px; background: #fff; }
+.ka-table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.ka-table th, .ka-table td { border-top: 1px solid #d3e2f1; padding: 8px 10px; text-align: left; vertical-align: top; white-space: nowrap; }
+.ka-table thead th { background: #eaf4ff; color: #19243b; }
+.ka-table tbody th { white-space: normal; min-width: 140px; }
+.ka-details { margin: 8px 0; }
+.ka-details summary { cursor: pointer; font-weight: 700; }
+.ka-judge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ka-card-line { padding: 8px 0; border-top: 1px solid #d3e2f1; }
+.ka-card-line p { margin: 4px 0 0; }
+.ka-wrap { overflow-wrap: anywhere; }
+.ka-new-link { border: 2px solid #6dbb84; }
+.ka-new-link input { font-family: ui-monospace, monospace; font-size: 14px; }
+.ka-judge details { margin-top: 8px; }
+.ka-judge details summary { cursor: pointer; font-weight: 700; }
+
+/* Judging criteria for participants */
+.ka-criteria-scroll { overflow-x: auto; max-width: 100%; }
+.ka-criteria-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.ka-criteria-table th, .ka-criteria-table td { padding: 10px 12px; border-top: 1px solid #d3e2f1; text-align: left; vertical-align: top; }
+.ka-criteria-table thead th { background: #eaf4ff; color: #19243b; border-top: 0; }
+.ka-criteria-table tbody th { white-space: nowrap; }
+.ka-criteria-table td:last-child, .ka-criteria-table th:last-child { text-align: right; white-space: nowrap; }
+.ka-criteria-table tfoot th, .ka-criteria-table tfoot td { font-weight: 700; border-top: 2px solid #7da4c7; }
+@media (max-width: 560px) {
+  /* Stack each criterion: name and points on one line, what judges look for underneath. */
+  .ka-criteria-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ka-criteria-table, .ka-criteria-table tbody, .ka-criteria-table tfoot { display: block; }
+  .ka-criteria-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding: 10px 0; border-top: 1px solid #d3e2f1; }
+  .ka-criteria-table th, .ka-criteria-table td { padding: 0; border-top: 0; }
+  .ka-criteria-table tbody td:nth-of-type(1) { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
+  .ka-criteria-table tbody td:last-child::after, .ka-criteria-table tfoot td:last-child::after { content: " points"; }
+  .ka-criteria-table tfoot tr { border-top: 2px solid #7da4c7; }
+  .ka-criteria-table tfoot th, .ka-criteria-table tfoot td { border-top: 0; }
+  .ka-criteria-table tfoot td:empty { display: none; }
+}

@@ -15,6 +15,7 @@
    ============================================================ */
 
 import { Link } from "react-router";
+import { memberJoinUrl } from "~/lib/member-entry";
 
 // Four founder tracks. Colours match the studio deck (orange / teal /
 // purple / yellow) and the sidebar palette.
@@ -30,7 +31,7 @@ const TOOLS = [
     icon: "📣",
     t: "Vibe Marketing",
     d: "Use AI to publish content, rank in search, and show up in answer engines so the right customers actually find you.",
-    to: "https://chat.mlai.au",
+    to: memberJoinUrl("startup"),
   },
   {
     c: "purple",

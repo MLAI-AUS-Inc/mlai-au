@@ -1,4 +1,5 @@
 import type { MetaFunction } from "react-router";
+import { memberSignInUrl } from "~/lib/member-entry";
 
 const PAGE_URL = "https://mlai.au/community";
 const DESCRIPTION =
@@ -6,7 +7,7 @@ const DESCRIPTION =
 const SLACK_INVITE =
   "https://join.slack.com/t/mlai-aus/shared_invite/zt-3xsuoq3yb-_hah3nVNtga9pFQUvsxJeQ";
 const WEB_APP_URL =
-  import.meta.env.VITE_MLAI_CHAT_WEB_URL || "https://chat.mlai.au/";
+  memberSignInUrl();
 const DESKTOP_RELEASE_URL =
   import.meta.env.VITE_MLAI_CHAT_DESKTOP_URL ||
   "https://github.com/MLAI-AUS-Inc/mlai-chat/releases/latest";

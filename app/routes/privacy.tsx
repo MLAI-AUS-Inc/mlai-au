@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "20 September 2026";
+const LAST_UPDATED = "3 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
@@ -83,7 +83,7 @@ const sections: LegalSection[] = [
         type: "p",
         text: "We may collect IP address, browser type, device information, referral source, pages viewed, timestamps, product events, approximate location, cookies or similar identifiers, error diagnostics, logs and performance information.",
       },
-      { type: "p", text: "We may use analytics tools to understand website and product usage." },
+      { type: "p", text: "We may use analytics tools to understand website and product usage. On eligible public MLAI website pages, PostHog records page views, clicks on interactive elements (including the member portal link), and session replays showing the layout and interactions. Replays show public page text, images, and layout. We mask input values and exclude forms, editable areas, and private worksheet content. A temporary anonymous identifier connects events and recordings in the same browser tab. In the Chat browser we count openings of Member Home. You can turn off this PostHog collection by enabling Global Privacy Control or Do Not Track in your browser." },
       { type: "h3", text: "Community, event, workshop and volunteer information" },
       {
         type: "p",
