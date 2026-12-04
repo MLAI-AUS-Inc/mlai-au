@@ -62,7 +62,7 @@ export function isoToSydneyLocal(iso: string): string {
   return local.toISOString().slice(0, 16);
 }
 
-export const MAX_PITCH_ROOMS = 12;
+export const MAX_PITCH_ROOMS = 20;
 
 /** A link we'll show teams as a Zoom room: https only, no credentials. */
 export function isMeetingLink(value: string): boolean {
@@ -75,37 +75,30 @@ export function isMeetingLink(value: string): boolean {
   }
 }
 
-/** Short room codes: rooms are named automatically, e.g. "SYD 1", "VRT 2". */
-export const ROOM_PREFIX: Record<KindnessLocation, string> = { sydney: "SYD", melbourne: "MEL", virtual: "VRT" };
-export const MAX_ROOMS_PER_LOCATION = 6;
-
-export function roomName(location: KindnessLocation, n: number): string {
-  return `${ROOM_PREFIX[location]} ${n}`;
+/** Rooms are named automatically, in order: Room A, Room B, … Room L. */
+export function roomName(n: number): string {
+  return `Room ${String.fromCharCode(64 + n)}`;
 }
 
 /**
- * Rows from the rooms form: room_url_<location>_<i> (and room_id_<location>_<i>
- * for a saved room). Organisers only paste links; blank boxes are skipped and
- * each location's rooms are numbered 1..n in order.
+ * Rows from the rooms form: room_url_<i> (and room_id_<i> for a saved room).
+ * Organisers only paste links; blank boxes are skipped and rooms are lettered
+ * A, B, C… in order. Any team can pitch in any room (judges join from
+ * everywhere), so every room is stored as "virtual" for the backend.
  */
 export type RoomRow = { id?: number; name: string; url: string; location: string };
 
 export function parseRoomRows(form: FormData): { rooms: RoomRow[] } | { error: string } {
   const rooms: RoomRow[] = [];
-  for (const { value: location } of LOCATIONS) {
-    let n = 0;
-    for (let index = 0; index < MAX_ROOMS_PER_LOCATION; index++) {
-      const url = String(form.get(`room_url_${location}_${index}`) || "").trim();
-      if (!url) continue;
-      n += 1;
-      const name = roomName(location, n);
-      if (!isMeetingLink(url)) return { error: `${name} needs a full Zoom link starting with https://` };
-      const id = Number(form.get(`room_id_${location}_${index}`));
-      const row = { name, url, location };
-      rooms.push(Number.isInteger(id) && id > 0 ? { id, ...row } : row);
-    }
+  for (let index = 0; index < MAX_PITCH_ROOMS; index++) {
+    const url = String(form.get(`room_url_${index}`) || "").trim();
+    if (!url) continue;
+    const name = roomName(rooms.length + 1);
+    if (!isMeetingLink(url)) return { error: `${name} needs a full Zoom link starting with https://` };
+    const id = Number(form.get(`room_id_${index}`));
+    const row = { name, url, location: "virtual" };
+    rooms.push(Number.isInteger(id) && id > 0 ? { id, ...row } : row);
   }
   if (!rooms.length) return { error: "Add at least one Zoom link." };
-  if (rooms.length > MAX_PITCH_ROOMS) return { error: `Up to ${MAX_PITCH_ROOMS} rooms in total.` };
   return { rooms };
 }
