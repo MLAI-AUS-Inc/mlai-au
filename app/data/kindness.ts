@@ -101,6 +101,7 @@ export const sections = {
   faq: { id: "faq", label: "FAQ", show: true },
   why: { id: "why", label: "Why", show: true },
   behind: { id: "whos-behind-it", label: "Who's behind it", show: true },
+  sponsors: { id: "sponsors", label: "Sponsors", show: true },
   /** Off until there is real material from a past MLAI hackathon. */
   lastTime: { id: "last-time", label: "Last time", show: false },
   contact: { id: "contact", label: "Contact", show: true },
@@ -116,6 +117,7 @@ export const railOrder = [
   "hopIn",
   "faq",
   "behind",
+  "sponsors",
   "lastTime",
   "contact",
 ] as const satisfies ReadonlyArray<keyof typeof sections>;
