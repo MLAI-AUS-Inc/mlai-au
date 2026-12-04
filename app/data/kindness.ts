@@ -101,6 +101,7 @@ export const sections = {
   faq: { id: "faq", label: "FAQ", show: true },
   why: { id: "why", label: "Why", show: true },
   behind: { id: "whos-behind-it", label: "Who's behind it", show: true },
+  sponsors: { id: "sponsors", label: "Sponsors", show: true },
   /** Off until there is real material from a past MLAI hackathon. */
   lastTime: { id: "last-time", label: "Last time", show: false },
   contact: { id: "contact", label: "Contact", show: true },
@@ -116,6 +117,7 @@ export const railOrder = [
   "hopIn",
   "faq",
   "behind",
+  "sponsors",
   "lastTime",
   "contact",
 ] as const satisfies ReadonlyArray<keyof typeof sections>;
@@ -247,17 +249,29 @@ export const crew = {
     /** The name-tape patch (decorative), one line per entry. */
     nameTape: ["IN THE", "CREW:"],
     /** Accessible name of the list of communities on the vest. */
-    listLabel: "In the crew",
+    listLabel: "Event sponsors and partners",
   },
-  /**
-   * Community patches on the vest. Empty until communities confirm. Optional
-   * patch settings: `slot` (1 to 11, see the slot table in Crew), `field`
-   * (patch colour), `shape` ("pill" or "round"), `mono` (logo forced to ink on
-   * light fields), `crop` (only with the community's say-so), `bare` (a logo
-   * that is already a badge).
-   */
-  communities: [] as Array<
+  /** Opening-deck partner marks and the MLAI co-organiser logo. */
+  communities: [
+    { name: "AI Engineer Sydney", role: "ticket sponsor", slot: 1, field: "ink", width: 528, height: 150, src: "/kindness/partners/opening-deck/ai-engineer-sydney.webp", url: "https://webdirections.org/ai-engineer/" },
+    { name: "UTS Startups at the University of Technology Sydney", role: "Sydney venue sponsor", slot: 2, field: "cream", caption: true, captionLabel: "UTS Startups", width: 185, height: 184, src: "/kindness/partners/opening-deck/uts-startups.webp", url: "https://www.uts.edu.au/for-students/current-students/support/opportunities/uts-startups" },
+    { name: "Prune", role: "hack partner and sponsor", slot: 3, field: "ink", width: 417, height: 98, src: "/kindness/partners/opening-deck/prune.webp", url: "https://www.withprune.com/" },
+    { name: "Exa", role: "hack partner and sponsor", slot: 4, field: "ink", width: 454, height: 144, src: "/kindness/partners/opening-deck/exa.webp", url: "https://exa.ai/" },
+    { name: "AutoHand AI", role: "hack partner and sponsor", slot: 5, field: "ink", width: 604, height: 114, src: "/kindness/partners/opening-deck/autohand.webp", url: "https://autohand.ai/" },
+    { name: "Stone & Chalk", role: "Melbourne venue", slot: 6, field: "ink", width: 437, height: 197, src: "/kindness/partners/opening-deck/stone-and-chalk.webp", url: "https://www.stoneandchalk.com.au/" },
+    { name: "NCS UNSW", role: "university partner", slot: 7, field: "ink", caption: true, width: 198, height: 152, src: "/kindness/partners/opening-deck/unsw-ncs.webp", url: "https://luma.com/user/ncsunsw" },
+    { name: "Collage", role: "university partner", slot: 8, field: "ink", width: 395, height: 93, src: "/kindness/partners/opening-deck/collage.webp", url: "https://play.google.com/store/apps/details?id=au.com.collageapp" },
+    { name: "UTS Tech Society", role: "university partner", slot: 9, field: "ink", width: 400, height: 139, src: "/kindness/partners/opening-deck/uts-tech-society.webp", url: "https://www.utstechsoc.club/" },
+    { name: "Open Build", role: "university partner", slot: 10, field: "ink", width: 396, height: 75, src: "/kindness/partners/opening-deck/open-build.webp", url: "https://open-build.org/" },
+    { name: "Web Directions", role: "co-organiser", slot: 11, field: "ink", width: 635, height: 108, src: "/kindness/partners/opening-deck/web-directions.webp", url: "https://webdirections.org/" },
+    { name: "MLAI", role: "co-organiser", slot: 12, field: "cream", width: 741, height: 257, src: "/kindness/partners/mlai.png", url: "https://mlai.au/" },
+    { name: "Macquarie AI & Data Science Society", role: "university partner", slot: 13, field: "cream", caption: true, captionLabel: "MQAIS", width: 179, height: 179, src: "/kindness/partners/opening-deck/mqais.webp", url: "https://webdirections.org/ai-engineer/hack-day/partners/" },
+    { name: "SoftSoc USYD", role: "university partner", slot: 14, field: "cream", caption: true, width: 269, height: 269, src: "/kindness/partners/opening-deck/softsoc-usyd.webp", url: "https://softsoc.org/" },
+  ] as Array<
     KindnessLogo & {
+      role: string;
+      caption?: boolean;
+      captionLabel?: string;
       slot?: number;
       field?: "ink" | "ink-2" | "cream" | "cream-2" | "teal" | "yellow" | "blue" | "purple" | "orange";
       shape?: "pill" | "round";

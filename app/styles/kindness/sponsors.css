@@ -1,0 +1,98 @@
+.rk-page.rk-quest .rk-sec.rk-sponsors {
+  background: radial-gradient(ellipse at 18% 8%, #fff 0%, transparent 46%),
+    radial-gradient(ellipse at 94% 29%, #fff 0%, transparent 35%),
+    linear-gradient(175deg, var(--rk-quest-card), #e8f6ff 55%, var(--rk-quest-card));
+}
+
+.rk-sponsors__inner {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.rk-sponsors__header h2 {
+  font-size: clamp(2rem, 6.4vw, 5.5rem);
+  line-height: 1.07;
+  margin: .3em 0;
+}
+
+.rk-sponsors__header > p:last-child {
+  max-width: 54ch;
+}
+
+.rk-sponsors__group {
+  margin-block-start: clamp(1.8rem, 4vw, 3.25rem);
+}
+
+.rk-sponsors__group h3 {
+  font: 700 clamp(1.05rem, 2vw, 1.35rem)/1.3 var(--rk-mono);
+  margin: 0 0 .7rem;
+}
+
+.rk-sponsors__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: .95rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rk-sponsors__card {
+  border-radius: 1rem;
+  border: 2px solid var(--rk-quest-border);
+  background: #fff;
+  box-shadow: 3px 4px 0 var(--rk-quest-shadow);
+  min-width: 0;
+  padding: 1rem;
+}
+
+.rk-sponsors__group:first-of-type .rk-sponsors__card {
+  max-width: 34rem;
+}
+
+.rk-sponsors__logo {
+  display: grid;
+  width: min(100%, 11rem);
+  height: 3.75rem;
+  place-items: center;
+  border-radius: .55rem;
+  margin-block-end: .8rem;
+  padding: .375rem .6rem;
+}
+
+.rk-sponsors__logo--dark {
+  background: #161616;
+}
+
+.rk-sponsors__logo img {
+  width: 100%;
+  height: 3rem;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.rk-sponsors__card h4 {
+  font: 700 1.07rem/1.3 var(--rk-body);
+  margin: 0 0 .33rem;
+}
+
+.rk-sponsors__card a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  overflow-wrap: anywhere;
+}
+
+.rk-sponsors__card a:hover {
+  color: var(--rk-quest-accent);
+}
+
+.rk-sponsors__card a:focus-visible {
+  outline: 2px solid var(--rk-quest-accent);
+  outline-offset: 3px;
+}
+
+.rk-sponsors__card p {
+  margin: 0;
+  font: 400 .98rem/1.48 var(--rk-body);
+}
