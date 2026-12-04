@@ -83,8 +83,8 @@ export function roomName(n: number): string {
 /**
  * Rows from the rooms form: room_url_<i> (and room_id_<i> for a saved room).
  * Organisers only paste links; blank boxes are skipped and rooms are lettered
- * A, B, C… in order. Any team can pitch in any room (judges join from
- * everywhere), so every room is stored as "virtual" for the backend.
+ * A, B, C… in order. room_location_<i> says which city's teams the room
+ * is for (its judges' city); the shuffle fills same-city rooms first.
  */
 export type RoomRow = { id?: number; name: string; url: string; location: string };
 
@@ -96,7 +96,8 @@ export function parseRoomRows(form: FormData): { rooms: RoomRow[] } | { error: s
     const name = roomName(rooms.length + 1);
     if (!isMeetingLink(url)) return { error: `${name} needs a full Zoom link starting with https://` };
     const id = Number(form.get(`room_id_${index}`));
-    const row = { name, url, location: "virtual" };
+    const picked = String(form.get(`room_location_${index}`) || "");
+    const row = { name, url, location: isLocation(picked) ? picked : "virtual" };
     rooms.push(Number.isInteger(id) && id > 0 ? { id, ...row } : row);
   }
   if (!rooms.length) return { error: "Add at least one Zoom link." };

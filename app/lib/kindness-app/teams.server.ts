@@ -201,7 +201,7 @@ export function savePitchRooms(ctx: BackendContext, rooms: { id?: number; name: 
 export function shufflePitches(ctx: BackendContext, startAt: string, minutesPerTeam: number) {
   return callBackend<KindnessPitchSchedule>(ctx, appPath("staff/pitches/schedule/"), {
     method: "POST",
-    body: { start_at: startAt, minutes_per_team: minutesPerTeam, any_room: true },
+    body: { start_at: startAt, minutes_per_team: minutesPerTeam, prefer_location: true },
   });
 }
 

@@ -143,17 +143,28 @@ function RoomsForm({ rooms }: { rooms: KindnessPitchSchedule["rooms"] }) {
       <h3>Zoom rooms</h3>
       <p className="ka-hint">
         Paste one Zoom link per room, up to {MAX_PITCH_ROOMS}. Rooms are named automatically in order (Room A, Room B,
-        Room C…), so paste them in the same order as your Zoom meetings. Any team can pitch in any room. Leave a box
-        empty to skip it; clearing a saved link removes that room and its teams lose their slots.
+        Room C…). Set "Teams from" to the city of that room's judges: the shuffle puts Sydney teams in Sydney rooms and
+        Melbourne teams in Melbourne rooms where it can, and keeps every room the same size. Leave a box empty to skip
+        it; clearing a saved link removes that room and its teams lose their slots.
       </p>
       {Array.from({ length: MAX_PITCH_ROOMS }, (_, index) => {
         const room = rooms[index];
         return (
-          <div key={index} className="ka-room-row ka-room-row--link">
+          <div key={index} className="ka-room-row">
             {room ? <input type="hidden" name={`room_id_${index}`} value={room.id} /> : null}
             <label className="ka-field">
               <span className="ka-room-code">{room ? room.name : roomName(index + 1)}</span>
               <input type="url" name={`room_url_${index}`} defaultValue={room?.url ?? ""} placeholder="https://zoom.us/j/..." autoComplete="off" />
+            </label>
+            <label className="ka-field">
+              Teams from
+              <select name={`room_location_${index}`} defaultValue={room?.location ?? "virtual"}>
+                {LOCATIONS.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.value === "virtual" ? "Online / anywhere" : option.label}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
         );
@@ -207,7 +218,7 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
       <Form method="post" className="ka-form">
         <h3>Shuffle and assign</h3>
         <p className="ka-hint">
-          Puts every team in a random order and spreads them evenly across all the rooms. Rooms run at the same
+          Puts every team in a random order and spreads them evenly across the rooms, matching each team to a room for its city where it can. Rooms run at the same
           time. This hides the schedule from teams until you publish again.
         </p>
         <input type="hidden" name="has_schedule" value={scheduled.length ? "yes" : "no"} />
@@ -237,7 +248,7 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
             <h3>
               {room.name}{" "}
               <small>
-                ({teams.length}{" "}
+                ({locationLabel(room.location)} · {teams.length}{" "}
                 {teams.length === 1 ? "team" : "teams"})
               </small>
             </h3>

@@ -91,6 +91,8 @@ test("room rows: links only, lettered A, B, C in order, ids kept", () => {
       form({
         room_id_0: "7",
         room_url_0: " https://zoom.us/j/1 ",
+        room_location_0: "sydney",
+        room_location_2: "perth",
         room_url_2: "https://zoom.us/j/3",
         room_id_5: "9",
         room_url_5: "https://us02web.zoom.us/j/2?pwd=x",
@@ -98,7 +100,7 @@ test("room rows: links only, lettered A, B, C in order, ids kept", () => {
     ),
   ).toEqual({
     rooms: [
-      { id: 7, name: "Room A", url: "https://zoom.us/j/1", location: "virtual" },
+      { id: 7, name: "Room A", url: "https://zoom.us/j/1", location: "sydney" },
       { name: "Room B", url: "https://zoom.us/j/3", location: "virtual" },
       { id: 9, name: "Room C", url: "https://us02web.zoom.us/j/2?pwd=x", location: "virtual" },
     ],
