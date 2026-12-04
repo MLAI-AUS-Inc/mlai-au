@@ -47,7 +47,7 @@ export const facts = {
     both: "https://luma.com/n6q3mp7y" as string | null,
   },
   /** MLAI Slack invite link. Not confirmed yet. */
-  slackUrl: null as string | null,
+  slackUrl: "https://mlai-aus.slack.com/archives/C0CNEPQHHGD",
   /** Where a for-purpose business pitches a problem. Not confirmed yet. */
   pitchProblemUrl: null as string | null,
   /** Where a society, club or meetup asks to come as a crew. Not confirmed yet. */
