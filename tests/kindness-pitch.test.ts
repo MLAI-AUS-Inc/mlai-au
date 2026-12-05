@@ -193,3 +193,23 @@ test("room judges: listed by room name, empty for unknown rooms", async () => {
   expect(roomJudges("Room Z")).toEqual([]);
   expect(roomJudges(null)).toEqual([]);
 });
+
+test("break: teams after the chosen slot move later, latest first", async () => {
+  const { breakMoves } = await import("../app/lib/kindness-app/organisers");
+  const t = (id: number, room: number, order: number, at: string) => ({ id, pitch: { room_id: room, order, pitch_at: at } });
+  const moves = breakMoves(
+    [
+      t(1, 1, 1, "2026-12-05T04:00:00Z"),
+      t(2, 1, 2, "2026-12-05T04:08:00Z"),
+      t(3, 1, 3, "2026-12-05T04:16:00Z"),
+      t(4, 2, 3, "2026-12-05T04:16:00Z"),
+      { id: 5, pitch: null },
+    ],
+    2,
+    10,
+  );
+  expect(moves).toEqual([
+    [3, 1, "2026-12-05T04:26:00.000Z"],
+    [4, 2, "2026-12-05T04:26:00.000Z"],
+  ]);
+});
