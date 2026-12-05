@@ -103,3 +103,24 @@ export function parseRoomRows(form: FormData): { rooms: RoomRow[] } | { error: s
   if (!rooms.length) return { error: "Add at least one Zoom link." };
   return { rooms };
 }
+
+/**
+ * A break partway through: every team pitching at slot `afterSlot + 1` or later
+ * (in any room) moves `minutes` later. Returns [teamId, roomId, newIso] moves.
+ */
+export function breakMoves(
+  teams: { id: number; pitch: { room_id: number; pitch_at: string | null; order: number | null } | null }[],
+  afterSlot: number,
+  minutes: number,
+): [number, number, string][] {
+  const moves: [number, number, string][] = [];
+  for (const team of teams) {
+    const pitch = team.pitch;
+    if (!pitch?.pitch_at || !pitch.order || pitch.order <= afterSlot) continue;
+    const at = Date.parse(pitch.pitch_at);
+    if (Number.isNaN(at)) continue;
+    moves.push([team.id, pitch.room_id, new Date(at + minutes * 60000).toISOString()]);
+  }
+  // Latest first, so a moved team never lands on a slot that's still occupied.
+  return moves.sort((a, b) => b[2].localeCompare(a[2]));
+}

@@ -7,6 +7,7 @@ import { scheduleGrid } from "~/lib/kindness-app/schedule-grid";
 import { BackendError, backendMessage, responseHeaders } from "~/lib/kindness-app/backend.server";
 import { requireStaff } from "~/lib/kindness-app/staff.server";
 import {
+  breakMoves,
   LOCATIONS,
   MAX_PITCH_ROOMS,
   roomName,
@@ -77,6 +78,16 @@ export async function action({ request }: Route.ActionArgs) {
       if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) throw new Error("Minutes per team must be 1 to 60.");
       await shufflePitches(ctx, startAt, minutes);
       result = { ok: "Teams shuffled and assigned. Check the running order, then publish it." };
+    } else if (intent === "add_break") {
+      if (form.get("confirm") !== "yes") throw new Error("Tick the box to add the break.");
+      const afterSlot = Number(form.get("after_slot"));
+      const breakMinutes = Number(form.get("break_minutes"));
+      if (!Number.isInteger(afterSlot) || afterSlot < 1 || afterSlot > 30) throw new Error("Choose which team the break comes after.");
+      if (!Number.isInteger(breakMinutes) || breakMinutes < 1 || breakMinutes > 60) throw new Error("Break length must be 1 to 60 minutes.");
+      const current = await getPitchSchedule(ctx);
+      const moves = breakMoves(current.teams, afterSlot, breakMinutes);
+      for (const [teamId, roomId, pitchAt] of moves) await setTeamPitch(ctx, teamId, roomId, pitchAt);
+      result = { ok: `Added a ${breakMinutes}-minute break after team ${afterSlot} in every room (${moves.length} teams moved later).` };
     } else if (intent === "move_team") {
       const teamId = Number(form.get("team_id"));
       const roomId = String(form.get("room_id") || "");
@@ -239,6 +250,35 @@ function PitchPanel({ schedule }: { schedule: KindnessPitchSchedule | null }) {
         <Button value="shuffle" disabled={busy || !schedule.rooms.length}>Shuffle and assign</Button>
         {!schedule.rooms.length ? <p className="ka-hint">Save at least one room first.</p> : null}
       </Form>
+
+      {scheduled.length ? (
+        <Form method="post" className="ka-form">
+          <h3>Add a break</h3>
+          <p className="ka-hint">
+            Moves every team after the chosen slot later, in every room at once. Do this after the final shuffle (shuffling
+            again removes the break), and press it only once.
+          </p>
+          <label className="ka-field">
+            Break after team number
+            <input
+              type="number"
+              name="after_slot"
+              min={1}
+              max={30}
+              defaultValue={Math.max(1, Math.ceil(Math.max(0, ...scheduled.map(team => team.pitch?.order ?? 0)) / 2))}
+              required
+            />
+          </label>
+          <label className="ka-field">
+            Break length (minutes)
+            <input type="number" name="break_minutes" min={1} max={60} defaultValue={10} required />
+          </label>
+          <label className="ka-row">
+            <input type="checkbox" name="confirm" value="yes" required /> Yes, move the later teams
+          </label>
+          <Button value="add_break" disabled={busy}>Add break</Button>
+        </Form>
+      ) : null}
 
       {schedule.rooms.map(room => {
         const teams = scheduled
