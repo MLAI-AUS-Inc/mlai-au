@@ -2,8 +2,8 @@
 // Update this list if organisers move a judge to another room.
 export const ROOM_JUDGES: Record<string, readonly string[]> = {
   "Room A": ["Rodger Liang", "Dr Sam Donegan", "Andrew Scott"],
-  "Room B": ["Juan Ossa-Moreno", "Varun", "Arafat Tehsin", "Daniel (Autohand)"],
-  "Room C": ["John", "Jeremy"],
+  "Room B": ["Juan Ossa-Moreno", "Varun", "Arafat Tehsin"],
+  "Room C": ["John", "Jeremy", "Daniel (Autohand)"],
   "Room D": ["MaYa", "Sajjad", "Daniel", "Susan Toby"],
   "Room E": ["Krisha", "Theo Adis", "Samantha Woodward"],
   "Room F": ["Elsa Tsia", "Shraey Bhatia", "Tung"],
