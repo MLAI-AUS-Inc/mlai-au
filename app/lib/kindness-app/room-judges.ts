@@ -5,9 +5,9 @@ export const ROOM_JUDGES: Record<string, readonly string[]> = {
   "Room B": ["Juan Ossa-Moreno", "Varun", "Arafat Tehsin", "Daniel (Autohand)"],
   "Room C": ["John", "Daniel", "Jeremy"],
   "Room D": ["MaYa", "Sajjad"],
-  "Room E": ["Susan Toby", "Tung"],
+  "Room E": ["Susan Toby", "Samantha Woodward"],
   "Room F": ["Krisha", "Theo Adis"],
-  "Room G": ["Elsa Tsia", "Shraey Bhatia", "Samantha Woodward"],
+  "Room G": ["Elsa Tsia", "Shraey Bhatia", "Tung"],
 };
 
 export function roomJudges(roomName: string | null | undefined): readonly string[] {
