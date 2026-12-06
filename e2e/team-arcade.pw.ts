@@ -323,59 +323,77 @@ test("neutral Up crosses a nearby CPU and both fighters face their new sides", a
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Real keyboard crossover supplements deterministic jump tests.");
+  // Drive the real renderer/CPU clock explicitly during the approach and jump.
+  // Wall-time polling can miss the first safe approach, then jump into an attack
+  // that correctly cancels carry. Network/CI latency must not choose that setup.
+  const clockStart = new Date("2026-12-01T00:00:00Z");
+  await page.clock.install({ time: clockStart });
   await home(page);
   await open(page);
   await pick(page, "sam", "ryan");
-  // Seed only the match-start event. Phaser still gets normal unique texture IDs.
+  await page.clock.pauseAt(new Date(clockStart.getTime() + 60_000));
+  // Dispatch the setup click in one JS stack: a native listener's microtask can
+  // restore Math.random before React's delegated click handler reads the seed.
+  // Restore before the asynchronous Phaser import creates unique texture IDs.
   await page.getByRole("button", { name: "START MATCH", exact: true }).evaluate((button) => {
-    button.addEventListener("click", () => {
-      const original = Math.random;
-      Math.random = () => { Math.random = original; return 0.421; };
-      queueMicrotask(() => { Math.random = original; });
-    }, { capture: true, once: true });
+    const original = Math.random;
+    try {
+      Math.random = () => 0.421;
+      (button as HTMLButtonElement).click();
+    } finally {
+      Math.random = original;
+    }
   });
-  await start(page);
   const cabinet = page.locator(".arcade-cabinet");
+  const frame = () => page.clock.runFor(17);
+  // Pump only loading frames until the real runtime is ready. Asset/network
+  // latency cannot advance the fight before the fixture starts its approach.
+  await expect.poll(async () => {
+    await frame();
+    return cabinet.getAttribute("data-mode");
+  }, { timeout: 30000 }).toBe("ready");
+  await expect(page.locator(".arcade-versus")).toBeVisible();
+  await expect(page.locator(".arcade-stage canvas")).toHaveCount(1);
+  for (let i = 0; i < 250 && await cabinet.getAttribute("data-phase") !== "fight"; i++) await frame();
+  await expect(cabinet).toHaveAttribute("data-phase", "fight");
   const position = () => cabinet.evaluate((element) => ({
     player: Number(element.getAttribute("data-player-x")),
     cpu: Number(element.getAttribute("data-cpu-x")),
     playerY: Number(element.getAttribute("data-player-y")),
     cpuY: Number(element.getAttribute("data-cpu-y")),
   }));
-  let crossed = false, side = 1;
-  // A live CPU can interrupt takeoff or jump away. Re-approach grounded range
-  // before each attempt; require the player's own airborne travel to cross it.
-  for (let attempt = 0; attempt < 3 && !crossed; attempt++) {
-    for (let frame = 0; frame < 100; frame++) {
-      const state = await position();
-      if (Math.abs(state.cpu - state.player) <= 100 && state.playerY === 0 && state.cpuY === 0) break;
-      const toward = state.player < state.cpu ? "d" : "a";
-      await page.keyboard.up(toward === "d" ? "a" : "d");
-      await page.keyboard.down(toward);
-      await page.waitForTimeout(30);
-    }
-    await page.keyboard.up("a");
-    await page.keyboard.up("d");
-    const before = await position();
-    if (Math.abs(before.cpu - before.player) > 135 || before.playerY !== 0 || before.cpuY !== 0) continue;
-    side = Math.sign(before.cpu - before.player);
-    await page.keyboard.down("ArrowUp");
-    for (let frame = 0; frame < 80; frame++) {
-      const state = await position();
-      if (state.playerY > 20) await page.keyboard.up("ArrowUp");
-      if (state.playerY > 0 && (state.player - before.player) * side > 54 && (state.cpu - state.player) * side < -10) {
-        crossed = true;
-        break;
-      }
-      await page.waitForTimeout(30);
-    }
-    await page.keyboard.up("ArrowUp");
-    if (!crossed) await expect.poll(async () => (await position()).playerY, { timeout: 2500 }).toBe(0);
+  await page.keyboard.down("d");
+  for (let i = 0; i < 100; i++) {
+    const state = await position();
+    if (state.cpu - state.player <= 130) break;
+    await frame();
   }
+  await page.keyboard.up("d");
+  const before = await position();
+  expect(before.cpu - before.player, "First approach must be within neutral-hop range").toBeGreaterThan(54);
+  expect(before.cpu - before.player).toBeLessThanOrEqual(135);
+  expect(before.playerY).toBe(0);
+  expect(before.cpuY).toBe(0);
+  expect(await hp(page, "player")).toBe(100);
+  const side = Math.sign(before.cpu - before.player);
+  let crossed = false;
+  await page.keyboard.down("ArrowUp");
+  for (let i = 0; i < 80; i++) {
+    await frame();
+    const state = await position();
+    if (state.playerY > 20) await page.keyboard.up("ArrowUp");
+    if (state.playerY > 0 && (state.player - before.player) * side > 54 && (state.cpu - state.player) * side < -10) {
+      crossed = true;
+      break;
+    }
+  }
+  await page.keyboard.up("ArrowUp");
   expect(crossed, "Neutral Up should carry a close airborne player past a grounded CPU").toBe(true);
+  expect(await hp(page, "player"), "The crossover must not be interrupted by a CPU hit").toBe(100);
   await expect(cabinet).toHaveAttribute("data-player-facing", String(-side));
   await page.screenshot({ path: testInfo.outputPath("jump-cross.png") });
-  await expect.poll(async () => (await position()).playerY, { timeout: 2500 }).toBe(0);
+  for (let i = 0; i < 60 && (await position()).playerY !== 0; i++) await frame();
+  expect((await position()).playerY).toBe(0);
   await expect(cabinet).toHaveAttribute("data-cpu-facing", String(side));
   const landed = await position();
   expect((landed.cpu - landed.player) * side).toBeLessThanOrEqual(-54);
