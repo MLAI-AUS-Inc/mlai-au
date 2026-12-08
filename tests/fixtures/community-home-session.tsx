@@ -20,10 +20,20 @@ globalThis.fetch = (async (url: URL, options?: RequestInit) => {
   return reply();
 }) as typeof fetch;
 
+function joinLink() {
+  return browser.document.querySelector('a[href="/join"]');
+}
+
+function assertSignedOut() {
+  const entry = browser.document.querySelector('a[href="https://chat.mlai.au/home"]')!;
+  assert.match(entry.textContent, /Sign into community/);
+  assert.match(joinLink()?.textContent ?? "", /Join the community/);
+  assert.equal(joinLink()?.closest("#hero")?.id, "hero");
+}
+
 const root = createRoot(browser.document.body as any);
 await act(async () => root.render(<Hero />));
-const entry = browser.document.querySelector('a[href="https://chat.mlai.au/home"]')!;
-assert.match(entry.textContent, /Sign into community/);
+assertSignedOut();
 assert.equal(calls[0].url, "https://api.mlai.au/api/v1/community-chat/auth/session/entry/");
 assert.equal(calls[0].options?.credentials, "include");
 assert.equal(calls[0].options?.cache, "no-store");
@@ -33,18 +43,24 @@ async function revisit() {
 }
 reply = () => Response.json({ signedIn: true, initial: "C" });
 await revisit();
+const entry = browser.document.querySelector('a[href="https://chat.mlai.au/home"]')!;
 assert.match(entry.textContent, /Open MLAI Portal/);
 assert.equal(entry.querySelector('span[aria-hidden="true"]')?.textContent, "C");
 assert.equal(entry.getAttribute("href"), "https://chat.mlai.au/home");
+assert.equal(joinLink(), null);
 
 reply = () => Response.json({ signedIn: true, initial: "" });
 await revisit();
 assert.match(entry.textContent, /Open MLAI Portal/);
+assert.equal(joinLink(), null);
 reply = () => Response.json({ signedIn: false });
 await revisit();
-assert.match(entry.textContent, /Sign into community/);
+assertSignedOut();
+reply = () => new Response(null, { status: 503 });
+await revisit();
+assertSignedOut();
 reply = () => { throw new Error("offline"); };
 await revisit();
-assert.match(entry.textContent, /Sign into community/);
+assertSignedOut();
 await act(async () => root.unmount());
 await browser.happyDOM.close();

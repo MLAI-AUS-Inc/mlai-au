@@ -1,3 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Window } from "happy-dom";
+import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 import { describe, expect, test } from "bun:test";
 import {
   canonicalJoinPath,
@@ -5,7 +9,7 @@ import {
   memberSignInUrl,
   normalizeMemberJoinIntent,
 } from "../app/lib/member-entry";
-import { headers, loader } from "../app/routes/join";
+import Join, { headers, loader } from "../app/routes/join";
 
 const origin = "https://127.0.0.1:14420";
 
@@ -70,6 +74,24 @@ describe("public join request normalization", () => {
   test("canonical entry and render headers do not cache account entry", () => {
     expect(canonicalJoinPath("explore")).toBe("/join");
     expect(headers()["Cache-Control"]).toBe("no-store");
+  });
+
+  test("Continue to MLAI opens the Chat email gate and members can still sign in", async () => {
+    const routes = [{ path: "/join", Component: Join, loader }];
+    const handler = createStaticHandler(routes);
+    const context = await handler.query(new Request("https://mlai.au/join"));
+    if (context instanceof Response) throw new Error(`unexpected redirect to ${context.headers.get("Location")}`);
+    const html = renderToStaticMarkup(createElement(StaticRouterProvider, {
+      router: createStaticRouter(routes, context),
+      context,
+    }));
+    const document = new Window().document;
+    document.body.innerHTML = html;
+    const continueLink = [...document.querySelectorAll("a")].find(link => link.textContent?.includes("Continue to MLAI"));
+    const signIn = [...document.querySelectorAll("a")].find(link => link.textContent?.includes("Member sign in"));
+    expect(continueLink?.getAttribute("href")).toBe(memberJoinUrl("explore"));
+    expect(memberJoinUrl("explore")).toBe("https://chat.mlai.au/home?intent=explore");
+    expect(signIn?.getAttribute("href")).toBe(memberSignInUrl());
   });
 });
 
