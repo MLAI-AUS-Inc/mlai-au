@@ -31,6 +31,7 @@
     "test:coverage:check": "bun run test:coverage",
     "check:indexing": "bun test --timeout 30000 tests/search-indexing-sitemap.test.ts tests/article-pagination.test.ts tests/document-metadata.test.tsx tests/worker-request-policy.test.ts tests/substack-request-timeout.test.ts tests/search-indexing-reading-links.test.tsx tests/search-indexing-production-protection.test.ts tests/homepage-feed-fallback.test.tsx tests/homepage-deferred-budget.test.ts tests/server-cache.test.ts",
     "build:verify": "bun run build",
+    "check:search-analytics": "tsx scripts/check-search-analytics.ts",
     "check:indexing:browser": "bun scripts/check-document-metadata-browser.ts"
   },
   "dependencies": {

@@ -1,3 +1,5 @@
+import { MarketingDocument } from "~/lib/marketing-document";
+import { type StudioOutcome, campaignFor, consumeStudioOutcome, marketingChoice, openCleanLanding, privacySignal, receiptMessages, saveMarketingChoice, studioForm, takeJourney } from "~/lib/marketing-journeys";
 import {
   isRouteErrorResponse,
   Links,
@@ -23,6 +25,7 @@ import {
   canStartMarketingAnalytics,
   installAnalyticsNavigationBoundary,
   installMarketingAnalytics,
+  installMarketingIntents,
   isAnalyticsPublicLocation,
   publicPageView,
 } from "~/lib/analytics-privacy";
@@ -87,17 +90,47 @@ export function Layout({ children }: { children: ReactNode }) {
   // Eligibility is fixed for this document. A private-origin SPA visit must
   // never start recorders later just because it reaches a public screen.
   const [analyticsDocument, setAnalyticsDocument] = useState(false);
+  const [showPreferences, setShowPreferences] = useState(false);
+  const [choice, setChoice] = useState<ReturnType<typeof marketingChoice>>(null);
+  const [journey, setJourney] = useState<ReturnType<typeof takeJourney>>({});
+  const viewed = useRef("");
+  const pendingOutcome = useRef<StudioOutcome | undefined>(undefined);
   const blocker = useBlocker(analyticsDocument);
   const mustReplaceDocument = analyticsDocumentNeedsReplacement(analyticsDocument, location);
 
   useEffect(() => {
-    if (
-      import.meta.env.PROD &&
-      canStartMarketingAnalytics(window.location.href, document.referrer)
-    ) {
-      setAnalyticsDocument(true);
+    if (!import.meta.env.PROD || privacySignal(window)) return;
+    const url = new URL(window.location.href);
+    const campaign = campaignFor(url);
+    const form = studioForm(url);
+    const clean = new URL(url);
+    if (campaign) clean.search = "";
+    if (form) {
+      clean.pathname = "/mlai-studio";
+      clean.hash = "";
     }
+    if (!canStartMarketingAnalytics(clean.href, document.referrer)) return;
+    const saved = marketingChoice(window);
+    setChoice(saved);
+    setShowPreferences(true);
+    if (campaign && saved === "granted") {
+      openCleanLanding(window, url.pathname, campaign);
+      return;
+    }
+    if (campaign || form) return;
+    const received = takeJourney(window);
+    pendingOutcome.current = received.outcome;
+    setJourney(received);
+    setAnalyticsDocument(saved === "granted");
   }, []);
+
+  useEffect(() => {
+    const onStorage = () => {
+      if (analyticsDocument && marketingChoice(window) !== "granted") window.location.reload();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [analyticsDocument]);
 
   useEffect(() => {
     if (!analyticsDocument) return;
@@ -115,13 +148,22 @@ export function Layout({ children }: { children: ReactNode }) {
         clarity: CLARITY_TAG_ID,
         pixel: "925764322445149",
         ahrefs: "R27fA2BeFrzb0BXu5adbpQ",
-      })
+      }, journey.campaign)
     ) return;
     const payload = publicPageView(window.location.href, document.title);
     const gtag = (window as typeof window & { gtag?: (...args: unknown[]) => void }).gtag;
-    if (payload) gtag?.("event", "page_view", payload);
-    return trackPublicDocument(import.meta.env.VITE_POSTHOG_PROJECT_TOKEN);
-  }, [analyticsDocument, location.pathname]);
+    if (payload && viewed.current !== payload.page_path) {
+      viewed.current = payload.page_path;
+      gtag?.("event", "page_view", payload);
+    }
+    if (gtag && location.pathname === "/mlai-studio") {
+      const outcome = consumeStudioOutcome(pendingOutcome, window.location.href);
+      if (outcome) gtag("event", outcome, { send_to: GA_MEASUREMENT_ID });
+    }
+    const stopIntents = installMarketingIntents(window);
+    const stopPosthog = trackPublicDocument(import.meta.env.VITE_POSTHOG_PROJECT_TOKEN);
+    return () => { stopIntents(); stopPosthog?.(); };
+  }, [analyticsDocument, location.pathname, journey]);
 
   useEffect(() => {
     if (blocker.state === "blocked") {
@@ -150,6 +192,22 @@ export function Layout({ children }: { children: ReactNode }) {
     );
   }
 
+  const documentUrl = new URL(location.pathname + location.search + location.hash, "https://mlai.au");
+  const preferences = showPreferences && (isAnalyticsPublicLocation(location) || studioForm(documentUrl) || campaignFor(documentUrl)) && (
+    <section aria-label="Analytics preferences" className="relative z-10 rounded-xl bg-white px-4 py-3 text-center text-sm text-black">
+      <p>{choice === null
+        ? "May we use analytics and session recording on public pages to see what people find useful?"
+        : choice === "granted" ? "Optional site analytics are on." : "Optional site analytics are off."}</p>
+      {(choice === null ? [true, false] : [choice !== "granted"]).map(grant => (
+        <button key={String(grant)} type="button" className="mx-2 min-h-11 px-3 underline" onClick={() => {
+          saveMarketingChoice(window, grant);
+          setChoice(marketingChoice(window));
+          if (!studioForm(new URL(window.location.href))) window.location.reload();
+        }}>{grant ? "Allow analytics" : "Keep analytics off"}</button>
+      ))}
+    </section>
+  );
+
   return (
     <html lang="en" suppressHydrationWarning data-mlai-analytics-document={analyticsDocument ? "true" : undefined}>
       <head>
@@ -177,9 +235,14 @@ export function Layout({ children }: { children: ReactNode }) {
           </>
         )}
         <div className={hideSiteChrome ? undefined : "lg:pl-[220px] bg-[var(--brutalist-beige)]"}>
-          {children}
+          {journey.outcome && location.pathname === "/mlai-studio" && (
+            <section role="status" className="bg-emerald-100 p-6 font-bold text-emerald-950">
+              {receiptMessages[journey.outcome]} <a className="underline" href={journey.outcome === "studio_project_brief_submitted" ? "/mlai-studio/start-project" : "/mlai-studio/build-with-us"}>Submit another</a>
+            </section>
+          )}
+          <MarketingDocument.Provider value={analyticsDocument}>{children}</MarketingDocument.Provider>
         </div>
-        {hideSiteChrome ? null : <Footer />}
+        {hideSiteChrome ? preferences : <Footer>{preferences}</Footer>}
         <ScrollRestoration />
 
         <Scripts />
@@ -195,9 +258,9 @@ export default function App() {
   useEffect(() => {
     if (!firstDocument.current) return;
     firstDocument.current = false;
-    // Built HTML is immediately readable. Refresh the events, newsletter and
-    // article reading date from their public loaders after the first paint.
-    if (pathname === "/" || pathname === "/events" || pathname.startsWith("/articles/")) {
+    // Built HTML is immediately readable. Refresh home and calendar feeds after first paint. Articles
+    // refresh their optional event suggestions independently.
+    if (pathname === "/" || pathname === "/events") {
       void revalidate();
     }
   }, [pathname, revalidate]);

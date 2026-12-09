@@ -39,11 +39,11 @@ test('provider comparison is dated, specific and explicit about unequal fees and
   const html = render()
   for (const href of Object.values(learningSources)) expect(html).toContain('href="' + href + '"')
   for (const text of [
-    'checked 29 October 2026', 'not live availability', 'not teaching quality or employment outcomes',
+    'checked 29 October 2026', 'not live availability', 'track graduates into jobs',
     'Minimum eligibility does not guarantee admission', 'half a year full-time', 'A$4,940 per semester',
     '15 February 2027', '7 February 2027', 'ICT50220', 'pre-training/literacy/numeracy assessment',
     'A$15,810 full fee', 'A$8,823 government-subsidised', 'A$85 per semester', 'No dated intake was visible',
-    'Intermediate Python', 'not a no-coding introduction', 'A$1,000 including GST',
+    'Intermediate Python', 'You’ll need to code.', 'A$1,000 including GST',
     'Upcoming dates to be announced', 'no next intake or closing date is confirmed', 'fee period', 'written fee quote',
     'Melbourne Business School: AI for Business', 'A$3,500 including GST', 'A$3,950', '25–26 November 2026',
     'scope="row"', 'scope="col"', 'aria-label="Dated Melbourne AI course comparison"', 'tabindex="0"',

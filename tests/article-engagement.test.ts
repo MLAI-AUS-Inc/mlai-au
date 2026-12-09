@@ -21,6 +21,9 @@ test("engagement sends only public identifiers and never stores lead attribution
   const sent: unknown[][] = [];
   const dispatched: string[] = [];
   Object.defineProperty(globalThis, "window", { configurable: true, value: {
+    localStorage: { getItem: () => "granted" },
+    document: { referrer: "", documentElement: { dataset: { mlaiAnalyticsDocument: "true" } } },
+    location: { href: "https://mlai.au/articles/featured/learn-ai-melbourne", pathname: "/articles/featured/learn-ai-melbourne" },
     gtag: (...args: unknown[]) => sent.push(args),
     dispatchEvent: (event: Event) => dispatched.push(event.type),
     sessionStorage: { setItem: () => { throw new Error("Engagement must not store conversion attribution"); } },
@@ -39,6 +42,9 @@ test("unavailable or failing analytics cannot interrupt the reader", () => {
   Reflect.deleteProperty(globalThis, "window");
   expect(() => trackArticleEngagement("featured/example", "quiz_complete", "ai-or-not-v1")).not.toThrow();
   Object.defineProperty(globalThis, "window", { configurable: true, value: {
+    localStorage: { getItem: () => "granted" },
+    document: { referrer: "", documentElement: { dataset: { mlaiAnalyticsDocument: "true" } } },
+    location: { href: "https://mlai.au/articles/featured/learn-ai-melbourne", pathname: "/articles/featured/learn-ai-melbourne" },
     gtag: () => { throw new Error("blocked"); }, dispatchEvent: () => { throw new Error("blocked"); },
   } });
   expect(() => trackArticleEngagement("featured/example", "resource_open", "/downloads/example.txt")).not.toThrow();

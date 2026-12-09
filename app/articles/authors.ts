@@ -27,7 +27,7 @@ const authorRegistry = {
         honorificPrefix: 'Dr',
         credentials: 'MD, BBioMed',
         role: 'Medical Doctor, AI Startup Founder & Lead Editor',
-        bio: 'Sam leads the MLAI editorial team, combining deep research in machine learning with practical guidance for Australian teams adopting AI responsibly.',
+        bio: 'Sam is the President of MLAI and leads its editorial team. He writes about building AI products and how Australian teams can test them in practice.',
         affiliation: {
             name: 'MLAI',
             url: 'https://mlai.au/',

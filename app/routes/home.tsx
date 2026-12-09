@@ -256,7 +256,7 @@ export default function Home({ events, substackPosts }: { events: Promise<any>, 
 
         {/* Substack Updates */}
         <Suspense fallback={<SubstackUpdatesSkeleton />}>
-          <Await resolve={substackPosts} errorElement={<div className="py-8 text-center text-gray-600">Unable to load updates</div>}>
+          <Await resolve={substackPosts} errorElement={<SubstackUpdates posts={[]} />}>
             {(resolvedPosts) => <SubstackUpdates posts={resolvedPosts} />}
           </Await>
         </Suspense>

@@ -13,7 +13,7 @@ test('startup builder distinguishes learning from client work and supplies deliv
  expect(html).toContain('Builder delivery evidence');
  expect(html).toContain('14 hours total');
  expect(html).toContain('gap is 6 hours');
- expect(html).toContain('a synthetic project is not client experience');
+ expect(html).toContain('label it a practice project');
  expect(html).toContain('does not guarantee a project or job');
  expect(html).not.toContain('Choose your first milestone');
  expect(html).not.toContain('Registering becomes relevant once');
@@ -52,7 +52,7 @@ test('builder module preserves the published identity and matches registry metad
  const entry = ARTICLE_REGISTRY['featured/how-to-start-a-startup-as-an-ai-builder'];
  expect(DATE_PUBLISHED).toBe('2026-08-01');
  expect(DATE_PUBLISHED).toBe(entry.date);
- expect(DATE_MODIFIED).toBe('2026-10-29');
+ expect(DATE_MODIFIED).toBe('2026-12-09');
  expect(DATE_MODIFIED).toBe(entry.dateModified);
  expect(articleMeta.title).toBe(entry.title);
  expect(DESCRIPTION).toBe(entry.description);

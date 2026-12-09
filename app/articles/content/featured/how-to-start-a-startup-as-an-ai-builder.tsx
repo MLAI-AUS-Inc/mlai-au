@@ -18,7 +18,7 @@ const TOPIC = "Starting an AI startup: validate the problem and test your first 
 export const CATEGORY = "featured"
 export const SLUG = "how-to-start-a-startup-as-an-ai-builder"
 export const DATE_PUBLISHED = "2026-08-01"
-export const DATE_MODIFIED = "2026-10-29"
+export const DATE_MODIFIED = "2026-12-09"
 export const DESCRIPTION = "For AI-assisted builders: separate customer demand from delivery readiness, run a worked acceptance review and prepare an honest handover."
 const HERO_IMAGE = "https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/content-factory%2FU05QPB483K9%2FMLAI-AUS-Inc%2Fmlai-au%2Fimages%2Fhero-41fdd6b6-a76b-487c-a41e-5b2c34b9af49.jpg?alt=media&token=87d6ad27-1725-4aa1-a5cb-0bd7ad7297c6"
 const HERO_IMAGE_ALT = "Two people looking down together, one gesturing with a hand"
@@ -80,7 +80,7 @@ export const faqItems: FAQ[] = [
 
 export const summaryHighlights = {
   heading: "From a prototype to an honest delivery decision",
-  intro: "Use separate evidence for customer demand, technical behaviour and readiness to take on a brief.",
+  intro: "Find out who needs the work, then see if you can deliver it. You can do the second exercise on your laptop today.",
   items: [
     { label: "Investigate the user", description: "Record the current task and alternatives. A useful demo is not evidence of a sale or adoption." },
     { label: "Test the brief", description: "Reproduce a small event-reply review: the code tests pass, but an irrelevant answer means the delivery is held." },
@@ -138,15 +138,15 @@ export default function ArticleContent() {
       <ArticleTocPlaceholder className="bg-transparent" />
       <div data-cf-article-body className="prose prose-lg prose-slate max-w-none bg-transparent [&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_section]:scroll-mt-24">
         <section id="start-with-the-problem" data-cf-component-id="section:start-with-the-problem" data-cf-component-type="section" data-cf-component-label="Start with the evidence you need">
-          <p>If you use AI coding tools and are considering an AI startup, separate two questions: <strong>does someone need the product, and can you deliver the promised workflow?</strong> A polished demo answers neither on its own. This guide helps an early-career builder investigate the first question and reproduce a small delivery review for the second.</p>
-          <p>You do not need to found a company to learn delivery skills or apply for scoped project work. Start with the uncertainty that actually blocks you. The example below is an invented event-reply prototype, not an MLAI client project or event service.</p>
+          <p>Before you build an AI startup, ask one person to show you how they do the job today. Where do they lose time? What have they already tried? If a saved email reply fixes the problem, congratulations: you just saved yourself a weekend.</p>
+          <p>Then test whether you can deliver the part that still hurts. Below you can run a fictional event-reply tool, see which requirement it missed and decide whether you’d hand it to a customer. You can practise the same skills without starting a company.</p>
           <p>The recorded exercise was run on 10 September 2026 using {STARTUP_DELIVERY.runtime}. It retains the failed requirement and reproducible outputs. It has not received independent recipient acceptance.</p>
         </section>
 
         <section id="choose-a-testable-problem" data-cf-component-id="section:choose-a-testable-problem" data-cf-component-type="section" data-cf-component-label="Choose a problem you can investigate">
 <nav aria-label="Choose your next step" className="my-6 rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="m-0">Choose your task: <a href="#customer-investigation">investigate demand</a>, <a href="#delivery-review">review the supplied delivery</a>, or <a href={STARTUP_DELIVERY_ZIP} download>download the runnable kit</a>. Its recorded decision is HOLD: reproducing the tests does not mean the workflow is ready for a customer.</p></nav>
           <h2>1. Choose a problem you can investigate</h2>
-          <p>Write the user, current task and costly interruption before selecting a model. For example: “A club organiser finds an event notice, checks its timezone, then drafts a reply.” That is a research hypothesis—not proof that the organiser needs a chatbot.</p>
+          <p>Write the user, current task and costly interruption before selecting a model. For example: “A club organiser finds an event notice, checks its timezone, then drafts a reply.” Check whether the organiser actually finds that difficult before offering a chatbot.</p>
           <p>Ask a consenting potential user about the last time they did the task: what started it, which information they used, what failed and how they recovered. Ask to inspect a permitted, anonymised example if appropriate. Compare the proposed workflow with their current search, saved reply or manual process. Record what you observed separately from your interpretation.</p>
           <p>A useful contradictory finding might be that an existing template already solves the problem. In that case, stop expanding the AI prototype and investigate the remaining difficulty. Do not count compliments about a demo as payment, adoption or validated demand.</p>
         </section>
@@ -180,7 +180,7 @@ export default function ArticleContent() {
         </section>
 
         <section id="delivery-results" data-cf-component-id="section:delivery-results" data-cf-component-type="section" data-cf-component-label="Review the actual delivery results">
-          <h2 id="delivery-review">4. Review the actual result—not just the test badge</h2>
+          <h2 id="delivery-review">4. See which requirement the tests missed</h2>
           <p>The downloaded kit has <strong>{STARTUP_DELIVERY.tests} passing code tests</strong>: 14 for the prototype and eight for the delivery review. Some tests deliberately verify known failures. Passing them means the program behaved as recorded, not that it satisfied the brief.</p>
           <p>Against these eight selected application requirements, the rules matched <strong>{STARTUP_DELIVERY.baselineMatched} / {STARTUP_DELIVERY.cases}</strong> and the classifier matched <strong>{STARTUP_DELIVERY.candidateMatched} / {STARTUP_DELIVERY.cases}</strong>. The delivery decision is <strong>{STARTUP_DELIVERY.decision}</strong>. These invented development cases are visible to the author; the counts are not representative accuracy or independent evaluation.</p>
           <p className="text-sm">Scroll the table sideways on a small screen to compare both implementations.</p>
@@ -241,7 +241,7 @@ export default function ArticleContent() {
 
         <section id="builder-next-step" data-cf-component-id="section:builder-next-step" data-cf-component-type="section" data-cf-component-label="Choose your builder next step">
           <h2>Bring your own delivery evidence to the next step</h2>
-          <p>Keep evidence honest: a generated test is not a passing test, a mock is not a live integration, and a synthetic project is not client experience. Explain your own changes, AI coding tools used, what you manually reviewed, actual test results and unresolved limitations. Do not present this supplied starter as your original client work.</p>
+          <p>If you put this in a portfolio, label it a practice project. Link to the starter and point out the lines you changed. Say which AI tools you used, what you ran yourself and where you used a mock. Include the failed answer. Someone deciding whether to trust your work can learn a fair bit from how you handled that one.</p>
           <p>If you are still learning, reproduce the exercise and bring a question to a relevant <a href="/events">MLAI event</a>; check its topic, prerequisites and online or local format. If you can demonstrate broader delivery ability and want scoped paid work, the Studio application below is the appropriate next step. It does not guarantee a project or job.</p>
           <p>Share only permitted repository/demo material and realistic availability. The public intake is Australia-focused; New Zealand contractor eligibility remains unverified. Client permission is needed before assuming their work can enter a public portfolio.</p>
         </section>

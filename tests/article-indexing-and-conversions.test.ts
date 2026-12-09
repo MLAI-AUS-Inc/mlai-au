@@ -149,7 +149,7 @@ describe("beginner AI canonical rebuild", () => {
   test("retains one indexable canonical and retires the query duplicate", () => {
     expect(ARTICLE_REGISTRY[BEGINNER_AI_SLUG]).toBeDefined();
     expect(isArticleIndexable(ARTICLE_REGISTRY[BEGINNER_AI_SLUG])).toBeTrue();
-    expect(ARTICLE_REGISTRY[BEGINNER_AI_SLUG].dateModified).toBe("2026-10-29");
+    expect(ARTICLE_REGISTRY[BEGINNER_AI_SLUG].dateModified).toBe("2026-12-09");
     expect(ARTICLE_REGISTRY[BEGINNER_AI_DUPLICATE_SLUG]).toBeUndefined();
 
     const routesSource = readFileSync(

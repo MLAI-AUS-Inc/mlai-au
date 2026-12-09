@@ -108,6 +108,8 @@ export default function ArticlesIndex({ loaderData }: Route.ComponentProps) {
 
             {/* Featured Articles & Calendar Section */}
             <div className="max-w-6xl mx-auto px-4 lg:px-6">
+                <p className="mt-6">New to AI? Start with <a className="underline" href="/articles/featured/what-is-artificial-intelligence-in-simple-words">how a spam filter makes a decision</a>.
+                  If you already code, try <a className="underline" href="/articles/featured/a-practical-guide-on-how-to-create-an-artificial-intelligence">building a small classifier on your laptop</a>.</p>
                 {/* Featured Articles Grid */}
                 <section data-cf-slot="featured-articles">
                   <CardGrid columns={{ sm: 2, lg: 4 }} gap={4} className="mt-8">

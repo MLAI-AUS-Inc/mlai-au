@@ -67,6 +67,9 @@ jobs:
       - name: Verify public website analytics and replay masking
         run: node scripts/check-posthog-browser.mjs
 
+      - name: Verify public search, consent and Studio outcomes on the built Worker
+        run: bun run check:search-analytics
+
       - name: Check article delivery and keyboard controls
         run: bun run test:articles:browser
 

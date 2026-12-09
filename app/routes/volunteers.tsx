@@ -131,7 +131,7 @@ export default function Volunteers() {
               Help run Australia's AI community — and earn <b style={{ color: "#fff" }}>Roo Points</b> for every meaningful contribution. No experience required. Just show up and build.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 34 }}>
-              <a href="/join?intent=volunteer" className="vol-btn" style={{ background: "var(--orange)", color: "#fff", padding: "17px 28px", fontSize: 16 }}>I want to volunteer →</a>
+              <a data-marketing-intent="volunteer_application_click" href="/join?intent=volunteer" className="vol-btn" style={{ background: "var(--orange)", color: "#fff", padding: "17px 28px", fontSize: 16 }}>I want to volunteer →</a>
               <a href="#roles" onClick={anchor("roles")} className="vol-btn" style={{ background: "var(--yellow)", color: "var(--ink)", padding: "17px 28px", fontSize: 16 }}>See volunteer roles</a>
             </div>
           </div>
@@ -210,7 +210,7 @@ export default function Volunteers() {
                 <span style={{ fontSize: 15, lineHeight: 1.5, color: "#b8b2a4", maxWidth: 620 }}>
                   Choose a small contribution that fits your time. Organisers confirm participation and any task or shift details with you.
                 </span>
-                <a href={memberJoinUrl("volunteer")} className="vol-btn" style={{ background: "var(--orange)", color: "#fff", padding: "14px 24px", fontSize: 15 }}>Open Volunteer →</a>
+                <a data-marketing-intent="volunteer_application_click" href={memberJoinUrl("volunteer")} className="vol-btn" style={{ background: "var(--orange)", color: "#fff", padding: "14px 24px", fontSize: 15 }}>Open Volunteer →</a>
                 <a href={SLACK_INVITE} target="_blank" rel="noopener noreferrer" style={{ color: "#b8b2a4", textDecoration: "underline" }}>Prefer Slack? Join the conversation</a>
               </div>
             </section>
@@ -363,7 +363,7 @@ export default function Volunteers() {
           <span style={{ fontFamily: "var(--fq)", fontStyle: "italic", fontSize: 24, color: "#ffd9cc" }}>Keen to jump aboard the pirate ship?</span>
           <h2 className="vol-disp" style={{ fontSize: 62, lineHeight: 0.92, margin: "14px 0 0", color: "#fff" }}>Wait no longer,<br />click the button sailor.</h2>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap", marginTop: 34 }}>
-            <a href="/join?intent=volunteer" className="vol-btn vol-btn--big" style={{ background: "var(--ink)", color: "#fff", padding: "18px 32px", fontSize: 17 }}>I want to volunteer →</a>
+            <a data-marketing-intent="volunteer_application_click" href="/join?intent=volunteer" className="vol-btn vol-btn--big" style={{ background: "var(--ink)", color: "#fff", padding: "18px 32px", fontSize: 17 }}>I want to volunteer →</a>
             <a href={ROO_URL} className="vol-btn" style={{ background: "var(--yellow)", color: "var(--ink)", padding: "18px 32px", fontSize: 17 }}>See the Roo Points system</a>
           </div>
         </section>

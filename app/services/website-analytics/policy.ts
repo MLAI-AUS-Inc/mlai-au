@@ -1,3 +1,4 @@
+import { marketingChoice } from "../../lib/marketing-journeys";
 import { canStartMarketingAnalytics } from "../../lib/analytics-privacy";
 
 // Share the exclusions between click capture and the replay DOM recorder.
@@ -8,8 +9,7 @@ export const privateElements = [
 ];
 
 export function canCaptureDocument() {
-  return navigator.doNotTrack !== "1" &&
-    !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl &&
+  return marketingChoice(window) === "granted" &&
     canStartMarketingAnalytics(location.href, document.referrer) &&
     !document.querySelector('meta[name="robots"]')?.getAttribute("content")?.toLowerCase().includes("noindex");
 }

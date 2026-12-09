@@ -1,7 +1,8 @@
 // Isolated real React event propagation; no vendor script, provider or navigation executes.
 import { Window } from "happy-dom";
 import assert from "node:assert/strict";
-const browser = new Window({ url: "https://mlai.au/articles/featured/public-guide" });
+const browser = new Window({ url: "https://mlai.au/articles/featured/learn-ai-melbourne" });
+browser.localStorage.setItem("mlai:marketing-consent", "granted");
 for (const name of ["window", "document", "navigator", "HTMLElement", "Element", "Event", "MouseEvent", "CustomEvent"]) {
   Object.defineProperty(globalThis, name, { configurable: true, value: name === "window" ? browser : name === "document" ? browser.document : (browser as any)[name] });
 }
@@ -37,7 +38,8 @@ assert.ok(host.textContent?.includes("Save your worksheet before opening Studio"
 assert.equal((host.querySelector("details") as any).open, true);
 assert.ok((host.querySelector('textarea[readonly]') as any).value.includes(notes));
 assert.ok(host.querySelector('a[href="/mlai-studio/start-project"]')?.textContent?.includes("without carrying worksheet notes"));
-assert.equal(browser.localStorage.length, 0);
+assert.equal(browser.localStorage.length, 1);
+assert.equal(browser.localStorage.key(0), "mlai:marketing-consent");
 assert.equal(browser.sessionStorage.length, 0);
 const proceed = host.querySelector('a[href="/mlai-studio/start-project"]')!;
 proceed.addEventListener("click", event => event.preventDefault());

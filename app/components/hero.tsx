@@ -99,30 +99,21 @@ export default function Hero() {
             />
           </a>
 
-          {/* Massive "1000" number - Maximize size with Oswald font */}
-          <h1
-            className="text-[var(--brutalist-border)] leading-[0.75] sm:leading-[0.7] tracking-tight w-full text-center"
-            style={{
-              fontFamily: "'Oswald', sans-serif",
-              fontWeight: 700, // Bold weight for Oswald
-              fontSize: 'clamp(6rem, 28vw, 42rem)', // More conservative min for mobile
-              transform: 'scaleY(1.1)', // Make it taller like the reference
-            }}
-          >
-            1000
+          <h1 className="w-full text-center font-bold">
+            <span className="block mb-4 text-xl sm:text-3xl">MLAI helps Australians build AI startups. Our goal is</span>
+            <span
+              className="block text-[var(--brutalist-border)] leading-[0.75] sm:leading-[0.7] tracking-tight"
+              style={{ fontFamily: "'Oswald', sans-serif", fontSize: 'clamp(6rem, 28vw, 42rem)', transform: 'scaleY(1.1)' }}
+            >
+              1,000
+            </span>
+            <span
+              className="block text-[var(--brutalist-border)] tracking-[0.02em] sm:tracking-[0.05em] mt-2 sm:mt-4 lg:mt-12 px-2 uppercase"
+              style={{ fontFamily: "'Oswald', sans-serif", fontSize: 'clamp(1.25rem, 6vw, 7rem)' }}
+            >
+              Australian startups by 2030
+            </span>
           </h1>
-
-          {/* Subtitle - massive bold condensed */}
-          <p
-            className="text-[var(--brutalist-border)] tracking-[0.02em] sm:tracking-[0.05em] font-bold text-center w-full mt-2 sm:mt-4 lg:mt-12 px-2"
-            style={{
-              fontFamily: "'Oswald', sans-serif",
-              fontSize: 'clamp(1.25rem, 6vw, 7rem)', // Smaller minimum for mobile
-              textTransform: 'uppercase',
-            }}
-          >
-            AUSTRALIAN STARTUPS
-          </p>
         </div>
 
         {/* Bottom row - MLAI label and community text */}

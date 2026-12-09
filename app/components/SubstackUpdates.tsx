@@ -27,7 +27,7 @@ export default function SubstackUpdates({ posts }: SubstackUpdatesProps) {
             </h2>
             <div className="mt-8 sm:mt-12 text-center text-gray-600">
               <p className="text-sm sm:text-base">
-                Unable to load recent updates. Please visit our Substack directly.
+                The latest issues couldn’t load. You can still get the next one by email.
               </p>
               <div className="mt-6 sm:mt-8">
                 <SubstackSubscribe />

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { appendPilotNotes, isCurrentStudioPilotHandoff, takeStudioPilotHandoff, type StudioPilotHandoff } from "~/lib/studio-pilot-handoff";
 
 import {
@@ -8,6 +8,7 @@ import {
 import { API_URL } from "~/lib/api";
 import {
   buildStudioProjectPayload,
+  createStudioProjectReference,
   EMPTY_STUDIO_PROJECT_BRIEF,
   type StudioProjectBrief,
 } from "~/lib/mlai-studio-project";
@@ -19,6 +20,8 @@ const labelClass = "block text-sm font-black text-gray-950";
 export default function MlaiStudioProjectForm() {
   const id = useId();
   const [brief, setBrief] = useState<StudioProjectBrief>(EMPTY_STUDIO_PROJECT_BRIEF);
+  const submissionInFlight = useRef(false);
+  const clientRef = useRef<string | undefined>(undefined);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -48,20 +51,24 @@ export default function MlaiStudioProjectForm() {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submissionInFlight.current) return;
     if (brief.website) {
       setSubmitted(true);
       return;
     }
 
+    submissionInFlight.current = true;
     setSubmitting(true);
     setError("");
 
     const attribution = getStoredArticleAttribution("studio_project_brief_submitted");
-    const payload = buildStudioProjectPayload(brief, { attribution });
+    clientRef.current ??= createStudioProjectReference();
+    const payload = buildStudioProjectPayload(brief, { attribution, clientRef: clientRef.current });
 
     try {
       const response = await fetch(`${API_URL}/api/v1/mlai-studio/applications/`, {
         method: "POST",
+        redirect: "error",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -74,6 +81,7 @@ export default function MlaiStudioProjectForm() {
       setPilotNotes(undefined);
       setPilotMessage("");
     } catch {
+      submissionInFlight.current = false;
       setError(
         "We could not submit your brief right now. Please try again, or email the same details to hi@mlai.au.",
       );
@@ -101,7 +109,11 @@ export default function MlaiStudioProjectForm() {
         </p>
         <button
           type="button"
-          onClick={() => setSubmitted(false)}
+          onClick={() => {
+            submissionInFlight.current = false;
+            clientRef.current = undefined;
+            setSubmitted(false);
+          }}
           className="mt-6 rounded-full bg-emerald-950 px-5 py-3 text-sm font-black text-white"
         >
           Submit another brief

@@ -7,7 +7,7 @@ import { chromium, expect } from "@playwright/test";
 const assets = new URL("../build/client/", import.meta.url);
 const origin = "https://mlai.au";
 const projectToken = "phc_local_build_fixture";
-const browser = await chromium.launch({ executablePath: chromium.executablePath() });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || chromium.executablePath() });
 
 async function visit(path, privacySignal) {
   const page = await browser.newPage({
@@ -17,6 +17,7 @@ async function visit(path, privacySignal) {
   const requests = [];
   const events = [];
   await page.addInitScript(signal => {
+    localStorage.setItem("mlai:marketing-consent", "granted");
     Object.defineProperty(navigator, "webdriver", { value: false });
     if (signal === "DNT") Object.defineProperty(navigator, "doNotTrack", { value: "1" });
     if (signal === "GPC") Object.defineProperty(navigator, "globalPrivacyControl", { value: true });

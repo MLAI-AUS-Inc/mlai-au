@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { canStartMarketingAnalytics, marketingReferrer } from "~/lib/analytics-privacy";
+import { marketingChoice } from "~/lib/marketing-journeys";
+import { MarketingDocument } from "~/lib/marketing-document";
+import { useContext, useEffect } from "react";
 
 type AnalyticsEvent = ["cf_engaged_30s", "cf_scroll_50", "cf_scroll_90", "cf_cta_impression", "cf_cta_click"][number];
 type AnalyticsPayload = {
@@ -34,7 +37,6 @@ const TRACKER_SCRIPT_URL = "https://analytics.mlai.au/content-signal.js";
 const DATA_DOMAINS = "mlai.au,www.mlai.au";
 const SCHEMA_VERSION = 1;
 const EVENTS = new Set<string>(["cf_engaged_30s", "cf_scroll_50", "cf_scroll_90", "cf_cta_impression", "cf_cta_click"]);
-const CAMPAIGN_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 const pendingEvents: Array<[AnalyticsEvent, AnalyticsPayload]> = [];
 const ARTICLE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CTA_SELECTOR = [
@@ -61,42 +63,8 @@ function safePath(value: string): string {
   }
 }
 
-function safeCampaignValue(value: string | null): string {
-  return String(value || "")
-    .replace(/[^A-Za-z0-9._~:/+-]/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^[-.]+|[-.]+$/g, "")
-    .slice(0, 120);
-}
-
-function safePageviewUrl(value: string): string {
-  const path = safePath(value);
-  let current: URL;
-  try {
-    current = new URL(window.location.href);
-  } catch {
-    return path;
-  }
-  const campaign = new URLSearchParams();
-  for (const key of CAMPAIGN_KEYS) {
-    const bounded = safeCampaignValue(current.searchParams.get(key));
-    if (bounded) campaign.set(key, bounded);
-  }
-  const query = campaign.toString();
-  return query ? `${path}?${query}` : path;
-}
-
 function safeComponentId(value: string | null): string {
   return String(value || "").replace(/[^A-Za-z0-9:_-]/g, "").slice(0, 80);
-}
-
-function referrerOrigin(value: unknown): string {
-  if (typeof value !== "string" || !value) return "";
-  try {
-    return new URL(value).origin.slice(0, 256);
-  } catch {
-    return "";
-  }
 }
 
 function previewOrLocalhost(): boolean {
@@ -131,8 +99,8 @@ function ensureTrackerScript(statusTarget?: HTMLElement): void {
       && typeof (eventData as Record<string, unknown>)["path"] === "string"
       ? String((eventData as Record<string, unknown>)["path"])
       : window.location.href;
-    if (typeof clean["url"] === "string") clean["url"] = safePageviewUrl(capturedPath);
-    const origin = referrerOrigin(clean["referrer"]);
+    if (typeof clean["url"] === "string") clean["url"] = safePath(capturedPath);
+    const origin = typeof clean["referrer"] === "string" ? marketingReferrer(window.location.href, clean["referrer"]) : undefined;
     if (origin) clean["referrer"] = origin;
     else delete clean["referrer"];
     return clean;
@@ -198,7 +166,7 @@ function trackPageview(path: string, statusTarget: HTMLElement): boolean {
   if (!tracker) return false;
   tracker.track((properties) => ({
     ...properties,
-    url: safePageviewUrl(path),
+    url: safePath(path),
     title: document.title.slice(0, 200),
   }));
   return true;
@@ -225,8 +193,10 @@ export default function ContentFactoryArticleAnalytics({
   articlePath,
   draft = false,
 }: ContentFactoryArticleAnalyticsProps) {
+  const active = useContext(MarketingDocument);
   useEffect(() => {
-    if (draft || previewOrLocalhost() || !ARTICLE_ID_RE.test(analyticsArticleId)) return;
+    if (marketingChoice(window) !== "granted" || !canStartMarketingAnalytics(window.location.href, document.referrer) ||
+        !active || draft || previewOrLocalhost() || !ARTICLE_ID_RE.test(analyticsArticleId)) return;
     const articleRoot = document.querySelector<HTMLElement>('[data-cf-article-detail="true"]');
     if (!articleRoot) return;
     const path = safePath(articlePath);
@@ -347,7 +317,7 @@ export default function ContentFactoryArticleAnalytics({
       ctaObserver.disconnect();
       lateContentObserver.disconnect();
     };
-  }, [analyticsArticleId, articlePath, draft]);
+  }, [analyticsArticleId, articlePath, draft, active]);
 
   return null;
 }

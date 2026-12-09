@@ -12,18 +12,18 @@ export const useCustomHeader = true;
 export const CATEGORY = "featured";
 export const SLUG = "best-meetup-websites-for-ai-and-startup-communities-in-australia";
 export const DATE_PUBLISHED = "2026-06-21";
-export const DATE_MODIFIED = "2026-10-29";
+export const DATE_MODIFIED = "2026-12-09";
 export const DESCRIPTION = "Compare tested Australian event-discovery paths, account requirements and online-search limits. Use a completed decision record and editable shortlist to choose what fits.";
 const TITLE = "Meetup websites for Australian AI and startup events: how to choose";
 const HERO = "https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/content-factory%2FU05QPB483K9%2FMLAI-AUS-Inc%2Fmlai-au%2Fimages%2Fhero-87c11072-ea89-4507-81ff-3443bb29bb11.jpg?alt=media&token=81f170c2-330b-4bdd-ae46-a5e5d535b24a";
 export const articleMeta = { title: TITLE, category: CATEGORY, slug: SLUG, datePublished: DATE_PUBLISHED, dateModified: DATE_MODIFIED, description: DESCRIPTION, author: "Content Team", image: HERO, imageAlt: "Two people talking face to face (illustrative image)" };
 export const summaryHighlights = {
-  heading: "Choose a useful event, not the biggest directory",
-  intro: "For Australians curious about AI or startups who want a suitable first or next community event.",
+  heading: "Where to look for your next meetup",
+  intro: "Look for a regular group if you want to see the same people again. A one-off workshop suits a skill you want to practise.",
   items: [
-    { label: "Where should I start?", description: "Use a group platform or discovery calendar to find candidates, then verify the individual organiser's current listing." },
-    { label: "Which website is best?", description: "It depends on whether you need a recurring group, a particular session or a specialist community. This is a task-based comparison, not a measured ranking." },
-    { label: "What should I check before registering?", description: "Topic and level, actual date and timezone, format, total cost, entry conditions, organiser and accessibility." },
+    { label: "Want to meet the same people again?", description: "Find the group on Meetup and look at its last few events. A regular Wednesday session gives you a reason to come back." },
+    { label: "Have one evening free?", description: "Search Luma by city and date. Open the organiser’s listing to see what you’ll actually do once you get there." },
+    { label: "Need captions or a beginner session?", description: "Ask before booking if the listing leaves it out. A livestream tells you how to watch. It tells you nothing about captions." },
   ],
 };
 
@@ -50,8 +50,8 @@ export default function ArticleContent() {
     <ContentFactoryInspectorBridge />
     <ArticleHeroHeader breadcrumbs={[{ label: "Home", href: "/", icon: Home }, { label: "Articles", href: "/articles" }, { label: TITLE, current: true }]} title={TITLE} titleHighlight="how to choose" headerBgColor="cyan" summary={summaryHighlights} heroImage={HERO} heroImageAlt={articleMeta.imageAlt} />
     <div data-cf-article-body className="mx-auto min-w-0 max-w-4xl px-4 py-8 prose prose-lg prose-indigo break-words [&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_a]:[overflow-wrap:anywhere]">
-      <p><strong>Start with what you want to do at the event: understand an AI topic, try a practical exercise or discuss a startup question.</strong> Then choose a discovery source and verify the actual session. A large membership count or an impressive directory entry is not evidence that an event is current, suitable or welcoming to beginners.</p>
-      <p>For a recurring group, start with Meetup. For a public city session, try Luma. To find a specialist organiser, use Atrium and follow through to its own calendar. For MLAI's sessions, use our Events page. If you need online-only participation, do not rely on Luma city search: use host calendars or direct links as well.</p>
+      <p>Try <strong>Meetup for a recurring group</strong>, Luma for a session in your city, and Atrium to find a specialist organiser. For our own sessions, go straight to the <a href="/events">MLAI calendar</a>. If you’re joining online, check the host’s listings too. City search misses some remote events.</p>
+      <p>Open the actual event before you book. Does the workshop ask you to bring a laptop with Python installed? That tells you more about the evening than a group’s member count ever will.</p>
       <p>This is a small, task-based comparison, not an exhaustive ranking. The four routes were selected because they represent group search, city-event search, a community directory and the publisher's calendar. Initial signed-out desktop checks used Melbourne and the keyword AI, plus a directory-to-organiser path; a Meetup result-list follow-up used an existing signed-in browser. No account, subscription, RSVP or purchase was made. MLAI publishes this guide and promotes its own events; we have not independently reviewed the quality of these sessions.</p>
       <DiscoverySourceNotice />
       <ArticleTocPlaceholder />
@@ -91,7 +91,7 @@ export default function ArticleContent() {
       <h3>How the shortlist changes with the reader</h3><div role="region" aria-label={"Two fictional decisions, not live registrations"} tabIndex={0} className="min-w-0 max-w-full overflow-x-auto"><table><caption>Two fictional decisions, not live registrations</caption><thead><tr><th>Reader and goal</th><th>First route</th><th>Decision before committing</th></tr></thead><tbody><tr><td>AI beginner: online discussion, no coding, captions required</td><td>MLAI calendar or an organiser’s direct online listing</td><td>The worked listing is only a candidate; ask about level, captions and full price, then skip if a requirement remains unresolved.</td></tr><tr><td>Founder: discuss one customer-discovery assumption in Melbourne</td><td>Meetup group search or a specialist organiser found via Atrium</td><td>Keep only a current session whose agenda permits discussion; ask whether pitching is expected. An AI-labelled networking event alone does not meet the task.</td></tr></tbody></table></div>
       <h2 id="shortlist">Save and complete your shortlist</h2>
       <p>Use the same fields for each candidate in your own notes. Leave missing information marked unknown and ask about any requirement that would prevent attendance. This checklist is an editorial decision aid, not a validated numerical rating. You do not need to revisit an unsuitable group to justify skipping it.</p>
-      <p><a href={EVENT_SHORTLIST_DOWNLOAD} download="mlai-event-shortlist.txt">Download the editable event shortlist (.txt)</a> — includes the completed fictional example and a blank record. It opens in a text editor, needs no account and sends nothing to MLAI. Save your edits locally. The blank version is also available below without JavaScript.</p>
+      <p><a href={EVENT_SHORTLIST_DOWNLOAD} download="mlai-event-shortlist.txt">Download the editable event shortlist (.txt)</a>. It includes a fictional example and a blank copy for your own plans. Open it in a text editor. Your edits stay on your device. The blank version is also available below without JavaScript.</p>
       <pre className="whitespace-pre-wrap break-words" aria-label="Event shortlist worksheet"><code>{EVENT_SHORTLIST}</code></pre>
       <p><strong>Message for the worked example:</strong> “I am considering the online ticket for AI Hype to Practice. Are captions available, is the discussion suitable without coding experience, and which parts are streamed? Could you confirm the final currency, fees, joining process and cancellation/refund terms? Thanks.” This message has not been sent. For your own enquiry, include only the questions you need answered; avoid sharing sensitive personal details publicly.</p>
       <EventDiscoveryPreference />

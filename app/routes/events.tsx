@@ -86,6 +86,7 @@ export default function EventsCalendarPage() {
   return (
     <>
     <EventFormatPreference />
+    <p className="mx-auto max-w-4xl px-6 py-4">Looking beyond this calendar? Here’s <a className="underline" href="/articles/featured/best-meetup-websites-for-ai-and-startup-communities-in-australia">where to find Australian AI meetups</a> and how to check whether a session suits beginners.</p>
     <Suspense fallback={<EventsSkeleton />}>
       <Await
         resolve={eventsPromise}

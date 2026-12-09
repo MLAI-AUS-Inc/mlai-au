@@ -1,3 +1,4 @@
+import { campaignFor } from "~/lib/marketing-journeys";
 import { PUBLIC_DOCUMENTS, documentAssetPath } from "~/lib/public-documents";
 import { retiredAppResponse } from "./retired-apps";
 import { normalizedPublicRequestUrl } from "~/lib/url-normalization";
@@ -24,13 +25,14 @@ export function createWebsiteWorker(render: RenderRequest, getCache: () => Homep
       const normalized = normalizedPublicRequestUrl(request);
       if (normalized) return Response.redirect(normalized.href, 301);
 
-      const route = url.pathname + url.search;
+      const campaign = campaignFor(url);
+      const route = campaign ? url.pathname : url.pathname + url.search;
       if (env.ASSETS && (request.method === "GET" || request.method === "HEAD")
         && !url.hostname.startsWith("esafety.") && PUBLIC_DOCUMENTS.has(route)) {
         const asset = await env.ASSETS.fetch(new Request(new URL(documentAssetPath(route), url.origin), { method: request.method }));
         if (asset.status === 200) {
           const headers = new Headers({ "Content-Type": "text/html; charset=utf-8", "X-MLAI-Document-Render": "complete", "X-MLAI-Revision": revision });
-          if (route === "/join") {
+          if (route === "/join" || campaign) {
             headers.set("Cache-Control", "no-store");
             headers.set("Referrer-Policy", "no-referrer");
           }

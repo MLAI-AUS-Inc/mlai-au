@@ -18,7 +18,7 @@ export const CATEGORY = 'featured'
 export const SLUG = 'learn-ai-melbourne'
 // Preserve the established public registry date, not the conflicting old module date.
 export const DATE_PUBLISHED = '2026-01-28'
-export const DATE_MODIFIED = '2026-10-29'
+export const DATE_MODIFIED = '2026-12-09'
 export const DESCRIPTION = 'Compare Melbourne AI courses by goal, fees, prerequisites and workload. Includes 2026–27 provider dates, a dated source check and a downloadable decision record.'
 export const FEATURED_FOCUS = 'ai'
 const AUTHOR = getDefaultArticleAuthorDetails()
@@ -36,9 +36,9 @@ export const summaryHighlights = {
   heading: 'Find your starting point in Melbourne',
   intro: 'Compare business introductions, technical short courses, formal qualifications and local community learning.',
   items: [
-    { label: 'What do you want to do next?', description: 'Separate exploring an idea, practising a technical skill and pursuing a qualification. They call for different kinds of learning.' },
-    { label: 'Can you meet the prerequisites and workload?', description: 'Check the specific course, not its category. A short course can require more existing technical knowledge than a longer pathway.' },
-    { label: 'What should you confirm before committing?', description: 'Get the timetable, your eligibility, total fees, assessment and support arrangements from the provider. Keep unresolved details visible.' },
+    { label: 'Trying AI for the first time?', description: 'Start with a free introduction. Ask the event organiser whether anyone will expect you to write code.' },
+    { label: 'Already writing Python?', description: 'RMIT’s eight-week course assumed intermediate Python when we checked. Allow six to eight hours a week before you pay.' },
+    { label: 'Need a qualification?', description: 'Ask VU or Holmesglen what you’ll graduate with, which fees apply to you and whether the timetable fits around work.' },
   ],
 }
 
@@ -83,15 +83,14 @@ export default function ArticleContent() {
       <ArticleTocPlaceholder />
       <div className="prose prose-lg prose-slate max-w-none prose-headings:scroll-mt-24">
         <p>
-          You can learn AI in Melbourne through a business short course, a technical course, a university or TAFE qualification, or a community session.
-          The right choice depends on whether you want to use AI at work, build software, earn a credential or meet people learning alongside you.
-          This guide compares specific options and their commitments, checked on <time dateTime={DATE_MODIFIED}>29 October 2026</time>.
+          If you’re new to AI in Melbourne, try a beginner session before paying for a course. If you already write Python, check the technical course prerequisites. If you need a qualification, look at the university and TAFE options first.
+          Below you can compare fees, hours and entry requirements side by side. Provider details were checked on <time dateTime="2026-10-29">29 October 2026</time>.
         </p>
 
         <nav aria-label="Choose a learning comparison"><p><a href="#provider-comparison">Compare four course options</a>, <a href="#worked-learning-decision">check a workload decision</a>, or <a href="/downloads/melbourne-ai-learning-decision.txt" download>download the decision record</a>.</p></nav>
         <div role="region" aria-label={"Quick shortlist by goal; confirm eligibility and fee basis in the full comparison"} tabIndex={0} className="min-w-0 max-w-full overflow-x-auto"><table><caption>Quick shortlist by goal; confirm eligibility and fee basis in the full comparison</caption><thead><tr><th>Goal</th><th>Starting route</th><th>Commitment to check</th></tr></thead><tbody>
           <tr><td>Explore without coding</td><td>Free AI introduction and a beginner-suitable community session</td><td>Confirm the session level and ticket separately; no formal qualification implied.</td></tr>
-          <tr><td>Business application</td><td>MBS AI for Business</td><td>Two in-person days; November listed tuition A$3,500, with travel/time extra.</td></tr>
+          <tr><td>Business application</td><td>MBS AI for Business</td><td>Two days in Carlton. November’s session has passed. The October listing priced March 2027 at A$3,950.</td></tr>
           <tr><td>Technical practice</td><td>RMIT Generative AI</td><td>A$1,000; intermediate Python/ML; 48–64 study hours over eight weeks; next intake unconfirmed.</td></tr>
           <tr><td>Formal qualification</td><td>VU graduate certificate or Holmesglen diploma</td><td>Different entry levels and durations; CSP/subsidised fees depend on eligibility and are not full-fee equivalents.</td></tr>
         </tbody></table></div>
@@ -103,10 +102,9 @@ export default function ArticleContent() {
           <li><strong>Seeking a qualification:</strong> compare VU’s graduate certificate with Holmesglen’s broader cloud/AI diploma. Check admission, units, assessment and timetable against your goal. For a career goal, also read the <Link to="/articles/featured/how-to-get-data-science-job">Australian data science job guide</Link>.</li>
         </ul>
 
-        <h2 id="provider-comparison">Melbourne AI courses compared — checked 29 October 2026</h2>
+        <h2 id="provider-comparison">Melbourne AI courses compared (checked 29 October 2026)</h2>
         <p>
-          These four examples cover different learning goals and formats. We checked official provider pages for the details below;
-          we have not ranked or attended all four courses. The descriptions establish what was advertised, not teaching quality or employment outcomes.
+          We used the providers’ published fees and timetables. We haven’t attended all four courses, so we can’t tell you which has the best teacher. We didn’t track graduates into jobs either. Ask the provider for a current quote before enrolling.
         </p>
         <ArticleCallout title="A dated snapshot, not live availability" variant="info">
           Fees and intakes were rechecked on 29 October 2026. Confirm places, your student category, timetable and written fee quote with the provider.
@@ -123,11 +121,11 @@ export default function ArticleContent() {
                 <td>Designed for executives, managers and decision-makers. Ask about preparation and software; the page does not specify a coding prerequisite.</td>
                 <td>Carlton, in person; two days.</td>
                 <td>A$3,500 including GST for the November 2026 session. March 2027 is listed at A$3,950; confirm that intake’s inclusions.</td>
-                <td>25–26 November 2026, with an enquiry link. Also lists 10–11 March 2027. Confirm availability before booking.</td>
+                <td>The 25–26 November 2026 session has passed. The October listing also showed 10–11 March 2027. Ask the provider whether places are still available.</td>
               </tr>
               <tr>
                 <th scope="row"><a href={learningSources.rmit}>RMIT Short Courses: Generative AI (with Udacity)</a><br /><span className="font-normal">Technical short course</span></th>
-                <td>Intermediate Python, basic ML/LLM knowledge and practical prompting experience—not a no-coding introduction.</td>
+                <td>Intermediate Python, basic ML/LLM knowledge and practical prompting experience. You’ll need to code.</td>
                 <td>Online; eight weeks; six to eight study hours per week.</td>
                 <td>A$1,000 including GST. Confirm software/API costs and support conditions.</td>
                 <td>Upcoming dates to be announced. The page offers a notification option; no next intake or closing date is confirmed.</td>

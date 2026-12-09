@@ -30,9 +30,11 @@ test("extra storage fields cannot leak into the public attribution payload", () 
 test("analytics failures cannot turn a successful form submission into an error", () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
   Object.defineProperty(globalThis, "window", { configurable: true, value: {
+    localStorage: { getItem: () => "granted" },
+    document: { referrer: "", documentElement: { dataset: { mlaiAnalyticsDocument: "true" } } },
+    location: { href: "https://mlai.au/articles/featured/learn-ai-melbourne", pathname: "/articles/featured/learn-ai-melbourne" },
     gtag() { throw new Error("analytics blocked"); },
     dispatchEvent() { throw new Error("listener unavailable"); },
-    location: { pathname: "/mlai-studio" },
   } });
   try {
     expect(() => trackAttributedConversion("studio_builder_application_submitted", undefined)).not.toThrow();
@@ -59,6 +61,9 @@ test("click storage and both analytics channels receive only a sanitised attribu
   const dispatched: unknown[] = [];
   const stored: string[] = [];
   Object.defineProperty(globalThis, "window", { configurable: true, value: {
+    localStorage: { getItem: () => "granted" },
+    document: { referrer: "", documentElement: { dataset: { mlaiAnalyticsDocument: "true" } } },
+    location: { href: "https://mlai.au/articles/featured/learn-ai-melbourne", pathname: "/articles/featured/learn-ai-melbourne" },
     gtag: (...args: unknown[]) => sent.push(args),
     dispatchEvent: (event: CustomEvent) => { dispatched.push(event.detail); return true; },
     sessionStorage: { setItem: (_key: string, value: string) => stored.push(value) },
@@ -90,6 +95,9 @@ test("reading a legacy record rewrites its sanitised public fields without makin
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
   let stored = JSON.stringify({ ...click, clickedAt: new Date().toISOString(), ctaType: "events", destination: "https://luma.com/example?token=synthetic-only#private", privateNotes: "synthetic worksheet" });
   Object.defineProperty(globalThis, "window", { configurable: true, value: {
+    localStorage: { getItem: () => "granted" },
+    document: { referrer: "", documentElement: { dataset: { mlaiAnalyticsDocument: "true" } } },
+    location: { href: "https://mlai.au/articles/featured/learn-ai-melbourne", pathname: "/articles/featured/learn-ai-melbourne" },
     sessionStorage: { getItem: () => stored, setItem: (_key: string, value: string) => { stored = value; } },
   } });
   try {

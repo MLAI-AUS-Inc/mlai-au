@@ -93,7 +93,7 @@ export default function UpcomingEvents({ events: rawEvents }: { events: Event[] 
 
                   {/* Register Button */}
                   <a
-                    href={getEventUrl(event)}
+                    data-marketing-intent="event_registration_click" href={getEventUrl(event)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-shrink-0 bg-[var(--brutalist-orange)] text-white font-bold px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl text-center text-sm sm:text-base transition-all duration-200 hover:bg-[#E85D04] hover:scale-105 active:scale-95 self-stretch sm:self-center shadow-md whitespace-nowrap min-h-[44px] flex items-center justify-center"

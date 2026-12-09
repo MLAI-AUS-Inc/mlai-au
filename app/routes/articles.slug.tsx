@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo } from "react";
+import React, { Suspense, lazy, startTransition, useEffect, useMemo, useState } from "react";
 import { redirect } from "react-router";
 import {
     getArticleBySlug,
@@ -299,6 +299,23 @@ function ArticleContent({ article }: { article: ArticleWithSlug }) {
 export default function ArticleSlugPage({ loaderData }: Route.ComponentProps) {
     const { article, faqItems, upcomingEvents, useCustomHeader, readAt } = loaderData;
 
+    const [liveEvents, setLiveEvents] = useState<Event[]>([]);
+    useEffect(() => {
+        if (upcomingEvents.length || !isArticleIndexable(article)) return;
+        const controller = new AbortController();
+        void fetch("/resources/article-events", { signal: controller.signal, credentials: "omit" })
+            .then(async response => {
+                if (!response.ok) return;
+                const events = await response.json();
+                if (Array.isArray(events) && events.length && !controller.signal.aborted) {
+                    // Keep the server body interactive while a slow article chunk hydrates.
+                    startTransition(() => setLiveEvents(events));
+                }
+            })
+            .catch(() => { /* The calendar link remains available offline. */ });
+        return () => controller.abort();
+    }, [article, upcomingEvents]);
+
     const breadcrumbs = [
         { label: 'Articles', href: '/articles' },
         { label: article.title, href: `/articles/${article.slug}`, current: true }
@@ -313,7 +330,7 @@ export default function ArticleSlugPage({ loaderData }: Route.ComponentProps) {
             containerClassName={useCustomHeader ? '!bg-transparent !pt-4 sm:!pt-6' : undefined}
             contentPaddingClassName={useCustomHeader ? '!pt-0' : undefined}
             faqItems={faqItems}
-            upcomingEvents={upcomingEvents}
+            upcomingEvents={upcomingEvents.length ? upcomingEvents : liveEvents}
         >
             {/* Anonymous Content Factory analytics: the runtime only activates
                 inside this data-cf-article-detail boundary, on the production

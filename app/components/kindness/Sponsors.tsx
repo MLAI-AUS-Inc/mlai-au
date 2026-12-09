@@ -10,7 +10,7 @@ export default function Sponsors() {
     <section className="rk-sec rk-sponsors" id={section.id} aria-labelledby="rk-sponsors-heading">
       <div className="rk-sponsors__inner">
         <header className="rk-sponsors__header">
-          <ShoutEyebrow>THE PEOPLE MAKING IT POSSIBLE</ShoutEyebrow>
+          <ShoutEyebrow>THE PEOPLE WHO MADE IT POSSIBLE</ShoutEyebrow>
           <HopHeading id="rk-sponsors-heading" lines={["SPONSORS & PARTNERS"]} />
           <p>Thanks to the people who kept tickets free, equipped teams to build and brought our communities together.</p>
         </header>

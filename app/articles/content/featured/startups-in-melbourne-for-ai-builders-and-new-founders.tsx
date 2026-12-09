@@ -20,7 +20,7 @@ const TOPIC = "Starting an AI Startup in Melbourne: People, Support and First St
 export const CATEGORY = "featured"
 export const SLUG = "startups-in-melbourne-for-ai-builders-and-new-founders"
 export const DATE_PUBLISHED = "2026-09-13"
-export const DATE_MODIFIED = '2026-10-29'
+export const DATE_MODIFIED = '2026-12-09'
 export const DESCRIPTION = "Find Melbourne AI peers, explore Victorian founder support and plan a first week of customer validation with a dated resource map and worked example."
 const HERO_IMAGE = "https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/article-images%2Fhero-da78dd9e-bd65-48aa-819c-f49377d96b65.jpg?alt=media&token=84ba0b79-1709-4762-9d04-036b2fb60b08"
 const HERO_IMAGE_ALT = "Illustrative image accompanying a guide to starting an AI business in Melbourne"
@@ -28,7 +28,7 @@ export const FEATURED_FOCUS = "startups"
 
 const AUTHOR_PROFILE = getAuthorProfile(DEFAULT_AUTHOR_KEY)
 const AUTHOR = AUTHOR_PROFILE?.name ?? 'Dr Sam Donegan'
-const AUTHOR_ROLE = AUTHOR_PROFILE?.role ?? AUTHOR_PROFILE?.credentials ?? 'Founder'
+const AUTHOR_ROLE = AUTHOR_PROFILE?.role ?? AUTHOR_PROFILE?.credentials ?? 'MLAI President'
 const AUTHOR_BIO = AUTHOR_PROFILE?.bio ?? ''
 const AUTHOR_AVATAR = AUTHOR_PROFILE?.avatarUrl ?? DEFAULT_AUTHOR_AVATAR_FALLBACK_URL
 
@@ -77,12 +77,12 @@ export const faqItems: FAQ[] = [
 ]
 
 export const summaryHighlights = {
-  heading: "Key facts: Startups in Melbourne for AI Builders and New Founders",
-  intro: "Choose a resource for the question you need to answer: technical peers, customer evidence, Victorian support or practical business setup.",
+  heading: "Who to talk to first in Melbourne",
+  intro: "Where you go depends on whether you need a teammate, a customer or help setting up shop.",
   items: [
-    { label: "Where can Melbourne founders find connections?", description: "Use official event listings to find relevant conversations, then check the organiser’s current audience, date, location, cost and booking details. Customer research, rather than meetup attendance or peer enthusiasm, provides evidence about demand." },
-    { label: "What belongs in an AI startup brief?", description: "A startup\u2019s business proposition needs a defined customer problem, a revenue approach, startup and monthly costs, and a customer-acquisition plan. An interesting AI demonstration alone does not establish customer demand." },
-    { label: "Where can founders find official setup guidance?", description: "Business.gov.au provides Australian founders with guidance on defining and planning a business, registration and finance. Business structure affects registration requirements and legal and tax obligations." },
+    { label: "Looking for a teammate?", description: "Pick a session where people actually work together. Ask the organiser what you should bring and how teams form." },
+    { label: "Looking for a customer?", description: "Ask someone who does the job to show you the last time it went wrong. A roomful of founders liking the pitch is a different sort of compliment." },
+    { label: "Ready to set up the business?", description: "Business.gov.au explains structures, registration and finance. Compare the options before you register a name or send your first invoice." },
   ],
 }
 
@@ -168,9 +168,9 @@ export default function ArticleContent() {
 
       <div className="prose prose-lg prose-slate max-w-none bg-transparent">
         <div id="intro" data-cf-component-id={"section:intro"} data-cf-component-type={"section"} data-cf-component-label={"Where should a new Melbourne founder start?"} data-cf-source-section-id={"intro"}>
-        <p><strong>{TOPIC}</strong> — {"Start with the gap you need to close. To find founder or technical conversations, browse LaunchVic’s event and community listings, then verify each event with its organiser. LaunchVic’s site now directs readers to Innovation Victoria, so follow current official links rather than relying on an old directory description."}</p>
-        <p>{"For AI-focused learning and peer connections, MLAI is an Australian not-for-profit, volunteer community that runs events and offers founder-oriented tools. Check its current event calendar rather than assuming a particular Melbourne event or venue will be available."}</p>
-        <p>{"Community participation is different from setting up a business. When you are ready to operate, use business.gov.au\u2019s starting-a-business guide to work through readiness, your customer and market, planning, business structure, registration, finances and getting customers. The best first move is the one that addresses your immediate uncertainty: the problem, the people needed to build, or the practical steps to trade."}</p>
+        <p>If you’re starting an AI business in Melbourne, pick your first conversation by the question you need answered. Looking for a technical teammate? Try an event on LaunchVic’s Victorian calendar or an <a href="/events">MLAI build night</a>. Check the organiser’s listing before you cross town.</p>
+        <p>If the question is “would anyone pay for this?”, talk to someone who does the job your product would change. Ask them to walk you through the last time they did it. A room full of founders can help you find that person. It can also supply a heroic quantity of opinions for free.</p>
+        <p>When you’re ready to trade, use the business.gov.au starting-a-business guide linked below. LaunchVic now directs readers to Innovation Victoria for state programmes.</p>
         </div>
         <section id="resource-map">
           <h2>A resource map for your next decision</h2>

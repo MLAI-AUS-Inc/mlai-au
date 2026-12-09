@@ -15,7 +15,7 @@ const TOPIC = "AI Explained Simply: Everyday Examples and an 8-Question Quiz";
 export const CATEGORY = "featured";
 export const SLUG = "what-is-artificial-intelligence-in-simple-words";
 export const DATE_PUBLISHED = "2026-04-18";
-export const DATE_MODIFIED = "2026-10-29";
+export const DATE_MODIFIED = "2026-12-09";
 export const DESCRIPTION =
   "Understand AI with everyday examples, a short quiz and a step-by-step look at how it works, where it goes wrong, and what to check before using it.";
 const HERO_IMAGE =
@@ -128,7 +128,7 @@ export default function ArticleContent() {
 
       <p className="not-prose mb-6 text-sm leading-6 text-gray-700">
         By <a href={AUTHOR_URL} className="font-semibold underline underline-offset-4">Dr Sam Donegan</a>
-        {" · "}MLAI{" · "}Updated <time dateTime={DATE_MODIFIED}>29 October 2026</time>
+        {" · "}MLAI{" · "}Updated <time dateTime={DATE_MODIFIED}>9 December 2026</time>
       </p>
 
       <div className="prose prose-lg prose-slate max-w-none bg-transparent">
@@ -141,7 +141,7 @@ export default function ArticleContent() {
             and chatbots draft replies. Its answers can still be wrong.
           </p>
           <a href="#ai-or-not-heading" className="mt-5 inline-flex rounded-full bg-gray-950 px-5 py-3 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black">
-            Test your understanding →
+            Try the eight-question quiz →
           </a>
         </section>
 
@@ -153,7 +153,7 @@ export default function ArticleContent() {
         </nav>
 
         <h2 id="everyday-ai">You probably use AI already</h2>
-        <p>You don't need a robot or a complicated app to come across AI. Think about:</p>
+        <p>If your phone has ever confidently misheard your name, you’ve met speech recognition. Here are a few other places to look.</p>
         <ul>
           <li><strong>Your inbox:</strong> a spam filter spots patterns in messages and decides which look suspicious.</li>
           <li><strong>Your phone:</strong> speech recognition turns what you say into written words.</li>
@@ -289,7 +289,7 @@ export default function ArticleContent() {
         <details className="not-prose my-8 rounded-2xl border border-gray-300 p-5 text-sm leading-6 text-gray-700">
           <summary className="cursor-pointer font-bold text-gray-950">About this guide</summary>
           <p className="mt-3">The shop example and quiz are made up to help explain the ideas. They aren't product tests or a formal assessment. AI tools helped with research, writing and code. No beginner comprehension study or independent subject review is claimed. The sources below explain the definitions and advice in more detail.</p>
-          <p className="mt-3">Published <time dateTime={DATE_PUBLISHED}>18 April 2026</time>. Updated <time dateTime={DATE_MODIFIED}>29 October 2026</time> with a quiz reading bridge and a clearer title. The explanation and worked example retain the 6 October revision.</p>
+          <p className="mt-3">Published <time dateTime={DATE_PUBLISHED}>18 April 2026</time>. Updated <time dateTime={DATE_MODIFIED}>9 December 2026</time> with a new speech recognition example. The quiz and its worked answers are unchanged.</p>
         </details>
 
         <ArticleReferences references={[...REFERENCES]} heading="Sources and further reading" description="For a closer look at the ideas in this guide." previewCount={4} />

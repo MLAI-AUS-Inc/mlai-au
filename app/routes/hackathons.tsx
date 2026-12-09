@@ -4,16 +4,23 @@ import { HEALTHHACK_BRAND } from "~/lib/healthhack-brand";
 const ESAFETY_STATIC = "https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/Gemini_Generated_Image_3lirg63lirg63lir-min.jpg?alt=media&token=714825f8-44bf-4ad3-ad5c-561c9dc0d504";
 const WATT_THE_HACK_STATIC = "https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/watt-the-hack%2FChatGPT%20Image%20May%2021%2C%202026%2C%2010_48_11%20PM%20(1).png?alt=media&token=5e39b6e6-7b02-471c-866f-5d18aae506fe";
 
+export const meta = () => [
+    { title: "Australian AI Hackathons and Build Days | MLAI" },
+    { name: "description", content: "Read the Hacks of Kindness recap, explore HealthHack and find upcoming MLAI build days in Australia." },
+];
+
 export default function Hackathons() {
     return (
         <div className="min-h-screen bg-[linear-gradient(180deg,var(--brutalist-beige)_0%,#f7f2e8_100%)] px-4 py-12 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-12">
                     <h1 className="text-4xl font-bold tracking-tight text-[var(--brutalist-black)] sm:text-5xl">
-                        Hackathons
+                        Australian AI hackathons
                     </h1>
                     <p className="mt-4 text-xl text-black/55">
-                        Explore MLAI hackathons and their event guides.
+                        Start with a problem you care about. <Link to="/healthhack" className="underline">HealthHack</Link> tackles healthcare.
+                        At <Link to="/kindness" className="underline">Hacks of Kindness</Link>, teams had a day to build for a for-purpose business.
+                        For dates and bookings, check <Link to="/events" className="underline">upcoming MLAI events</Link>.
                     </p>
                 </div>
 
@@ -29,9 +36,9 @@ export default function Hackathons() {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                         <div className="absolute bottom-0 left-0 right-0 z-10 p-6 text-white">
-                            <h3 className="text-2xl font-bold">Watt The Hack (Coming Soon)</h3>
+                            <h3 className="text-2xl font-bold">Watt The Hack</h3>
                             <p className="mt-2 text-sm text-gray-200">
-                                Build practical AI and software projects for a cleaner, smarter energy future.
+                                AI and software for energy problems. Registration is closed.
                             </p>
                         </div>
                     </div>
@@ -75,9 +82,9 @@ export default function Hackathons() {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60" />
                         <div className="absolute bottom-0 left-0 right-0 p-6 text-white z-10">
-                            <h3 className="text-2xl font-bold">eSafety Hackathon (Coming Soon)</h3>
+                            <h3 className="text-2xl font-bold">eSafety Hackathon</h3>
                             <p className="mt-2 text-sm text-gray-200">
-                                Building a safer internet for everyone. Innovate for online safety.
+                                Online safety challenges. Registration is closed.
                             </p>
                         </div>
                     </div>
