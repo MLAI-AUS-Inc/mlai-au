@@ -1487,3 +1487,35 @@
     .studio-page .studio-builders-heading { margin-bottom: 6px; }
   }
 }
+
+.studio-page .studio-testimonial {
+  width: min(100%, 300px);
+  margin: 0;
+  justify-self: center;
+}
+.studio-page .studio-testimonial video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 16px;
+  background: #171717;
+}
+.studio-page .studio-testimonial figcaption { margin-top: 12px; }
+.studio-page .studio-testimonial figcaption span { display: block; font-size: 14px; }
+.studio-page .studio-testimonial summary {
+  cursor: pointer;
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.studio-page .studio-testimonial details p { margin: 12px 0; font-size: 15px; }
+@container (min-width: 761px) {
+  .studio-page .studio-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    gap: clamp(24px, 3cqw, 48px);
+  }
+}
+@container (max-width: 760px) {
+  .studio-page .studio-hero-grid { row-gap: 24px; }
+}
