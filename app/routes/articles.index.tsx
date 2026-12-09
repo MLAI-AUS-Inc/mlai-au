@@ -89,7 +89,7 @@ export default function ArticlesIndex({ loaderData }: Route.ComponentProps) {
     const paginatedSummaries = filteredSummaries.slice(start, start + PAGE_SIZE);
 
     return (
-        <main className="min-h-screen bg-[var(--brutalist-beige)]" data-cf-slot="directory-container">
+        <main className="min-h-screen bg-[var(--brutalist-beige)]" data-cf-slot="directory-container"><meta name="mlai-artifact-digest" content="3f31af8e2a7a7917699c341ded4e557395e325f20db746cfd24d6f2e8e86fd0d" />
             {/* Hero Section */}
             <HeroSection
                 title={PAGE_TITLE}
@@ -112,14 +112,14 @@ export default function ArticlesIndex({ loaderData }: Route.ComponentProps) {
                 <section data-cf-slot="featured-articles">
                   <CardGrid columns={{ sm: 2, lg: 4 }} gap={4} className="mt-8">
                     {featured.map((article, index) => (
-                        <FeaturedArticleCard
+                        <><meta name="mlai-artifact-digest" content="3f31af8e2a7a7917699c341ded4e557395e325f20db746cfd24d6f2e8e86fd0d" /><FeaturedArticleCard
                             key={article.slug}
                             href={`/articles/${resolveArticleRouteSlug(article.slug)}`}
                             title={article.title}
                             image={article.image ?? FALLBACK_IMAGE}
                             color={getFeaturedColor(index)}
                             personImage={index === 0 ? PERSON_IMAGE : undefined}
-                        />
+                        /></>
                     ))}
                     {featured.length === 0 && (
                         <EmptyState
