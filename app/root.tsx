@@ -1,5 +1,5 @@
 import { MarketingDocument } from "~/lib/marketing-document";
-import { campaignFor, marketingChoice, openCleanLanding, privacySignal, receiptMessages, saveMarketingChoice, studioForm, takeJourney } from "~/lib/marketing-journeys";
+import { type StudioOutcome, campaignFor, consumeStudioOutcome, marketingChoice, openCleanLanding, privacySignal, receiptMessages, saveMarketingChoice, studioForm, takeJourney } from "~/lib/marketing-journeys";
 import {
   isRouteErrorResponse,
   Links,
@@ -94,6 +94,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [choice, setChoice] = useState<ReturnType<typeof marketingChoice>>(null);
   const [journey, setJourney] = useState<ReturnType<typeof takeJourney>>({});
   const viewed = useRef("");
+  const pendingOutcome = useRef<StudioOutcome | undefined>(undefined);
   const blocker = useBlocker(analyticsDocument);
   const mustReplaceDocument = analyticsDocumentNeedsReplacement(analyticsDocument, location);
 
@@ -117,7 +118,9 @@ export function Layout({ children }: { children: ReactNode }) {
       return;
     }
     if (campaign || form) return;
-    setJourney(takeJourney(window));
+    const received = takeJourney(window);
+    pendingOutcome.current = received.outcome;
+    setJourney(received);
     setAnalyticsDocument(saved === "granted");
   }, []);
 
@@ -152,7 +155,10 @@ export function Layout({ children }: { children: ReactNode }) {
     if (payload && viewed.current !== payload.page_path) {
       viewed.current = payload.page_path;
       gtag?.("event", "page_view", payload);
-      if (journey.outcome) gtag?.("event", journey.outcome, { send_to: GA_MEASUREMENT_ID });
+    }
+    if (gtag && location.pathname === "/mlai-studio") {
+      const outcome = consumeStudioOutcome(pendingOutcome, window.location.href);
+      if (outcome) gtag("event", outcome, { send_to: GA_MEASUREMENT_ID });
     }
     const stopIntents = installMarketingIntents(window);
     const stopPosthog = trackPublicDocument(import.meta.env.VITE_POSTHOG_PROJECT_TOKEN);

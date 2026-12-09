@@ -149,6 +149,24 @@ try {
     await page.goto(origin+p,{waitUntil:"networkidle"});
     assert.deepEqual(await commands(page),[],p);
   }
+  // Count actual tag commands across full navigations and restored documents.
+  // Reading each page's queue after Back could count the original command twice.
+  const confirmed: string[] = [];
+  await page.exposeFunction("observeStudioReceipt", (name: string) => { confirmed.push(name); });
+  await page.addInitScript(() => {
+    const target = window as Window & {dataLayer?: unknown[], observeStudioReceipt?: (name: string) => Promise<void>};
+    const layer: unknown[] = [];
+    layer.push = function (...items) {
+      for (const item of items) {
+        const [command, name] = Array.from(item as ArrayLike<unknown>);
+        if (command === "event" && typeof name === "string" && /^studio_.*_submitted$/.test(name)) {
+          void target.observeStudioReceipt?.(name);
+        }
+      }
+      return Array.prototype.push.apply(this, items);
+    };
+    target.dataLayer = layer;
+  });
   await page.goto(origin+"/mlai-studio/start-project",{waitUntil:"networkidle"});
   async function fillBrief() {
     for (const input of await page.locator("form input:required:not([type=checkbox]), form textarea:required").all()) {
@@ -173,8 +191,26 @@ try {
   assert.equal(projectRefs[0], projectRefs[1]);
   assert.equal(rows.filter(r => r[1] === "studio_project_brief_submitted").length,1);
   assert.ok(!JSON.stringify(rows).includes("fixture"));
+  const projectEvent = "studio_project_brief_submitted";
+  await expect.poll(() => confirmed).toEqual([projectEvent]);
+  await page.locator('footer a[href="/articles"]').click();
+  await expect(page).toHaveURL(origin + "/articles");
+  await page.goBack({waitUntil:"networkidle"});
+  await expect(page).toHaveURL(origin + "/mlai-studio");
+  await page.goForward({waitUntil:"networkidle"});
+  await expect(page).toHaveURL(origin + "/articles");
+  await page.goBack({waitUntil:"networkidle"});
   await page.reload({waitUntil:"networkidle"});
-  assert.equal((await commands(page)).filter(r => r[1] === "studio_project_brief_submitted").length,0);
+  assert.deepEqual(confirmed, [projectEvent]);
+  assert.equal((await commands(page)).filter(r => r[1] === projectEvent).length,0);
+
+  await page.goto(origin + "/mlai-studio/start-project", {waitUntil:"networkidle"});
+  await fillBrief();
+  await submit.click();
+  await expect(page.getByRole("status").filter({hasText:"Your brief is with MLAI Studio"})).toBeVisible();
+  await expect.poll(() => confirmed).toEqual([projectEvent, projectEvent]);
+  assert.equal(submissions, 3);
+  assert.notEqual(projectRefs[1], projectRefs[2]);
   await page.goto(origin+"/mlai-studio/build-with-us#apply",{waitUntil:"networkidle"});
   const next = page.getByRole("button",{name:"Continue →"});
   await page.getByPlaceholder("Jordan Taylor").fill("Local fixture");
@@ -207,7 +243,8 @@ try {
   await expect(page.getByRole("heading", {name: "Your project is ready for MLAI review."})).toBeVisible();
   await expect(page).toHaveURL(origin + "/mlai-studio/start-project");
   assert.deepEqual(await commands(page), []);
-  console.log("Passed mobile raw/rendered heads, article refresh failure, structured data, private navigation, consent, campaign and confirmed Studio submissions, retry and opt-out journeys.");
+  assert.deepEqual(confirmed, [projectEvent, projectEvent, "studio_builder_application_submitted"]);
+  console.log("Passed mobile raw/rendered heads, article refresh failure, structured data, private navigation, consent, campaign and confirmed Studio submissions, retry, back/forward, repeat submission and opt-out journeys.");
 } finally {
   await browser.close();
   await worker.dispose();

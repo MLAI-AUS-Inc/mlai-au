@@ -84,3 +84,12 @@ export function takeJourney(target: Window): { campaign?: Campaign; outcome?: St
   } catch { /* unavailable storage or corrupt record */ }
   return {};
 }
+
+// Receipt text can stay mounted. Its analytics event belongs to the first clean
+// Studio impression following this accepted submission.
+export function consumeStudioOutcome(pending: { current?: StudioOutcome }, href: string) {
+  if (href !== "https://mlai.au/mlai-studio") return;
+  const outcome = pending.current;
+  pending.current = undefined;
+  return outcome;
+}

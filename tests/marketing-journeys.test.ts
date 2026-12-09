@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { campaignFor, marketingChoice, openCleanLanding, studioForm, takeJourney } from "../app/lib/marketing-journeys";
+import { type StudioOutcome, campaignFor, consumeStudioOutcome, marketingChoice, openCleanLanding, studioForm, takeJourney } from "../app/lib/marketing-journeys";
 import { canStartMarketingAnalytics, marketingReferrer } from "../app/lib/analytics-privacy";
 import { normalizedPublicRequestUrl } from "../app/lib/url-normalization";
 
@@ -88,4 +88,21 @@ test("recognised search and campaign referrers retain only a reviewed origin", (
     expect(marketingReferrer(origin, ref)).toBe(new URL(ref).origin);
     expect(canStartMarketingAnalytics(origin, ref + "customer/")).toBeFalse();
   }
+});
+
+
+test("a mounted receipt can emit once on clean Studio across route changes and a fresh submission can emit again", () => {
+  const name: StudioOutcome = "studio_project_brief_submitted";
+  const pending = { current: name as StudioOutcome | undefined };
+  const studio = origin + "/mlai-studio";
+  for (const href of [origin + "/articles", studio + "?token=fixture", studio + "#private", "https://preview.test/mlai-studio"]) {
+    expect(consumeStudioOutcome(pending, href)).toBeUndefined();
+  }
+  expect(consumeStudioOutcome(pending, studio)).toBe(name);
+  for (const href of [origin + "/articles", studio, origin + "/articles", studio, studio]) {
+    expect(consumeStudioOutcome(pending, href)).toBeUndefined();
+  }
+  pending.current = name;
+  expect(consumeStudioOutcome(pending, studio)).toBe(name);
+  expect(consumeStudioOutcome(pending, studio)).toBeUndefined();
 });
