@@ -1,3 +1,5 @@
+import { marketingChoice, openCleanLanding, studioForm } from "./marketing-journeys";
+import { canStartMarketingAnalytics } from "./analytics-privacy";
 import type { ArticleConversionType } from "~/articles/seo-config";
 import { isEventCalendarHref } from "./event-preference";
 
@@ -24,8 +26,14 @@ type GtagWindow = Window & {
   gtag?: (...args: unknown[]) => void;
 };
 
+function eligibleArticleDocument() {
+  return typeof window !== "undefined" && marketingChoice(window) === "granted" &&
+    window.document?.documentElement.dataset.mlaiAnalyticsDocument === "true" &&
+    canStartMarketingAnalytics(window.location.href, window.document.referrer);
+}
+
 function emitAnalyticsEvent(name: string, parameters: Record<string, string>) {
-  if (typeof window === "undefined") return;
+  if (!eligibleArticleDocument()) return;
   try { (window as GtagWindow).gtag?.("event", name, parameters); } catch { /* Never fail an enquiry because analytics failed. */ }
   try { window.dispatchEvent(
     new CustomEvent(`mlai:${name}`, {
@@ -108,7 +116,7 @@ export function matchArticleCompletion(value: unknown, conversion: ArticleComple
 export function trackArticleCtaClick(
   attribution: Omit<ArticleConversionAttribution, "clickedAt">,
 ) {
-  if (typeof window === "undefined") return;
+  if (!eligibleArticleDocument()) return;
 
   // Validate and reduce the click before either persistence or analytics. The
   // actual link remains untouched; only its attribution representation changes.
@@ -135,8 +143,10 @@ export function trackArticleCtaClick(
 }
 
 export function getStoredArticleAttribution(conversion?: ArticleCompletion): ArticleConversionAttribution | undefined {
-  if (typeof window === "undefined") return undefined;
+  if (typeof window === "undefined" || marketingChoice(window) !== "granted") return undefined;
   try {
+    if (!eligibleArticleDocument() && !(studioForm(new URL(window.location.href)) &&
+        canStartMarketingAnalytics("https://mlai.au/mlai-studio", window.document.referrer))) return;
     const raw = window.sessionStorage.getItem(ATTRIBUTION_KEY);
     if (!raw) return undefined;
     const value = parseArticleAttribution(JSON.parse(raw));
@@ -154,8 +164,15 @@ export function getStoredArticleAttribution(conversion?: ArticleCompletion): Art
 }
 
 export function trackAttributedConversion(conversion: ArticleCompletion, captured: ArticleConversionAttribution | undefined) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || marketingChoice(window) !== "granted") return;
 
+  if (window.location?.href && typeof document !== "undefined" &&
+      studioForm(new URL(window.location.href)) === conversion &&
+      canStartMarketingAnalytics("https://mlai.au/mlai-studio", document.referrer)) {
+    // The form and its confirmation can contain personal details. Send the GA
+    // event from a fresh public Studio document. The form never loads a tag.
+    try { openCleanLanding(window, "/mlai-studio", conversion); } catch { /* inline receipt remains */ }
+  }
   const attribution = matchArticleCompletion(captured, conversion);
 
   emitAnalyticsEvent("article_conversion", {

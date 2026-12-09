@@ -24,7 +24,7 @@ function sdkDocument(referrer = "") {
 }
 
 describe("marketing SDK document eligibility", () => {
-  test.each(["/", "/community", "/volunteers", "/events", "/founder-tools/start", "/articles/startups/public-guide"])("reviewed clean public page %s remains eligible", path => {
+  test.each(["/", "/community", "/volunteers", "/events", "/founder-tools/start", "/articles/featured/learn-ai-melbourne"])("reviewed clean public page %s remains eligible", path => {
     expect(canStartMarketingAnalytics(`${origin}${path}`)).toBe(true);
   });
   test.each([
@@ -38,23 +38,23 @@ describe("marketing SDK document eligibility", () => {
     "/founder%2Dtools/updates", "/bad%XX",
   ])("private/unknown/capability document %s never inserts an SDK or pixel", path => {
     const document = sdkDocument();
-    const target = { location: { href: `${origin}${path}` } } as unknown as Window;
+    const target = { localStorage: { getItem: () => "granted" }, location: { href: `${origin}${path}` } } as unknown as Window;
     expect(installMarketingAnalytics(target, document.doc, ids)).toBe(false);
     expect(document.scripts).toEqual([]);
     expect((target as any).dataLayer).toBeUndefined();
   });
   test("clean public documents load integrations once; test DOM never executes their scripts", () => {
     const document = sdkDocument();
-    const target = { location: { href: `${origin}/community` } } as unknown as Window;
+    const target = { localStorage: { getItem: () => "granted" }, location: { href: `${origin}/community` } } as unknown as Window;
     expect(installMarketingAnalytics(target, document.doc, ids)).toBe(true);
     expect(document.scripts.map(script => script.id)).toEqual(["mlai-marketing-analytics", "google-analytics", "microsoft-clarity", "meta-pixel"]);
     expect(installMarketingAnalytics(target, document.doc, ids)).toBe(true);
     expect(document.scripts).toHaveLength(4);
-    expect((target as any).dataLayer[1]).toEqual(["config", "G-TEST", { send_page_view: false }]);
+    expect(Array.from((target as any).dataLayer[1])).toEqual(["config", "G-TEST", { send_page_view: false, page_referrer: "" }]);
   });
   test.each(["https://127.0.0.1:15173/", "http://localhost:5173/", "https://esafety.mlai.au/", "https://preview.example.test/", "http://mlai.au/", "https://mlai.au:8443/"])("unreviewed/local/app origins never start marketing SDKs: %s", href => {
     const document = sdkDocument();
-    expect(installMarketingAnalytics({ location: { href } } as Window, document.doc, ids)).toBe(false);
+    expect(installMarketingAnalytics({ localStorage: { getItem: () => "granted" }, location: { href } } as unknown as Window, document.doc, ids)).toBe(false);
     expect(document.scripts).toHaveLength(0);
   });
   test("both canonical marketing hosts remain supported", () => {
@@ -64,12 +64,12 @@ describe("marketing SDK document eligibility", () => {
   test("a noindex/error document does not start SDKs even under a public article pathname", () => {
     const document = sdkDocument();
     document.doc.querySelector = () => ({ getAttribute: () => "noindex, nofollow" }) as unknown as Element;
-    expect(installMarketingAnalytics({ location: { href: `${origin}/articles/missing` } } as Window, document.doc, ids)).toBe(false);
+    expect(installMarketingAnalytics({ localStorage: { getItem: () => "granted" }, location: { href: `${origin}/articles/missing` } } as unknown as Window, document.doc, ids)).toBe(false);
     expect(document.scripts).toHaveLength(0);
   });
   test.each([`${origin}/platform/login`, `${origin}/verify-email?token=proof`, `${origin}/founder-tools/updates`, "https://external.example/?token=proof"])("private or query-bearing referrer suppresses a new public document: %s", referrer => {
     const document = sdkDocument(referrer);
-    expect(installMarketingAnalytics({ location: { href: origin } } as Window, document.doc, ids)).toBe(false);
+    expect(installMarketingAnalytics({ localStorage: { getItem: () => "granted" }, location: { href: origin } } as unknown as Window, document.doc, ids)).toBe(false);
     expect(document.scripts).toHaveLength(0);
   });
   test("manual page view retains only public pathname and drops a known harmless section hash", () => {

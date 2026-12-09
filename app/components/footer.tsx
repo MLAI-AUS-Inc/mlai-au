@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 const footerNavigation = {
   events: [
     { name: "Upcoming", href: "/#upcoming-events" },
@@ -67,7 +69,7 @@ const footerNavigation = {
 const footerBrandImage =
   "/press-kit/footer-kangaroo.png";
 
-export default function Events() {
+export default function Footer({ children }: { children?: ReactNode }) {
   return (
     <div className="bg-[var(--brutalist-beige)] lg:pl-[220px] p-2 lg:p-3">
       <footer className="bg-black rounded-2xl sm:rounded-[2.5rem] overflow-hidden" aria-labelledby="footer-heading">
@@ -180,6 +182,7 @@ export default function Events() {
                 />
               </div>
             </div>
+            {children && <div className="mt-6">{children}</div>}
             <p className="flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-0 mt-6 sm:mt-8 text-xs leading-5 text-gray-300 text-center">
               <span>&copy; 2026 MLAI Aus Inc. All rights reserved.</span>
               <span className="hidden sm:inline mx-2">&middot;</span>

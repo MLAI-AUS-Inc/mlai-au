@@ -132,6 +132,7 @@ function sendLead(id: string, fields: Partial<FormData>, stage: "lead" | "comple
   const timer = setTimeout(() => controller.abort(), 10_000);
   return fetch(`${API_URL}/api/v1/mlai-studio/applications/`, {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
     // Let a step-1 lead survive the user immediately navigating away.
@@ -209,6 +210,7 @@ export default function ApplicationForm() {
   const [data, setData] = useState<FormData>(EMPTY);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const submissionInFlight = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [done, setDone] = useState(false);
@@ -333,10 +335,12 @@ export default function ApplicationForm() {
   };
 
   const submit = async () => {
+    if (submissionInFlight.current) return;
     for (let i = 0; i <= LAST; i++) {
       const e = validateStep(i);
       if (Object.keys(e).length) { setStep(i); setErrors(e); return; }
     }
+    submissionInFlight.current = true;
     setSubmitting(true);
     setSubmitError("");
     persistLead(leadId, data, "complete");
@@ -344,6 +348,7 @@ export default function ApplicationForm() {
     try {
       await sendLead(leadId, data, "complete");
     } catch {
+      submissionInFlight.current = false;
       setSubmitting(false);
       setSubmitError("We couldn't reach the server — your answers are saved in this browser. Please try again in a moment.");
       return;
@@ -359,6 +364,7 @@ export default function ApplicationForm() {
       <SuccessScreen
         name={data.fullName}
         onReset={() => {
+          submissionInFlight.current = false;
           setData(EMPTY); setStep(0); setMaxStep(0); setDone(false); setRestored(false); setLeadSaved(false);
           setLeadId(genId());
         }}
@@ -377,6 +383,7 @@ export default function ApplicationForm() {
             type="button"
             onClick={() => {
               try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+              submissionInFlight.current = false;
               setData(EMPTY); setStep(0); setMaxStep(0); setErrors({}); setLeadSaved(false); setRestored(false);
             }}
           >

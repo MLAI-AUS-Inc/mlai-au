@@ -22,7 +22,7 @@ const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch(request) {
     ? new Response(bundle, { headers: { "Content-Type": "text/javascript" } })
     : new Response('<!doctype html><html><head></head><body><div id="fixture"></div><script type="module" src="/fixture.js"></script></body></html>', { headers: { "Content-Type": "text/html" } });
 } });
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: "chrome" }), headless: true });
 try {
   const page = await browser.newPage();
   const errors: string[] = [];

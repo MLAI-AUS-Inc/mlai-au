@@ -58,3 +58,16 @@ test('the malformed hackathon link reported by Google reaches the real page', as
   const destination = await request.get('/hackathons');
   expect(destination.status()).toBe(200);
 });
+
+test('a reader can visit the private participant login and return to an indexable recap', async ({ page }) => {
+  await page.goto('/kindness');
+  await page.getByRole('link', { name: 'Participant portal' }).click();
+  await expect(page).toHaveURL(/\/kindness\/login/);
+  await expect(page.getByRole('textbox').first()).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await page.getByRole('link', {name:'Hacks of Kindness', exact:true}).click();
+  await expect(page.getByRole('heading', {level:1})).toHaveText('Hacks of Kindness 2026');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://mlai.au/kindness');
+});

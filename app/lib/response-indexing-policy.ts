@@ -11,7 +11,7 @@ export function isPrivateSearchPath(pathname: string): boolean {
     .some(prefix => path === prefix || path.startsWith(`${prefix}/`))
     || path.startsWith("/vibe-raising/")
     || path === "/verify-email"
-    || ["/kindness/app", "/kindness/login", "/kindness/logout"].some(prefix => path === prefix || path.startsWith(`${prefix}/`))
+    || ["/kindness/app", "/kindness/judge", "/kindness/login", "/kindness/logout"].some(prefix => path === prefix || path.startsWith(`${prefix}/`))
     || path === "/agent-test";
 }
 

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Window } from "happy-dom";
 import KindnessPage from "../app/components/kindness/KindnessPage";
-import { facts, meta } from "../app/data/kindness";
+import { facts } from "../app/data/kindness";
 
 function page() {
   const window = new Window();
@@ -84,7 +84,6 @@ test("Saturday judging and Monday winning videos replace live conference pitches
   expect(facts.fridayKickoffAt).toBe("2026-12-04T18:30:00+11:00"); // Onboarding kickoff, not the challenge reveal.
   expect(facts.fridayStartAt).toBeNull(); // Do not freeze a relative countdown into the static document.
   expect(document.querySelector("[data-rk-countdown]")).toBeNull();
-  expect(meta.description).toContain("Sydney, Melbourne and online");
   expect(document.body.innerHTML).not.toContain("docs.google.com/spreadsheets");
   expect(document.body.textContent).toContain("record a short video on Sunday");
   expect(document.body.textContent).toContain("Winners who can be in Sydney are welcome to attend");

@@ -105,7 +105,7 @@ export default function UpcomingEventsCTA({
                     return (
                     <a
                         key={event._id}
-                        href={getEventUrl(event)}
+                        data-marketing-intent="event_registration_click" href={getEventUrl(event)}
                         onClick={() => onCtaClick?.(getEventUrl(event))}
                         target="_blank"
                         rel="noopener noreferrer"

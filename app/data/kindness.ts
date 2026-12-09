@@ -72,9 +72,9 @@ export const phase = {
 };
 
 export const meta = {
-  title: "Hacks of Kindness: build in one day for a for-purpose business",
+  title: "Hacks of Kindness 2026 | Sydney and Melbourne hackathon recap",
   description:
-    "A free hackathon: Friday 4 Dec in Sydney and Melbourne only, Saturday 5 Dec in Sydney, Melbourne and online. Build for a for-purpose business.",
+    "How the December hackathon paired builders with for-purpose businesses, what teams had one day to do, and where to find the next MLAI event.",
   image: "https://mlai.au/kindness/social-card.jpg",
   imageAlt:
     "Hacks of Kindness: Roo the kangaroo in pixel sunglasses over a teal hand-lettered wordmark. Sydney and Melbourne, 4 to 5 December 2026. Free.",

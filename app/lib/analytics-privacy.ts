@@ -1,3 +1,5 @@
+import { ARTICLE_REGISTRY, isArticleIndexable, resolveArticleRouteSlug } from "../articles/registry";
+import { campaignFields, marketingChoice, type Campaign } from "./marketing-journeys";
 /**
  * Analytics are allowed only on canonical marketing hosts in reviewed public,
  * query-free documents. New routes/hosts default to no SDKs. Private documents
@@ -18,10 +20,16 @@
  */
 const MARKETING_HOSTS = new Set(["mlai.au", "www.mlai.au"]);
 const PUBLIC_PAGES = new Set([
-  "/", "/sponsors", "/mlai-studio", "/press-kit", "/volunteers", "/events",
+  "/", "/kindness", "/sponsors", "/mlai-studio", "/press-kit", "/volunteers", "/events",
   "/community", "/how-to-pitch-your-idea", "/privacy", "/terms", "/resources",
   "/displaylink", "/roo", "/hackathons", "/healthhack", "/medhack",
   "/vibe-raising", "/founder-tools/start", "/articles",
+]);
+const PUBLIC_ARTICLES = new Set(Object.values(ARTICLE_REGISTRY).filter(isArticleIndexable)
+  .map(article => "/articles/" + resolveArticleRouteSlug(article.slug)));
+const REFERRING_ORIGINS = new Set([
+  "https://www.google.com", "https://www.google.com.au", "https://www.bing.com", "https://duckduckgo.com",
+  "https://www.linkedin.com", "https://lnkd.in", "https://mlaiaus.substack.com", "https://luma.com",
 ]);
 const PUBLIC_SECTIONS = new Set(["#hello", "#events", "#founder-tools", "#people", "#mlai-studio", "#articles", "#about", "#upcoming-events"]);
 const PRIVATE_SEGMENTS = /(?:^|\/)(?:preview|drafts?|verify|callbacks?|checkout|topup|redeem|password-reset)(?:\/|$)/i;
@@ -33,18 +41,26 @@ export function isAnalyticsPublicLocation(location: { pathname: string; search?:
   try { path = decodeURIComponent(location.pathname).replace(/\/$/, "") || "/"; }
   catch { return false; }
   if (path.includes("\\") || PRIVATE_SEGMENTS.test(path)) return false;
-  return PUBLIC_PAGES.has(path) || path.startsWith("/articles/");
+  if (location.pathname.includes("%")) return false;
+  return PUBLIC_PAGES.has(path) || PUBLIC_ARTICLES.has(path);
 }
 
-/** A private same-origin referrer must not leak to a new public document's SDKs. */
+/** Only a reviewed origin can be attached to a visit. Unknown or private referrers disable SDK startup. */
+export function marketingReferrer(href: string, referrer: string): string | undefined {
+  if (!referrer) return "";
+  try {
+    const previous = new URL(referrer);
+    if (previous.search || previous.hash || previous.username || previous.password) return;
+    if (previous.origin === new URL(href).origin && isAnalyticsPublicLocation(previous)) return previous.origin;
+    if (previous.href === previous.origin + "/" && REFERRING_ORIGINS.has(previous.origin)) return previous.origin;
+  } catch { /* malformed referrer */ }
+}
+
 export function canStartMarketingAnalytics(href: string, referrer = ""): boolean {
   try {
     const url = new URL(href);
-    if (url.protocol !== "https:" || !MARKETING_HOSTS.has(url.hostname) || url.port || url.username || url.password || !isAnalyticsPublicLocation(url)) return false;
-    if (!referrer) return true;
-    const previous = new URL(referrer);
-    if (previous.search || previous.hash || previous.username || previous.password) return false;
-    return previous.origin !== url.origin || isAnalyticsPublicLocation(previous);
+    return url.protocol === "https:" && MARKETING_HOSTS.has(url.hostname) && !url.port &&
+      !url.username && !url.password && isAnalyticsPublicLocation(url) && marketingReferrer(href, referrer) !== undefined;
   } catch { return false; }
 }
 
@@ -117,8 +133,8 @@ export function installAnalyticsNavigationBoundary(target: Window) {
 type MarketingWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
 
 /** Client-only startup: SSR cannot know URL fragments, so it emits no SDK or noscript pixel. */
-export function installMarketingAnalytics(target: Window, doc: Document, ids: { ga: string; clarity: string; pixel: string; ahrefs: string }): boolean {
-  if (!canStartMarketingAnalytics(target.location.href, doc.referrer)) return false;
+export function installMarketingAnalytics(target: Window, doc: Document, ids: { ga: string; clarity: string; pixel: string; ahrefs: string }, campaign?: Campaign): boolean {
+  if (marketingChoice(target) !== "granted" || !canStartMarketingAnalytics(target.location.href, doc.referrer)) return false;
   if (doc.querySelector('meta[name="robots"]')?.getAttribute("content")?.toLowerCase().includes("noindex")) return false;
   if (doc.getElementById("mlai-marketing-analytics")) return true;
   const append = (id: string, src?: string, content?: string) => {
@@ -132,13 +148,28 @@ export function installMarketingAnalytics(target: Window, doc: Document, ids: { 
   const win = target as MarketingWindow;
   const dataLayer = win.dataLayer || [];
   win.dataLayer = dataLayer;
-  win.gtag = (...args: unknown[]) => { dataLayer.push(args); };
+  win.gtag = function () { dataLayer.push(arguments); };
   win.gtag("js", new Date());
-  win.gtag("config", ids.ga, { send_page_view: false });
+  win.gtag("config", ids.ga, { send_page_view: false, page_referrer: marketingReferrer(target.location.href, doc.referrer), ...campaignFields(campaign) });
   const ahrefs = append("mlai-marketing-analytics", "https://analytics.ahrefs.com/analytics.js");
   ahrefs.setAttribute("data-key", ids.ahrefs);
   append("google-analytics", `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ids.ga)}`);
   append("microsoft-clarity", undefined, `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(ids.clarity)});`);
   append("meta-pixel", undefined, `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JSON.stringify(ids.pixel)});fbq('track','PageView');`);
   return true;
+}
+
+const intentNames = new Set(["studio_booking_click", "event_registration_click", "newsletter_subscribe_click", "volunteer_application_click", "member_app_click"]);
+
+export function installMarketingIntents(target: Window) {
+  const onClick = (event: MouseEvent) => {
+    const link = (event.target as Element | null)?.closest?.("a[data-marketing-intent]");
+    const name = link?.getAttribute("data-marketing-intent") ?? "";
+    if (intentNames.has(name) && marketingChoice(target) === "granted" &&
+        canStartMarketingAnalytics(target.location.href, target.document.referrer)) {
+      (target as MarketingWindow).gtag?.("event", name);
+    }
+  };
+  target.addEventListener("click", onClick, true);
+  return () => target.removeEventListener("click", onClick, true);
 }

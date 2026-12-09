@@ -97,7 +97,7 @@ export const ARTICLE_REGISTRY: Record<string, ArticleWithSlug> = {
     'featured/startups-in-melbourne-for-ai-builders-and-new-founders': {
         title: "Starting an AI Startup in Melbourne: People, Support and First Steps",
         date: "2026-09-13",
-        dateModified: "2026-10-29",
+        dateModified: "2026-12-09",
         description: "Find Melbourne AI peers, explore Victorian founder support and plan a first week of customer validation with a dated resource map and worked example.",
         author: "Dr Sam Donegan",
         slug: "featured/startups-in-melbourne-for-ai-builders-and-new-founders",
@@ -106,7 +106,7 @@ export const ARTICLE_REGISTRY: Record<string, ArticleWithSlug> = {
         imageAlt: "Illustrative image accompanying a guide to starting an AI business in Melbourne",
     },
     'featured/how-to-start-a-startup-as-an-ai-builder': {
-        dateModified: "2026-10-29",
+        dateModified: "2026-12-09",
         title: "Starting an AI startup: validate the problem and test your first delivery",
         date: "2026-08-01",
         description: "For AI-assisted builders: separate customer demand from delivery readiness, run a worked acceptance review and prepare an honest handover.",
@@ -172,7 +172,7 @@ export const ARTICLE_REGISTRY: Record<string, ArticleWithSlug> = {
         imageAlt: "Person holding a pen and an open notebook",
     },
     'featured/best-meetup-websites-for-ai-and-startup-communities-in-australia': {
-        dateModified: "2026-10-29",
+        dateModified: "2026-12-09",
         title: "Meetup websites for Australian AI and startup events: how to choose",
         date: "2026-06-21",
         description: "Compare tested Australian event-discovery paths, account requirements and online-search limits. Use a completed decision record and editable shortlist to choose what fits.",
@@ -268,7 +268,7 @@ export const ARTICLE_REGISTRY: Record<string, ArticleWithSlug> = {
     'featured/what-is-artificial-intelligence-in-simple-words': {
     "title": "AI Explained Simply: Everyday Examples and an 8-Question Quiz",
     "date": "2026-04-18",
-    "dateModified": "2026-10-29",
+    "dateModified": "2026-12-09",
     "description": "Understand AI with everyday examples, a short quiz and a step-by-step look at how it works, where it goes wrong, and what to check before using it.",
     "author": "Dr Sam Donegan",
     "authorUrl": "https://www.linkedin.com/in/samueldonegan",
@@ -422,7 +422,7 @@ export const ARTICLE_REGISTRY: Record<string, ArticleWithSlug> = {
         hasContent: true,
     },
     'featured/a-practical-guide-on-how-to-create-an-artificial-intelligence': {
-        dateModified: "2026-10-29",
+        dateModified: "2026-12-09",
         title: "Build a bounded AI prototype: code, tests and handover",
         date: "2026-03-22",
         description: "Run a local event-reply classifier, compare it with rules, inspect a real failure and hand over the code, evidence and limits of a bounded AI prototype.",
@@ -513,7 +513,7 @@ export const ARTICLE_REGISTRY: Record<string, ArticleWithSlug> = {
     imageAlt:
       "Open laptop and small robotic arm on a desk, with people working in the background.",
     hasContent: true,
-    dateModified: "2026-10-29",
+    dateModified: "2026-12-09",
   },
   "featured/how-small-business-owners-can-get-started-with-ai-2026": {
         dateModified: "2026-10-29",

@@ -63,6 +63,8 @@ export default [
   // Misc
   route("/.well-known/appspecific/com.chrome.devtools.json", "routes/chrome-devtools.tsx"),
 
+  route("resources/article-events", "routes/article-events.ts"),
+
   // Article Routes
   route("/articles", "routes/articles.index.tsx"),
   route("/articles/featured/weekly-deep-dive-into-ai-and-ml-advancements-updates", "routes/article-link-cleanups.tsx", { id: "cleanup-featured-weekly-deep-dive" }),

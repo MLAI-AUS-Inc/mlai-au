@@ -10,16 +10,16 @@ export const useCustomHeader = true;
 export const CATEGORY = "featured";
 export const SLUG = "a-practical-guide-on-how-to-create-an-artificial-intelligence";
 export const DATE_PUBLISHED = "2026-03-22";
-export const DATE_MODIFIED = "2026-10-29";
+export const DATE_MODIFIED = "2026-12-09";
 const TITLE = "Build a bounded AI prototype: code, tests and handover";
 export const DESCRIPTION = "Run a local event-reply classifier, compare it with rules, inspect a real failure and hand over the code, evidence and limits of a bounded AI prototype.";
 const HERO = "https://firebasestorage.googleapis.com/v0/b/mlai-main-website.firebasestorage.app/o/content-factory%2FU05QPB483K9%2FMLAI-AUS-Inc%2Fmlai-au%2Fimages%2Fhero-0c1f2bc9-89fc-42cc-8e74-2c6d708ae3c9.jpg?alt=media&token=257975d5-7903-4218-b610-048dfe649d16";
 const PATH = "/articles/" + CATEGORY + "/" + SLUG;
 export const articleMeta = { title: TITLE, topic: TITLE, category: CATEGORY, slug: SLUG, description: DESCRIPTION, datePublished: DATE_PUBLISHED, dateModified: DATE_MODIFIED, author: "Dr Sam Donegan", image: HERO, imageAlt: "Two people examining a small robot with a laptop in the background" };
-export const summaryHighlights = { heading: "Build a testable system, not a vague AI demo", intro: "Training a new model is an option, not a mandatory step. Here, a tiny local classifier makes its behaviour inspectable.", items: [
+export const summaryHighlights = { heading: "What you’ll build on your laptop", intro: "Training a new model is an option. Here you can compare a classifier you train on your laptop with a few lines of rules. Ask both about parking and see what happens.", items: [
   { label: "Run the whole example", description: "Six downloadable files, invented notices and a rules-versus-model comparison. No API key or package installation." },
   { label: "Inspect the failure", description: "A correctly cited start time is still the wrong response to a parking question." },
-  { label: "Hand over honest evidence", description: "Keep development results, simulated failures and independent human review clearly separate." },
+  { label: "Give someone else the files", description: "Ask a teammate to run the files and show you what broke. The handover leaves space for their results." },
 ] };
 export const faqItems = [
   { id: 1, question: "Must I train a model to build an AI application?", answer: "No. An existing model may be suitable, or rules and ordinary search may solve the task without AI. This lab fits a small text classifier so you can inspect its calculation; it does not train an LLM." },
@@ -32,10 +32,10 @@ export default function ArticleContent() {
   return <div>
     <ArticleHeroHeader breadcrumbs={[{ label: "Home", href: "/", icon: Home }, { label: "Articles", href: "/articles" }, { label: TITLE, current: true }]} title={TITLE} titleHighlight="code, tests and handover" headerBgColor="cyan" summary={summaryHighlights} heroImage={HERO} heroImageAlt={articleMeta.imageAlt} />
     <div data-cf-article-body className="mx-auto max-w-4xl px-4 py-8 prose prose-lg prose-slate [&_h2]:scroll-mt-20 [&_h3]:scroll-mt-20 [&_[role=region]]:scroll-mt-20">
-      <p><strong>A useful first AI build has a bounded task, an inspectable baseline and a way to fail safely.</strong> This guide is for early-career builders who can read basic JavaScript, use a terminal and review AI-assisted code. You will run a small event-question classifier, inspect its replies and prepare a handover record—not create a foundation model or prove you are ready for a client project.</p>
-      <p>The supplied project is an original teaching example with invented data. It is not MLAI's event system, a client case study or a benchmark of commercial AI tools. No real inbox, attendee database, LLM provider or external action is connected.</p>
+      <p><strong>Build a little program that answers two questions about an event: when is it, and where is it?</strong> You’ll train a classifier to tell those questions apart. Ordinary JavaScript then looks up the answer in a notice and puts it in a draft reply.</p>
+      <p>Everything runs on your laptop with invented event notices. Try asking about an event missing from the notices and inspect what the program does. A confident reply with yesterday’s venue would make for a fairly lonely meetup.</p>
 
-<aside aria-label="Before you run the prototype" className="my-6 rounded-xl border border-slate-300 bg-slate-50 p-5"><p><strong>Before you run the prototype</strong></p><p>You should be able to read a JavaScript function and run a terminal command. If that is new, use the <a href='/articles/featured/best-way-to-learn-about-ai-2026#lab'>beginner workflow lab</a> first. Here the sequence is: task contract → rules baseline → locally trained classifier → failure tests → handover. Training this small teaching model is one choice; calling an existing model is a separate integration task.</p><p>After running it, use the <a href='/articles/community/weekly-deep-dive-into-ai-and-ml-advancements-updates-issue-8#builder-task'>environment handover checklist</a> to record your own runtime and complete output.</p></aside>
+<aside aria-label="Before you run the prototype" className="my-6 rounded-xl border border-slate-300 bg-slate-50 p-5"><p><strong>Before you run the prototype</strong></p><p>You should be able to read a JavaScript function and run a terminal command. If that is new, use the <a href='/articles/featured/best-way-to-learn-about-ai-2026#lab'>beginner workflow lab</a> first. Start by writing down the two questions the program should answer. Run the rules, then train the classifier on the same task. When both get the parking question wrong, you’ll have something worth putting in the handover.</p><p>After running it, use the <a href='/articles/community/weekly-deep-dive-into-ai-and-ml-advancements-updates-issue-8#builder-task'>environment handover checklist</a> to record your own runtime and complete output.</p></aside>
       <h2 id="contract">1. Define what the application may do</h2>
       <p><strong>The task:</strong> prepare a reply about the time or location of an explicitly selected fictional event, using three fixed notice records. A small learned classifier selects the field; application code copies its value into a draft and attaches supporting notice IDs. The model never writes free-form factual prose.</p>
       <p className="text-sm">On small screens, swipe the comparison tables sideways. Keyboard users can focus a table and use the left/right arrow keys.</p>

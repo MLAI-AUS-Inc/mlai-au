@@ -1,3 +1,5 @@
+import { campaignFor, campaignLanding } from "./marketing-journeys";
+
 /** Keep URL cleanup narrow: unknown or retired paths must still return 404. */
 export const PERMANENT_PATH_REDIRECTS: Readonly<Record<string, string>> = {
   "/codeofconduct": "/terms",
@@ -48,6 +50,14 @@ export function normalizedPublicRequestUrl(request: Request): URL | null {
   }
   const legacyTarget = PERMANENT_PATH_REDIRECTS[target.pathname];
   if (legacyTarget) target.pathname = legacyTarget;
+  if (campaignFor(original)) return null;
+  if (target.pathname === original.pathname && campaignLanding(target) && Array.from(original.searchParams.keys()).some(key => key.startsWith("utm_"))) {
+    // These three marketing documents have no functional query inputs. Discard
+    // the whole unreviewed combination. The existing marker keeps SDKs off
+    // after the redirect, including when a sensitive value was labelled a UTM.
+    target.search = "?__mlai_private_document=1";
+    return target;
+  }
   for (const parameter of TRACKING_PARAMS) {
     if (target.searchParams.has(parameter)) target.searchParams.delete(parameter);
   }

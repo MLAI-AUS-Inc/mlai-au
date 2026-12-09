@@ -217,7 +217,7 @@ export default function MlaiStudio() {
   }) {
     return (
       <a
-        href={BOOKING_LINK}
+        data-marketing-intent="studio_booking_click" href={BOOKING_LINK}
         className={`btn ${dark ? "btn--ink" : "btn--hot"} studio-book`}
       >
         {label}
@@ -398,7 +398,7 @@ export default function MlaiStudio() {
               </article>
             </Link>
             <div className="studio-other-work">
-              <a href={CHAT_URL} className="studio-project-link" aria-label="Open MLAI Chat">
+              <a data-marketing-intent="member_app_click" href={CHAT_URL} className="studio-project-link" aria-label="Open MLAI Chat">
                 <article className="studio-project-card studio-project-card--marketing">
                   <span className="studio-project-number" aria-hidden="true">02</span>
                   <span className="studio-service-index">
