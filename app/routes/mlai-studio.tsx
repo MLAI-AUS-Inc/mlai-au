@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import {
   Link,
   useNavigate,
@@ -119,20 +119,6 @@ export const links: LinksFunction = () => [
     href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,8..60,400..600&display=swap",
   },
 ];
-function SectionLabel({
-  number,
-  children,
-}: {
-  number: string;
-  children: ReactNode;
-}) {
-  return (
-    <p className="eyebrow studio-label">
-      <span>{number}</span>
-      {children}
-    </p>
-  );
-}
 function ProductScreenshot({
   src,
   alt,
@@ -270,6 +256,29 @@ export default function MlaiStudio() {
                   <BookingButton />
                 </div>
               </div>
+              <figure className="studio-testimonial">
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  width="720"
+                  height="1280"
+                  poster="/mlai-studio/clients/barney-howells.webp"
+                  src="/mlai-studio/clients/barney-howells.mp4"
+                  aria-labelledby="barney-testimonial-caption"
+                />
+                <figcaption id="barney-testimonial-caption">
+                  <strong>Barney Howells</strong>
+                  <span>Founder of present.studio</span>
+                </figcaption>
+                <div className="sr-only">
+                  <p>Video transcript</p>
+                  <p>Hi, my name’s Barney Howells. I’m the founder and creative director of an AI startup called present.studio. I’m building knowledge systems for creative work.</p>
+                  <p>So what I brought in, I would say, was a working concept. And what I got back was a really strong, solid foundation.</p>
+                  <p>It was a good working prototype of the systems and the processes, the workflows, the engineering, the software design. All of the parts were working. They were functional. But rather than see them as something to be built on top of, I saw them more as the blueprint. So what MLAI offered me was the ability to take that blueprint and turn it into enterprise-grade software.</p>
+                  <p>And so I walked away with two really important things. I walked away with my product in better shape than I brought it in, but I also walked away with an incredible amount of knowledge. And I’ve been able to be more self-sufficient than I was before because of the learning experience of working with the Studio.</p>
+                </div>
+              </figure>
             </div>
             <StudioBuilders />
           </section>
@@ -278,59 +287,64 @@ export default function MlaiStudio() {
             className="pk-section band-ink studio-section studio-work"
             aria-labelledby="work-title"
           >
-            <SectionLabel number="01">Testimonial &amp; work</SectionLabel>
             <div className="studio-section-intro">
               <h2 id="work-title" className="disp studio-heading-fit studio-heading-fit--long">
                 <span className="studio-heading-line">People you can trust.</span>
                 <span className="studio-heading-line">Work you can see.</span>
               </h2>
-              <p>
-                Read a client’s feedback, then see examples of software we’ve
-                built for the MLAI community. The projects below are MLAI’s own
-                tools.
-              </p>
             </div>
-            <article
-              id="client-feedback"
-              className="studio-client-story"
-              aria-labelledby="client-feedback-title"
-            >
-              <div className="studio-client-attribution">
-                <span className="studio-client-portrait">
-                  <img
-                    src="/mlai-studio/clients/mark-ghiasy.jpg"
-                    alt="Mark Ghiasy"
-                    width="1024"
-                    height="1024"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </span>
-                <div className="studio-client-name">
-                  <strong>Mark Ghiasy</strong>
-                  <span>MLAI Studio client</span>
+            <div id="client-feedback" className="studio-client-cards">
+              <article
+                className="studio-client-story"
+                aria-labelledby="client-feedback-title"
+              >
+                <div className="studio-client-attribution">
+                  <span className="studio-client-portrait">
+                    <img
+                      src="/mlai-studio/clients/mark-ghiasy.jpg"
+                      alt="Mark Ghiasy"
+                      width="1024"
+                      height="1024"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <div className="studio-client-name">
+                    <strong>Mark Ghiasy</strong>
+                    <span>MLAI Studio client</span>
+                  </div>
                 </div>
-              </div>
-              <div className="studio-client-story-copy">
-                <span className="studio-client-story-label">CLIENT FEEDBACK SUMMARY</span>
-                <h3 id="client-feedback-title" className="studio-client-feedback">
-                  Confidence to hand it over.
-                </h3>
-                {/* Client-team summary, not a direct quote or confidential project account. */}
-                <p className="studio-client-summary">
-                  Mark feels confident putting his projects in MLAI Studio’s
-                  hands. We take that trust seriously.
-                </p>
-                <div className="studio-client-assurance">
-                  <h4>What you can count on from Studio</h4>
-                  <ul>
-                    <li>The scope and price agreed before we begin.</li>
-                    <li>A project lead you can turn to with questions.</li>
-                    <li>Work you can review and test as we build.</li>
-                  </ul>
+                <div className="studio-client-story-copy">
+                  <span className="studio-client-story-label">CLIENT FEEDBACK SUMMARY</span>
+                  <h3 id="client-feedback-title" className="studio-client-feedback">
+                    Confidence to hand it over.
+                  </h3>
+                  {/* Client-team summary, not a direct quote or confidential project account. */}
+                  <p className="studio-client-summary">
+                    Mark feels confident putting his projects in MLAI Studio’s
+                    hands. We take that trust seriously.
+                  </p>
                 </div>
-              </div>
-            </article>
+              </article>
+              <article className="studio-client-story studio-client-story--barney" aria-labelledby="barney-feedback-title">
+                <div className="studio-client-attribution">
+                  <span className="studio-client-portrait">
+                    <img src="/mlai-studio/clients/barney-howells.webp" alt="" loading="lazy" decoding="async" />
+                  </span>
+                  <div className="studio-client-name">
+                    <strong>Barney Howells</strong>
+                    <span>Founder of present.studio</span>
+                  </div>
+                </div>
+                <div className="studio-client-story-copy">
+                  <span className="studio-client-story-label">CLIENT INTERVIEW</span>
+                  <h3 id="barney-feedback-title" className="studio-client-feedback">Building on a working prototype.</h3>
+                  <blockquote className="studio-client-summary">
+                    “What MLAI offered me was the ability to take that blueprint and turn it into enterprise-grade software.”
+                  </blockquote>
+                </div>
+              </article>
+            </div>
             <Link to="/vibe-raising" className="studio-project-link" aria-label="Explore Vibe Raising">
               <article className="studio-project-showcase" aria-labelledby="vibe-raising-project-title">
                 <div className="studio-showcase-meta">
@@ -441,7 +455,6 @@ export default function MlaiStudio() {
             className="studio-section studio-process"
             aria-labelledby="process-title"
           >
-            <SectionLabel number="02">How it works</SectionLabel>
             <h2 id="process-title" className="disp studio-heading-fit">
               <span className="studio-heading-line">How we get a</span>
               <span className="studio-heading-line">project underway.</span>
@@ -465,7 +478,6 @@ export default function MlaiStudio() {
             className="pk-section studio-section studio-people"
             aria-labelledby="people-title"
           >
-            <SectionLabel number="03">Project team</SectionLabel>
             <div className="studio-people-grid">
               <div>
                 <h2 id="people-title" className="disp studio-heading-fit">
@@ -545,7 +557,6 @@ export default function MlaiStudio() {
             aria-labelledby="pricing-title"
           >
             <div className="studio-pricing-intro">
-              <SectionLabel number="04">Pricing</SectionLabel>
               <h2 id="pricing-title" className="disp studio-heading-fit">
                 <span className="studio-heading-line">A month</span>
                 <span className="studio-heading-line">with Studio.</span>
@@ -622,7 +633,6 @@ export default function MlaiStudio() {
             aria-labelledby="faq-title"
           >
             <div>
-              <SectionLabel number="05">FAQ</SectionLabel>
               <h2 id="faq-title" className="disp studio-heading-fit">
                 <span className="studio-heading-line">Common</span>
                 <span className="studio-heading-line">questions.</span>
