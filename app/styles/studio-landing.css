@@ -1467,32 +1467,6 @@
   margin: 0;
   justify-self: center;
 }
-.studio-page .studio-video-player { position: relative; }
-.studio-page .studio-video-toggle {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border: 1px solid rgb(255 255 255 / 65%);
-  border-radius: 50%;
-  background: rgb(20 20 20 / 80%);
-  color: white;
-  cursor: pointer;
-  transition: opacity 220ms ease-out;
-}
-.studio-page .studio-video-toggle[data-playing="true"] { opacity: 0; }
-.studio-page .studio-video-toggle:focus-visible {
-  opacity: 1;
-  outline: 3px solid white;
-  outline-offset: 3px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .studio-page .studio-video-toggle { transition: none; }
-}
 .studio-page .studio-testimonial video {
   display: block;
   width: 100%;

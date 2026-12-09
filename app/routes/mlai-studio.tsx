@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import {
   Link,
   useNavigate,
@@ -183,51 +183,6 @@ const STEPS = [
   },
 ];
 
-function TestimonialPlayer() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-
-  function togglePlayback() {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      void video.play().catch(() => setPlaying(!video.paused));
-    } else {
-      video.pause();
-    }
-  }
-
-  return (
-    <div className="studio-video-player">
-      <video
-        ref={videoRef}
-        controls
-        playsInline
-        preload="none"
-        width="720"
-        height="1280"
-        poster="/mlai-studio/clients/barney-howells.webp"
-        src="/mlai-studio/clients/barney-howells.mp4"
-        aria-labelledby="barney-testimonial-caption"
-        onPlaying={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-      />
-      <button
-        type="button"
-        className="studio-video-toggle"
-        data-playing={playing}
-        aria-label={playing ? "Pause Barney’s testimonial" : "Play Barney’s testimonial"}
-        onClick={togglePlayback}
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
-          <path d={playing ? "M6 4h4v16H6zm8 0h4v16h-4z" : "M7 3v18l14-9z"} />
-        </svg>
-      </button>
-    </div>
-  );
-}
-
 export default function MlaiStudio() {
   const navigate = useNavigate();
   useEffect(() => {
@@ -302,7 +257,16 @@ export default function MlaiStudio() {
                 </div>
               </div>
               <figure className="studio-testimonial">
-                <TestimonialPlayer />
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  width="720"
+                  height="1280"
+                  poster="/mlai-studio/clients/barney-howells.webp"
+                  src="/mlai-studio/clients/barney-howells.mp4"
+                  aria-labelledby="barney-testimonial-caption"
+                />
                 <figcaption id="barney-testimonial-caption">
                   <strong>Barney Howells</strong>
                   <span>Founder of present.studio</span>
