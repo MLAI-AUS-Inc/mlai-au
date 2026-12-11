@@ -10,7 +10,7 @@ export const meta: MetaFunction = () => [
   {
     name: "description",
     content:
-      "Set up the MLAI connector in Claude, ChatGPT, Cursor or Codex. Draft private Pulse monthly updates, work on articles and use MLAI community channels from your own AI assistant.",
+      "Set up the MLAI connector in Claude, ChatGPT, Grok, Cursor or Codex. Draft private Pulse monthly updates, work on articles and use MLAI community channels from your own AI assistant.",
   },
   { tagName: "link", rel: "canonical", href: "https://mlai.au/mcp" },
 ];
@@ -95,7 +95,7 @@ export default function McpSetup() {
               Connect MLAI to your AI
             </h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
-              The MLAI connector lets the AI assistant you already use (Claude, ChatGPT, Cursor or Codex) draft your
+              The MLAI connector lets the AI assistant you already use (Claude, ChatGPT, Grok, Cursor or Codex) draft your
               private Pulse monthly update, work on your MLAI articles and use the MLAI community channels you choose.
               You decide what it can do, and nothing is published until you approve it in MLAI.
             </p>
