@@ -35,6 +35,14 @@ const hosts: { name: string; steps: Step[] }[] = [
     ],
   },
   {
+    name: "Grok",
+    steps: [
+      { title: "Add a custom connector", text: "Go to grok.com/connectors, choose New Connector, then Custom, and paste the server address below. On Grok Business or Enterprise, your team admin adds it first." },
+      { title: "Sign in to MLAI", text: "Grok sends you to MLAI's sign-in page. Sign in, choose your startup and tick the permissions you want Grok to have." },
+      { title: "Try it", text: "Ask Grok: “Use MLAI to show this month's Pulse brief for my startup.”" },
+    ],
+  },
+  {
     name: "Cursor and Codex",
     steps: [
       { title: "Add the server", text: "Add a remote MCP server with the address below. No API key is needed; the app discovers MLAI's sign-in by itself." },
@@ -107,7 +115,7 @@ export default function McpSetup() {
           </ul>
 
           <Heading>Set it up</Heading>
-          <div className="mt-6 grid gap-5 lg:grid-cols-3">
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
             {hosts.map((host) => (
               <section key={host.name} className="rounded-[1.5rem] border border-[var(--brutalist-border)]/30 bg-white/60 p-5">
                 <h3 className="text-xl font-black">{host.name}</h3>

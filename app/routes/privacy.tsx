@@ -242,7 +242,7 @@ const sections: LegalSection[] = [
       },
       {
         "type": "p",
-        "text": "You can connect MLAI to an AI assistant you use, such as ChatGPT, Claude, Cursor or Codex, through MLAI’s remote connector at https://api.mlai.au/mcp/mlai. The connector uses the Model Context Protocol (MCP) and an OAuth sign-in with your MLAI account. Setup steps are at https://mlai.au/mcp."
+        "text": "You can connect MLAI to an AI assistant you use, such as ChatGPT, Claude, Grok, Cursor or Codex, through MLAI’s remote connector at https://api.mlai.au/mcp/mlai. The connector uses the Model Context Protocol (MCP) and an OAuth sign-in with your MLAI account. Setup steps are at https://mlai.au/mcp."
       },
       {
         "type": "list",
