@@ -19,7 +19,7 @@
 const MARKETING_HOSTS = new Set(["mlai.au", "www.mlai.au"]);
 const PUBLIC_PAGES = new Set([
   "/", "/sponsors", "/mlai-studio", "/press-kit", "/volunteers", "/events",
-  "/community", "/how-to-pitch-your-idea", "/privacy", "/terms", "/resources",
+  "/community", "/how-to-pitch-your-idea", "/privacy", "/terms", "/mcp", "/resources",
   "/displaylink", "/roo", "/hackathons", "/healthhack", "/medhack",
   "/vibe-raising", "/founder-tools/start", "/articles",
 ]);
