@@ -21,7 +21,7 @@ const hosts: { name: string; steps: Step[] }[] = [
   {
     name: "Claude",
     steps: [
-      { title: "Open connectors", text: "In Claude, open Settings, then Connectors. Find MLAI in the directory, or choose Add custom connector and paste the server address below." },
+      { title: "Open connectors", text: "In Claude, open Settings, then Connectors. Choose Add custom connector, name it MLAI and paste the server address below. If MLAI is listed in the directory, you can add it from there instead." },
       { title: "Sign in to MLAI", text: "Claude opens MLAI's sign-in page. Sign in with your MLAI account, choose your startup and tick only the permissions you want Claude to have." },
       { title: "Try it", text: "Start a chat and ask: “Draft my MLAI Pulse update for this month.”" },
     ],
@@ -29,7 +29,7 @@ const hosts: { name: string; steps: Step[] }[] = [
   {
     name: "ChatGPT",
     steps: [
-      { title: "Find MLAI", text: "In ChatGPT, open Apps and search for MLAI. If your workspace allows custom connectors, you can also add the server address below in developer mode." },
+      { title: "Add MLAI", text: "In ChatGPT, open Settings, then Apps, turn on developer mode and add a connector with the server address below. If MLAI is listed in the app directory, you can add it from there instead." },
       { title: "Sign in to MLAI", text: "ChatGPT opens MLAI's sign-in page. Sign in, choose your startup and tick the permissions you want ChatGPT to have." },
       { title: "Try it", text: "Ask ChatGPT: “Use MLAI to draft my Pulse update for this month.”" },
     ],
