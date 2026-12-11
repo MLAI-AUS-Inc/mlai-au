@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "4 December 2026";
+const LAST_UPDATED = "11 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
@@ -230,6 +230,29 @@ const sections: LegalSection[] = [
           "Messages you send your Dot and its replies are processed by OpenAI under OpenAI’s own terms and privacy policy, and stored by MLAI like other Chat messages so they appear in your conversation. Only you can use your Dot; when other members mention it, MLAI sends a fixed reply and does not send their message to OpenAI.",
           "Choosing Sign out of ChatGPT, removing the Dot, or our checks finding the connection inactive deletes the session from the bridge. This does not sign you out at ChatGPT itself: to end the session there too, use ChatGPT’s settings to sign out of all devices.",
           "Access to the bridge server is limited to authorised MLAI staff. The bridge is open-source software from Beeper, run by MLAI; it is not made or endorsed by OpenAI, and changes at ChatGPT may interrupt it."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "When you choose your Dot to draft a Pulse monthly update, MLAI sends the draft request (your startup description and the reporting month) to your Dot in your private chat with it, then reads only your Dot’s reply to that request. If the reply contains a draft, MLAI saves it as a private draft for you to review before anything is published. MLAI does not read your other ChatGPT conversations."
+      },
+      {
+        "type": "h3",
+        "text": "Connecting MLAI to your AI assistant (MLAI connector)"
+      },
+      {
+        "type": "p",
+        "text": "You can connect MLAI to an AI assistant you use, such as ChatGPT, Claude, Grok, Cursor or Codex, through MLAI’s remote connector at https://api.mlai.au/mcp/mlai. The connector uses the Model Context Protocol (MCP) and an OAuth sign-in with your MLAI account. Setup steps are at https://mlai.au/mcp."
+      },
+      {
+        "type": "list",
+        "items": [
+          "What we collect: your MLAI account identifier, the startup and community channels you select, the permissions you approve, OAuth tokens and grant records, and the content your assistant sends to MLAI, such as monthly update drafts, article edits, source links, coverage notes and community messages you ask it to post.",
+          "What we do not receive: your password for the assistant, or the credentials for any other service connected to your assistant. Your assistant decides which of its own sources it reads; MLAI only receives what it submits.",
+          "How we use it: only to perform the actions you request through the connector, such as returning your startup brief, saving a private Pulse draft, running article work you confirm, or reading and posting in channels you selected. Drafts saved this way stay private until you review and publish them. Financial figures come only from your direct MLAI connections such as Xero and Stripe.",
+          "Sharing: content you ask your assistant to post in a community channel is visible to that channel’s members. Your assistant’s provider (for example OpenAI or Anthropic) processes what MLAI returns to it under that provider’s own terms and privacy policy. We do not sell connector data or use it for advertising.",
+          "Retention and control: each permission can be granted or declined separately. You can review and revoke connections at any time at https://chat.mlai.au/connections/mcp. Unused connections expire after 180 days. Revoking a connection, losing access to a startup or leaving a channel stops access immediately. Content already saved to MLAI is kept with your account under this policy and can be deleted on request.",
+          "Contact: questions about the connector go to hi@mlai.au."
         ]
       },
       {

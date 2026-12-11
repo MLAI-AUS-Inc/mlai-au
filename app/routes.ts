@@ -15,6 +15,7 @@ export default [
   route("/how-to-pitch-your-idea", "routes/how-to-pitch-your-idea.tsx"),
   route("/privacy", "routes/privacy.tsx"),
   route("/terms", "routes/terms.tsx"),
+  route("/mcp", "routes/mcp.tsx"),
   route("/resources", "routes/resources.tsx"),
   route("/displaylink", "routes/displaylink.tsx"),
   route("/roo", "routes/roo.tsx"),
