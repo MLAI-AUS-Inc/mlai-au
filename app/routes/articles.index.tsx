@@ -89,7 +89,7 @@ export default function ArticlesIndex({ loaderData }: Route.ComponentProps) {
     const paginatedSummaries = filteredSummaries.slice(start, start + PAGE_SIZE);
 
     return (
-        <main className="min-h-screen bg-[var(--brutalist-beige)]" data-cf-slot="directory-container"><meta name="mlai-artifact-digest" content="9d43ebb11ce3d379f3d42e29ccdd7d51045879ec02484679e0c28c7ac7b6d7f6" />
+        <main className="min-h-screen bg-[var(--brutalist-beige)]" data-cf-slot="directory-container"><meta name="mlai-artifact-digest" content="50bee8e566be949859bb85ed1e0c30a3ab2363460284b028947c59ed6ae65679" />
             {/* Hero Section */}
             <HeroSection
                 title={PAGE_TITLE}
@@ -112,14 +112,14 @@ export default function ArticlesIndex({ loaderData }: Route.ComponentProps) {
                 <section data-cf-slot="featured-articles">
                   <CardGrid columns={{ sm: 2, lg: 4 }} gap={4} className="mt-8">
                     {featured.map((article, index) => (
-                        <><meta name="mlai-artifact-digest" content="9d43ebb11ce3d379f3d42e29ccdd7d51045879ec02484679e0c28c7ac7b6d7f6" /><FeaturedArticleCard
+                        <FeaturedArticleCard
                             key={article.slug}
                             href={`/articles/${resolveArticleRouteSlug(article.slug)}`}
                             title={article.title}
                             image={article.image ?? FALLBACK_IMAGE}
                             color={getFeaturedColor(index)}
                             personImage={index === 0 ? PERSON_IMAGE : undefined}
-                        /></>
+                        />
                     ))}
                     {featured.length === 0 && (
                         <EmptyState
