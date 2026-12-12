@@ -51,21 +51,34 @@ export default function Hero() {
         {/* Top row - Action chips */}
         <div className="relative z-10 grid grid-cols-1 items-start justify-items-center gap-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
           {/* Community member entry */}
-          <a
-            href={memberSignInUrl()}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--brutalist-mint)] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#00e6c2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3 sm:px-6 sm:py-3 sm:text-base lg:justify-self-start"
-          >
-            {memberInitial ? (
-              <span aria-hidden="true" data-clarity-mask="true" className="inline-grid h-6 w-6 place-items-center rounded-full bg-black text-sm font-semibold text-white">
-                {memberInitial}
-              </span>
-            ) : (
-              <svg className="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m3-6 3 3m0 0-3 3m3-3H3" />
-              </svg>
-            )}
-            {memberInitial === null ? "Sign into community" : "Open MLAI Portal"}
-          </a>
+          <div className="flex flex-col items-center gap-3 lg:items-start lg:justify-self-start">
+            {memberInitial === null ? (
+              <a
+                href="/join"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--brutalist-mint)] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#00e6c2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3 sm:px-6 sm:py-3 sm:text-base"
+              >
+                <svg className="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                </svg>
+                Join the community
+              </a>
+            ) : null}
+            <a
+              href={memberSignInUrl()}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--brutalist-mint)] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#00e6c2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3 sm:px-6 sm:py-3 sm:text-base lg:justify-self-start"
+            >
+              {memberInitial ? (
+                <span aria-hidden="true" data-clarity-mask="true" className="inline-grid h-6 w-6 place-items-center rounded-full bg-black text-sm font-semibold text-white">
+                  {memberInitial}
+                </span>
+              ) : (
+                <svg className="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m3-6 3 3m0 0-3 3m3-3H3" />
+                </svg>
+              )}
+              {memberInitial === null ? "Sign into community" : "Open MLAI Portal"}
+            </a>
+          </div>
 
           <DonationModal />
 
