@@ -56,7 +56,7 @@ const permissions: { name: string; lets: string }[] = [
   { name: "Read startup context", lets: "List your startups, read your monthly Pulse brief and check a saved draft's status." },
   { name: "Write Pulse drafts", lets: "Save a private monthly update draft. Only you can publish it, after you review it in MLAI." },
   { name: "Read articles", lets: "See article setup, runs and private drafts for your startup." },
-  { name: "Generate articles", lets: "Research topics and start an article. This spends Roo Points, and your assistant must show you the quote first." },
+  { name: "Generate articles", lets: "Research topics and start an article. This spends Roo Points, and your assistant must show you the quote first. Articles started from Claude use stock photos from Pexels, never AI-generated images." },
   { name: "Edit article drafts", lets: "Make changes to the current private article draft." },
   { name: "Publish articles", lets: "Publish an article revision you have already approved in MLAI. It cannot approve a draft for you." },
   { name: "Read community", lets: "Read and search the MLAI Chat channels you pick during sign-in." },
@@ -112,6 +112,10 @@ export default function McpSetup() {
             <li>For Pulse and articles: a startup on your MLAI account.</li>
             <li>For community: membership of the MLAI Chat channels you want your assistant to read.</li>
             <li>For article generation: Roo Points. For publishing: your website connected through GitHub in MLAI.</li>
+            <li>
+              Stock photos in articles started from Claude are{" "}
+              <a className="underline" href="https://www.pexels.com">provided by Pexels</a>, credited to each photographer.
+            </li>
           </ul>
 
           <Heading>Set it up</Heading>
