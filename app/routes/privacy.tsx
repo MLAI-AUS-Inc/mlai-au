@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "11 December 2026";
+const LAST_UPDATED = "13 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
-  | { type: "h3"; text: string }
+  | { type: "h3"; text: string; id?: string }
   | { type: "list"; items: string[] };
 
 type LegalSection = {
@@ -238,21 +238,24 @@ const sections: LegalSection[] = [
       },
       {
         "type": "h3",
+        "id": "mlai-connector",
         "text": "Connecting MLAI to your AI assistant (MLAI connector)"
       },
       {
         "type": "p",
-        "text": "You can connect MLAI to an AI assistant you use, such as ChatGPT, Claude, Grok, Cursor or Codex, through MLAI’s remote connector at https://api.mlai.au/mcp/mlai. The connector uses the Model Context Protocol (MCP) and an OAuth sign-in with your MLAI account. Setup steps are at https://mlai.au/mcp."
+        "text": "Approved MLAI members can connect their AI assistant to https://api.mlai.au/mcp/mlai using the Model Context Protocol (MCP). You sign in to MLAI through OAuth. This is separate from the optional ChatGPT Dot bridge described above. The connector does not need or receive your ChatGPT session, your assistant’s password or credentials for its other connections. Setup steps are at https://mlai.au/mcp."
+      },
+      {
+        "type": "p",
+        "text": "For ChatGPT and Codex, you select one startup per connection. Depending on the permissions you approve, your assistant can check your Pulse connections, read your monthly brief and draft status, and save private Pulse updates. The owning founder can also allow the assistant to read and edit existing article drafts. This connection cannot publish, start new articles, change verified figures, spend points, access community channels or connect a Dot."
       },
       {
         "type": "list",
         "items": [
-          "What we collect: your MLAI account identifier, the startup and community channels you select, the permissions you approve, OAuth tokens and grant records, and the content your assistant sends to MLAI, such as monthly update drafts, article edits, source links, coverage notes and community messages you ask it to post.",
-          "What we do not receive: your password for the assistant, or the credentials for any other service connected to your assistant. Your assistant decides which of its own sources it reads; MLAI only receives what it submits.",
-          "How we use it: only to perform the actions you request through the connector, such as returning your startup brief, saving a private Pulse draft, running article work you confirm, or reading and posting in channels you selected. Drafts saved this way stay private until you review and publish them. Financial figures come only from your direct MLAI connections such as Xero and Stripe.",
-          "Sharing: content you ask your assistant to post in a community channel is visible to that channel’s members. Your assistant’s provider (for example OpenAI or Anthropic) processes what MLAI returns to it under that provider’s own terms and privacy policy. We do not sell connector data or use it for advertising.",
-          "Retention and control: each permission can be granted or declined separately. You can review and revoke connections at any time at https://chat.mlai.au/connections/mcp. Unused connections expire after 180 days. Revoking a connection, losing access to a startup or leaving a channel stops access immediately. Content already saved to MLAI is kept with your account under this policy and can be deleted on request.",
-          "Contact: questions about the connector go to hi@mlai.au."
+          "MLAI uses your account identifier, selected startup, approved permissions, OAuth tokens and grant records to authenticate requests and enforce your choices. To carry out your requests we process the content your assistant sends, including draft text, article edits, source links and coverage notes. Verified financial figures come from your direct MLAI connections such as Xero and Stripe.",
+          "Your assistant’s provider, such as OpenAI or Anthropic, processes the information MLAI returns under that provider’s own terms and privacy policy. This can include your startup name, setup status, monthly brief, article text, revision details and private review links. We do not sell connector data or use it for advertising.",
+          "Other assistants, including Claude, Grok and Cursor, may offer additional permissions. Where enabled, we process article work you confirm and the channels and messages you select for reading or posting. Members of those channels can see messages you ask your assistant to post.",
+          "Manage startup connections at https://chat.mlai.au/my-startup/connections. Select your startup, open Connect your AI and choose Disconnect AI for the relevant connection. Manage connections without a startup at https://chat.mlai.au/connections/mcp. Revocation stops access immediately. If you lose access to a startup or leave a channel, the connector loses access to it too. Unused startup connections expire after 180 days by default. Saved drafts stay with your account under this policy after disconnection. For deletion requests or questions, contact hi@mlai.au."
         ]
       },
       {
@@ -607,6 +610,7 @@ const sections: LegalSection[] = [
 
 const navLinks = [
   { href: "#mlai-chat", label: "MLAI Chat" },
+  { href: "#mlai-connector", label: "MLAI connector" },
   { href: "#information-we-collect", label: "Information we collect" },
   { href: "#product-specific-data", label: "Product-specific data" },
   { href: "#google-user-data", label: "Google user data" },
@@ -629,8 +633,8 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function Subsection({ title }: { title: string }) {
-  return <h3 className="mt-6 text-lg font-black leading-7 text-[var(--brutalist-orange)]">{title}</h3>;
+function Subsection({ id, title }: { id?: string; title: string }) {
+  return <h3 id={id} className="mt-6 scroll-mt-28 text-lg font-black leading-7 text-[var(--brutalist-orange)]">{title}</h3>;
 }
 
 function List({ children }: { children: ReactNode }) {
@@ -655,7 +659,7 @@ function PolicyLink({
 
 function RenderBlock({ block }: { block: LegalBlock }) {
   if (block.type === "h3") {
-    return <Subsection title={block.text} />;
+    return <Subsection id={block.id} title={block.text} />;
   }
 
   if (block.type === "list") {

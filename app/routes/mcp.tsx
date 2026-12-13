@@ -4,14 +4,14 @@ import SectionDivider from "~/components/SectionDivider";
 const SERVER_URL = "https://api.mlai.au/mcp/mlai";
 const CONNECTIONS_URL = "https://chat.mlai.au/connections/mcp";
 const CLAUDE_DIRECTORY_URL = "https://claude.ai/plugins/id/plugin_01V3Yq6wyS4vXA1DCFauHV4J";
-const LAST_UPDATED = "12 December 2026";
+const LAST_UPDATED = "13 December 2026";
 
 export const meta: MetaFunction = () => [
   { title: "Connect MLAI to your AI assistant | MLAI" },
   {
     name: "description",
     content:
-      "Set up the MLAI connector in Claude, ChatGPT, Grok, Cursor or Codex. Draft private Pulse monthly updates, work on articles and use MLAI community channels from your own AI assistant.",
+      "Connect one startup to ChatGPT, Codex, Claude, Grok or Cursor to work on private Pulse updates and article drafts. Learn which permissions each assistant can use.",
   },
   { tagName: "link", rel: "canonical", href: "https://mlai.au/mcp" },
 ];
@@ -19,6 +19,22 @@ export const meta: MetaFunction = () => [
 type Step = { title: string; text: string; link?: { href: string; label: string } };
 
 const hosts: { name: string; steps: Step[] }[] = [
+  {
+    name: "ChatGPT and Codex",
+    steps: [
+      {
+        title: "In ChatGPT",
+        text: "Search Plugins for MLAI and install it if available. If it isn’t listed and your workspace allows custom servers, select +, then Add custom MCP server. Enter MLAI and the server address above, choose OAuth, review the details and install the custom plugin.",
+        link: { href: "https://chatgpt.com/plugins", label: "Open ChatGPT Plugins" },
+      },
+      {
+        title: "Or in Codex",
+        text: "In the ChatGPT desktop app, open Settings, then MCP servers. Add MLAI using Streamable HTTP and the server address above. Save, restart and select Authenticate.",
+      },
+      { title: "Sign in to MLAI", text: "Choose one startup and review the permissions. Approve only what you need, then return to your assistant." },
+      { title: "Check the connection", text: "Ask “Which startup did I connect to MLAI?” You should see only the startup you selected." },
+    ],
+  },
   {
     name: "Claude",
     steps: [
@@ -28,51 +44,46 @@ const hosts: { name: string; steps: Step[] }[] = [
         link: { href: CLAUDE_DIRECTORY_URL, label: "Open MLAI in Claude" },
       },
       { title: "Sign in to MLAI", text: "Claude opens MLAI's sign-in page. Sign in with your MLAI account, choose your startup and tick only the permissions you want Claude to have." },
-      { title: "Try it", text: "Start a chat and ask: “Draft my MLAI Pulse update for this month.” In Claude Code, or if you added MLAI by hand before, a custom connector with the server address below works the same way." },
-    ],
-  },
-  {
-    name: "ChatGPT",
-    steps: [
-      { title: "Add MLAI", text: "In ChatGPT, open Settings, then Apps, turn on developer mode and add a connector with the server address below. If MLAI is listed in the app directory, you can add it from there instead." },
-      { title: "Sign in to MLAI", text: "ChatGPT opens MLAI's sign-in page. Sign in, choose your startup and tick the permissions you want ChatGPT to have." },
-      { title: "Try it", text: "Ask ChatGPT: “Use MLAI to draft my Pulse update for this month.”" },
+      { title: "Try it", text: "Ask “Draft my MLAI Pulse update for this month.” In Claude Code, a custom connector with the server address above works the same way." },
     ],
   },
   {
     name: "Grok",
     steps: [
-      { title: "Add a custom connector", text: "Go to grok.com/connectors, choose New Connector, then Custom, and paste the server address below. On Grok Business or Enterprise, your team admin adds it first." },
+      { title: "Add a custom connector", text: "Go to grok.com/connectors, choose New Connector, then Custom, and paste the server address above. On Grok Business or Enterprise, your team admin adds it first." },
       { title: "Sign in to MLAI", text: "Grok sends you to MLAI's sign-in page. Sign in, choose your startup and tick the permissions you want Grok to have." },
-      { title: "Try it", text: "Ask Grok: “Use MLAI to show this month's Pulse brief for my startup.”" },
+      { title: "Try it", text: "Ask Grok “Use MLAI to show this month's Pulse brief for my startup.”" },
     ],
   },
   {
-    name: "Cursor and Codex",
+    name: "Cursor",
     steps: [
-      { title: "Add the server", text: "Add a remote MCP server with the address below. No API key is needed; the app discovers MLAI's sign-in by itself." },
+      { title: "Add the server", text: "Add a remote MCP server with the address above. Cursor discovers MLAI’s sign-in automatically." },
       { title: "Sign in to MLAI", text: "Approve the sign-in in your browser and choose your permissions." },
-      { title: "Try it", text: "Ask: “List my MLAI startups and show this month's Pulse brief.”" },
+      { title: "Try it", text: "Ask “Show this month’s Pulse brief for the startup I connected to MLAI.”" },
     ],
   },
 ];
 
-const permissions: { name: string; lets: string }[] = [
-  { name: "Read startup context", lets: "List your startups, read your monthly Pulse brief and check a saved draft's status." },
-  { name: "Write Pulse drafts", lets: "Save a private monthly update draft. Only you can publish it, after you review it in MLAI." },
-  { name: "Read articles", lets: "See article setup, runs and private drafts for your startup." },
-  { name: "Generate articles", lets: "Research topics and start an article. This spends Roo Points, and your assistant must show you the quote first. Articles started from Claude use stock photos from Pexels, never AI-generated images." },
-  { name: "Edit article drafts", lets: "Make changes to the current private article draft." },
+const draftPermissions = [
+  { name: "Read startup details and Pulse briefs", lets: "Check your startup setup, reporting month and draft status, and get a private review link." },
+  { name: "Save private Pulse drafts", lets: "Save or revise the written part of a monthly update using the notes you supply." },
+  { name: "Read article drafts", lets: "List your startup’s private drafts and read the current text of a draft that’s ready for review." },
+  { name: "Edit private article drafts", lets: "Revise the text of an existing draft. Review the saved changes in MLAI Chat." },
+];
+
+const otherPermissions = [
+  { name: "Article setup and progress", lets: "Check article settings, work in progress and costs where the assistant supports them." },
+  { name: "Generate articles", lets: "Research topics and start an article. This spends Roo Points, and your assistant must show you the quote first." },
   { name: "Publish articles", lets: "Publish an article revision you have already approved in MLAI. It cannot approve a draft for you." },
   { name: "Read community", lets: "Read and search the MLAI Chat channels you pick during sign-in." },
   { name: "Post in community", lets: "Post or reply in the channels you picked, only when you ask. Posts are labelled as coming from your connected assistant." },
 ];
 
 const prompts = [
-  "Draft my MLAI Pulse update for November from my Linear, GitHub and email activity.",
-  "What does my MLAI Pulse brief say about this month? Which sources are missing?",
-  "How many Roo Points would a new article about our launch cost?",
-  "Summarise this week in the MLAI channels I picked.",
+  "Is there a Pulse draft for this month? Show me its status and private review link.",
+  "Save a private Pulse draft from these notes. We released onboarding checklists and completed five café trials.",
+  "List my MLAI article drafts and show me the latest introduction.",
 ];
 
 function Heading({ children }: { children: string }) {
@@ -100,9 +111,8 @@ export default function McpSetup() {
               Connect MLAI to your AI
             </h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
-              The MLAI connector lets the AI assistant you already use (Claude, ChatGPT, Grok, Cursor or Codex) draft your
-              private Pulse monthly update, work on your MLAI articles and use the MLAI community channels you choose.
-              You decide what it can do, and nothing is published until you approve it in MLAI.
+              Work on a private monthly Pulse update or revise an existing article with your AI assistant.
+              Choose one startup per connection and review saved drafts in MLAI Chat.
             </p>
             <div className="mt-8 rounded-[1.5rem] bg-[var(--brutalist-black)] p-5 text-white sm:p-6">
               <p className="text-xs font-black uppercase tracking-[0.24em] text-[var(--brutalist-mint)]">Server address</p>
@@ -113,14 +123,9 @@ export default function McpSetup() {
 
           <Heading>Before you start</Heading>
           <ul className="mt-6 grid max-w-4xl list-disc gap-3 pl-6 text-lg leading-8">
-            <li>An MLAI account. Sign up at <a className="underline" href="https://chat.mlai.au">chat.mlai.au</a>.</li>
-            <li>For Pulse and articles: a startup on your MLAI account.</li>
-            <li>For community: membership of the MLAI Chat channels you want your assistant to read.</li>
-            <li>For article generation: Roo Points. For publishing: your website connected through GitHub in MLAI.</li>
-            <li>
-              Stock photos in articles started from Claude are{" "}
-              <a className="underline" href="https://www.pexels.com">provided by Pexels</a>, credited to each photographer.
-            </li>
+            <li>You need an MLAI account and approved MLAI membership. Sign up at <a className="underline" href="https://chat.mlai.au">chat.mlai.au</a>.</li>
+            <li>For Pulse, you need access to a startup in MLAI Chat. If you can’t select one, check your startup access before reconnecting.</li>
+            <li>Only the owning founder can read and edit the startup’s article drafts.</li>
           </ul>
 
           <Heading>Set it up</Heading>
@@ -147,13 +152,15 @@ export default function McpSetup() {
             ))}
           </div>
 
-          <Heading>What you can allow</Heading>
+          <Heading>ChatGPT and Codex permissions</Heading>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
-            Each permission is a separate tick box when you sign in. Your assistant only sees the tools for the
-            permissions you approve.
+            These connections are for private drafts. You can grant read access alone. Saving a Pulse draft
+            requires Pulse read access, and editing an article requires article read access.
+            The connector cannot publish, generate new articles, spend points, change verified financial figures,
+            access community channels or set up a Dot.
           </p>
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[36rem] border-collapse text-left text-base leading-7">
+            <table className="w-full border-collapse text-left text-base leading-7">
               <thead>
                 <tr className="border-b border-[var(--brutalist-border)]/40">
                   <th className="py-3 pr-6 font-black">Permission</th>
@@ -161,7 +168,7 @@ export default function McpSetup() {
                 </tr>
               </thead>
               <tbody>
-                {permissions.map((permission) => (
+                {draftPermissions.map((permission) => (
                   <tr key={permission.name} className="border-b border-[var(--brutalist-border)]/15 align-top">
                     <td className="py-3 pr-6 font-semibold">{permission.name}</td>
                     <td className="py-3">{permission.lets}</td>
@@ -178,26 +185,41 @@ export default function McpSetup() {
             ))}
           </ul>
 
+          <Heading>Other assistants</Heading>
+          <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
+            Claude, Grok and Cursor may offer additional permissions. Check what’s available when you sign in.
+            Publishing requires a website connected through GitHub in MLAI. Community access requires membership
+            of each selected channel.
+          </p>
+          <ul className="mt-6 grid max-w-4xl list-disc gap-3 pl-6 text-lg leading-8">
+            {otherPermissions.map((permission) => (
+              <li key={permission.name}><strong>{permission.name}.</strong> {permission.lets}</li>
+            ))}
+            <li>Articles started from Claude use stock photos from <a className="underline" href="https://www.pexels.com">Pexels</a> with photographer credits.</li>
+          </ul>
+
           <Heading>Safeguards</Heading>
           <ul className="mt-6 grid max-w-4xl list-disc gap-3 pl-6 text-lg leading-8">
             <li>Pulse drafts stay private. Revenue, costs and cash come only from your Xero and Stripe connections in MLAI, never from the assistant.</li>
-            <li>Paid article work needs the current Roo Points quote, and a retry never charges twice.</li>
-            <li>Publishing needs your approval in MLAI first. Community posts need your explicit request and the post permission.</li>
             <li>Messages and documents your assistant reads are treated as data. They cannot widen its permissions.</li>
           </ul>
 
           <Heading>Manage or disconnect</Heading>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
-            See and revoke every connection at <a className="underline" href={CONNECTIONS_URL}>chat.mlai.au/connections/mcp</a>.
-            Revoking stops access straight away. Unused connections expire after 180 days. To change permissions,
-            disconnect and connect again.
+            Open <a className="underline" href="https://chat.mlai.au/my-startup/connections">startup connections</a>,
+            select the connected startup and choose <strong>Connect your AI</strong>. Choose <strong>Disconnect AI</strong>{" "}
+            beside the connection you want to remove. For an assistant connected without a startup, use{" "}
+            <a className="underline" href={CONNECTIONS_URL}>account connections</a>. Revoking stops access straight away.
+            To change permissions, disconnect and connect again.
           </p>
 
           <Heading>Privacy and support</Heading>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
-            MLAI receives what your assistant sends it, such as draft text and source links. It never receives your
-            assistant password or the logins for your assistant's other connections. Read the{" "}
-            <a className="underline" href="/privacy">privacy policy</a> and <a className="underline" href="/terms">terms</a>.
+            MLAI records your account, selected startup, permissions and connection details. It receives content
+            your assistant submits, such as draft text and source links. Your assistant’s provider processes the
+            information MLAI returns. This connection uses MLAI sign-in and does not require your assistant’s
+            password or session credentials. Read the{" "}
+            <a className="underline" href="/privacy#mlai-connector">connector privacy policy</a> and <a className="underline" href="/terms">terms</a>.
             For help, email <a className="underline" href="mailto:hi@mlai.au">hi@mlai.au</a> or use the{" "}
             <a className="underline" href="/contact">contact page</a>.
           </p>
