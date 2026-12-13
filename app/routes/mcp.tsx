@@ -3,7 +3,8 @@ import SectionDivider from "~/components/SectionDivider";
 
 const SERVER_URL = "https://api.mlai.au/mcp/mlai";
 const CONNECTIONS_URL = "https://chat.mlai.au/connections/mcp";
-const LAST_UPDATED = "11 December 2026";
+const CLAUDE_DIRECTORY_URL = "https://claude.ai/plugins/id/plugin_01V3Yq6wyS4vXA1DCFauHV4J";
+const LAST_UPDATED = "12 December 2026";
 
 export const meta: MetaFunction = () => [
   { title: "Connect MLAI to your AI assistant | MLAI" },
@@ -15,15 +16,19 @@ export const meta: MetaFunction = () => [
   { tagName: "link", rel: "canonical", href: "https://mlai.au/mcp" },
 ];
 
-type Step = { title: string; text: string };
+type Step = { title: string; text: string; link?: { href: string; label: string } };
 
 const hosts: { name: string; steps: Step[] }[] = [
   {
     name: "Claude",
     steps: [
-      { title: "Open connectors", text: "In Claude, open Settings, then Connectors. Choose Add custom connector, name it MLAI and paste the server address below. If MLAI is listed in the directory, you can add it from there instead." },
+      {
+        title: "Add MLAI from the directory",
+        text: "MLAI is listed in Claude's connector directory. Open it and choose Connect, or in Claude open Customize, then Connectors, and search for MLAI. On a Team or Enterprise plan, an owner adds it for your organisation first.",
+        link: { href: CLAUDE_DIRECTORY_URL, label: "Open MLAI in Claude" },
+      },
       { title: "Sign in to MLAI", text: "Claude opens MLAI's sign-in page. Sign in with your MLAI account, choose your startup and tick only the permissions you want Claude to have." },
-      { title: "Try it", text: "Start a chat and ask: “Draft my MLAI Pulse update for this month.”" },
+      { title: "Try it", text: "Start a chat and ask: “Draft my MLAI Pulse update for this month.” In Claude Code, or if you added MLAI by hand before, a custom connector with the server address below works the same way." },
     ],
   },
   {
@@ -127,6 +132,14 @@ export default function McpSetup() {
                   {host.steps.map((step) => (
                     <li key={step.title}>
                       <strong>{step.title}.</strong> {step.text}
+                      {step.link ? (
+                        <>
+                          {" "}
+                          <a className="font-semibold underline" href={step.link.href}>
+                            {step.link.label}
+                          </a>
+                        </>
+                      ) : null}
                     </li>
                   ))}
                 </ol>
