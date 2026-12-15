@@ -13,7 +13,7 @@ const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { default: Hero } = await import("../../app/components/hero");
 
-let reply = () => Response.json({ signedIn: false });
+let reply: () => Response | Promise<Response> = () => Response.json({ signedIn: false });
 const calls: { url: string; options?: RequestInit }[] = [];
 globalThis.fetch = (async (url: URL, options?: RequestInit) => {
   calls.push({ url: String(url), options });
@@ -62,5 +62,29 @@ assertSignedOut();
 reply = () => { throw new Error("offline"); };
 await revisit();
 assertSignedOut();
+
+// Hold the response open while the user chooses where to focus.
+for (const target of ["join", "events", "sign-in", "moved-away", "body", "signed-out"] as const) {
+  reply = () => Response.json({ signedIn: false });
+  await revisit();
+  const join = joinLink()!;
+  const events = browser.document.querySelector('a[href="https://luma.com/mlai_au"]')!;
+  let resolveSession!: (response: Response) => void;
+  reply = () => new Promise<Response>(resolve => { resolveSession = resolve; });
+  await revisit();
+  if (target === "join" || target === "signed-out") join.focus();
+  else if (target === "sign-in") entry.focus();
+  else if (target === "events" || target === "moved-away") {
+    if (target === "moved-away") join.focus();
+    events.focus();
+  } else (browser.document.activeElement as HTMLElement).blur();
+
+  const focusedBefore = browser.document.activeElement;
+  assert.ok(join.isConnected, "Join remains available while the session is pending");
+  await act(async () => resolveSession(Response.json({ signedIn: target !== "signed-out", initial: "C" })));
+  assert.equal(browser.document.activeElement, target === "join" ? entry : focusedBefore,
+    `delayed ${target} response preserves the user's keyboard position`);
+  assert.equal(joinLink() === null, target !== "signed-out");
+}
 await act(async () => root.unmount());
 await browser.happyDOM.close();

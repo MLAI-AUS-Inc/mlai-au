@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { publicApiOrigin } from "~/lib/api";
 import { memberSignInUrl } from "~/lib/member-entry";
 import DonationModal from "~/components/DonationModal";
@@ -6,6 +6,8 @@ import DonationModal from "~/components/DonationModal";
 export default function Hero() {
   // Static and cached copies always start with the public sign-in link.
   const [memberInitial, setMemberInitial] = useState<string | null>(null);
+  const joinRef = useRef<HTMLAnchorElement>(null);
+  const portalRef = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     let pending: AbortController | undefined;
     async function checkSession() {
@@ -19,7 +21,12 @@ export default function Hero() {
         });
         const data = response.ok ? await response.json() as { signedIn?: unknown; initial?: unknown } | null : null;
         if (!request.signal.aborted) {
-          setMemberInitial(data?.signedIn === true && typeof data.initial === "string" ? data.initial : null);
+          const initial = data?.signedIn === true && typeof data.initial === "string" ? data.initial : null;
+          // Move focus before removing Join, only if the user is still on it.
+          if (initial !== null && joinRef.current && document.activeElement === joinRef.current) {
+            portalRef.current?.focus({ preventScroll: true });
+          }
+          setMemberInitial(initial);
         }
       } catch {
         if (!request.signal.aborted) setMemberInitial(null);
@@ -54,6 +61,7 @@ export default function Hero() {
           <div className="flex flex-col items-center gap-3 lg:items-start lg:justify-self-start">
             {memberInitial === null ? (
               <a
+                ref={joinRef}
                 href="/join"
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--brutalist-mint)] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#00e6c2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3 sm:px-6 sm:py-3 sm:text-base"
               >
@@ -64,6 +72,7 @@ export default function Hero() {
               </a>
             ) : null}
             <a
+              ref={portalRef}
               href={memberSignInUrl()}
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--brutalist-mint)] px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-[#00e6c2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3 sm:px-6 sm:py-3 sm:text-base lg:justify-self-start"
             >

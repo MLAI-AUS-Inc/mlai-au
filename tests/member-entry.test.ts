@@ -95,7 +95,7 @@ describe("public join request normalization", () => {
   });
 });
 
-test("the homepage reflects the current Chat browser session on return", async () => {
+test("the homepage reflects the current Chat session and preserves focus during delayed updates", async () => {
   const child = Bun.spawn([process.execPath, "tests/fixtures/community-home-session.tsx"], {
     stdout: "pipe", stderr: "pipe",
   });
