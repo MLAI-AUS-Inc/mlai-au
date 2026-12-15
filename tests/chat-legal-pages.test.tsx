@@ -23,3 +23,16 @@ test('community rules render with reporting, blocking and a support contact', ()
   expect(html).toContain('hi@mlai.au');
   expect(html).toContain('Australian Consumer Law');
 });
+
+test('the iPhone disclosures describe optional sharing, purchases and deletion', () => {
+  const privacy = renderToStaticMarkup(<Privacy />);
+  const terms = renderToStaticMarkup(<Terms />);
+  expect(privacy).toContain('Asking OpenAI for feedback is a separate choice');
+  expect(privacy).toContain('shared metric names and values');
+  expect(privacy).toContain('signed Apple transaction details');
+  expect(privacy).toContain('Account privacy and deletion');
+  expect(privacy).toContain('30 calendar days');
+  expect(terms).toContain('members aged 18 and over');
+  expect(terms).toContain('do not expire');
+  expect(terms).toContain('cannot be used for coworking');
+});
