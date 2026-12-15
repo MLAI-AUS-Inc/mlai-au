@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "13 December 2026";
+const LAST_UPDATED = "15 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
@@ -179,7 +179,7 @@ const sections: LegalSection[] = [
     "blocks": [
       {
         "type": "p",
-        "text": "MLAI Chat is MLAI’s member messaging app. It uses your existing MLAI account and community access. This section explains Chat-specific handling; using Chat does not by itself connect the Google, marketing or founder tools described elsewhere in this policy."
+        "text": "MLAI Chat is MLAI’s member messaging app. You can create an MLAI account in the app or sign in with your existing account. Members confirm they are 18 or older. This section explains Chat-specific handling. Using Chat does not by itself connect the Google, marketing or founder tools described elsewhere in this policy."
       },
       {
         "type": "h3",
@@ -216,11 +216,27 @@ const sections: LegalSection[] = [
       },
       {
         "type": "h3",
+        "text": "Optional feedback on a Startup Pulse draft"
+      },
+      {
+        "type": "p",
+        "text": "MLAI can grade a saved update using its own rules. Asking OpenAI for feedback is a separate choice for that saved version. If you confirm, MLAI sends OpenAI the story text, reporting month, shared metric names and values, and whether a financial chart is included. MLAI saves the grade and feedback with that revision. You can decline and still publish. This choice does not authorise future drafts or connect a ChatGPT account."
+      },
+      {
+        "type": "h3",
+        "text": "Digital Roo Points on iPhone"
+      },
+      {
+        "type": "p",
+        "text": "Apple handles payment for digital points bought in the app. MLAI uses an account identifier and signed Apple transaction details to verify purchases, credit your digital balance, prevent duplicate credits and process refunds. We keep a record of the product, transaction, account, amount and refund status. Apple does not send MLAI your card number."
+      },
+      {
+        "type": "h3",
         "text": "Connecting your own AI agent (ChatGPT Dot)"
       },
       {
         "type": "p",
-        "text": "You can choose to connect your own ChatGPT Dot so you can message it in MLAI Chat. To do this you sign in to ChatGPT in a private window inside the MLAI Chat app. The app reads the ChatGPT sign-in session from that window and sends it once to MLAI, which passes it to a connector program (a bridge) that MLAI runs on its own private server. We do not see or store your ChatGPT password."
+        "text": "You can connect a ChatGPT Dot on supported web and desktop clients and then message it in MLAI Chat. The iPhone app does not sign you in to ChatGPT. On a supported client, the sign-in flow reads the ChatGPT session from the sign-in window and sends it once to MLAI, which passes it to a connector program (a bridge) that MLAI runs on its own private server. We do not see or store your ChatGPT password."
       },
       {
         "type": "list",
@@ -268,7 +284,7 @@ const sections: LegalSection[] = [
       },
       {
         "type": "p",
-        "text": "When you report content or a member, we process the report reason, relevant content and identifiers, and moderation actions so authorised moderators can investigate. Blocking a member and reporting them are separate controls. For safety concerns or appeals, contact hi@mlai.au. Service logs and abuse records may be retained where needed for security, investigations or legal obligations."
+        "text": "When you report content or a member, we process the report reason, relevant content and identifiers, and moderation actions so authorised moderators can investigate. Reports about Pulse updates and mentor profiles go privately to MLAI support with your account identity, the record ID, your reason and any note you add. Your list of blocked member keys is visible to the community. Blocking and reporting are separate actions. For safety concerns or appeals, contact hi@mlai.au. Service logs and abuse records may be retained where needed for security, investigations or legal obligations."
       },
       {
         "type": "h3",
@@ -276,11 +292,11 @@ const sections: LegalSection[] = [
       },
       {
         "type": "p",
-        "text": "You can find Account and data deletion under Settings → Help and legal, or contact hi@mlai.au for an account or data-deletion request. Specify whether your request covers your shared MLAI account or particular Chat data. Signing out, removing a device, disconnecting Slack or uninstalling the app does not by itself delete your MLAI account or server-side content."
+        "text": "On iPhone, open Settings → Help and legal → Account privacy and deletion, or contact hi@mlai.au for an account or data-deletion request. Specify whether your request covers your shared MLAI account or particular Chat data. Signing out, removing a device, disconnecting Slack or uninstalling the app does not by itself delete your MLAI account or server-side content."
       },
       {
         "type": "p",
-        "text": "We verify requests to protect your account, explain their scope and any information we must retain, and confirm when processing is complete. Requests may cover your account profile, Chat messages and attachments, device bindings and connected-service credentials. We retain only information still needed for legal obligations, security, dispute resolution or records such as completed transactions, and explain applicable exceptions. Copies held independently by other participants or external platforms may remain under their control. Backups are removed through their retention cycle rather than immediately rewritten."
+        "text": "The MLAI committee manages requests through hi@mlai.au. Our completion target is 30 calendar days from your request. A receipt means we received your request. We verify requests to protect your account, explain their scope and any information we must retain, and confirm when processing is complete. Requests may cover your account profile, Chat messages and attachments, device bindings and connected-service credentials. We retain only information still needed for legal obligations, security, dispute resolution or records such as completed transactions, and explain applicable exceptions. Copies held independently by other participants or external platforms may remain under their control. Backups are removed through their retention cycle rather than immediately rewritten."
       },
       {
         "type": "p",
