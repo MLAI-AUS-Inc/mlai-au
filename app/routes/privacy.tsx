@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "4 December 2026";
+const LAST_UPDATED = "15 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
-  | { type: "h3"; text: string }
+  | { type: "h3"; text: string; id?: string }
   | { type: "list"; items: string[] };
 
 type LegalSection = {
@@ -179,7 +179,7 @@ const sections: LegalSection[] = [
     "blocks": [
       {
         "type": "p",
-        "text": "MLAI Chat is MLAI’s member messaging app. It uses your existing MLAI account and community access. This section explains Chat-specific handling; using Chat does not by itself connect the Google, marketing or founder tools described elsewhere in this policy."
+        "text": "MLAI Chat is MLAI’s member messaging app. You can create an MLAI account in the app or sign in with your existing account. Members confirm they are 18 or older. This section explains Chat-specific handling. Using Chat does not by itself connect the Google, marketing or founder tools described elsewhere in this policy."
       },
       {
         "type": "h3",
@@ -216,11 +216,27 @@ const sections: LegalSection[] = [
       },
       {
         "type": "h3",
+        "text": "Optional feedback on a Startup Pulse draft"
+      },
+      {
+        "type": "p",
+        "text": "MLAI can grade a saved update using its own rules. Asking OpenAI for feedback is a separate choice for that saved version. If you confirm, MLAI sends OpenAI the story text, reporting month, shared metric names and values, and whether a financial chart is included. MLAI saves the grade and feedback with that revision. You can decline and still publish. This choice does not authorise future drafts or connect a ChatGPT account."
+      },
+      {
+        "type": "h3",
+        "text": "Digital Roo Points on iPhone"
+      },
+      {
+        "type": "p",
+        "text": "Apple handles payment for digital points bought in the app. MLAI uses an account identifier and signed Apple transaction details to verify purchases, credit your digital balance, prevent duplicate credits and process refunds. We keep a record of the product, transaction, account, amount and refund status. Apple does not send MLAI your card number."
+      },
+      {
+        "type": "h3",
         "text": "Connecting your own AI agent (ChatGPT Dot)"
       },
       {
         "type": "p",
-        "text": "You can choose to connect your own ChatGPT Dot so you can message it in MLAI Chat. To do this you sign in to ChatGPT in a private window inside the MLAI Chat app. The app reads the ChatGPT sign-in session from that window and sends it once to MLAI, which passes it to a connector program (a bridge) that MLAI runs on its own private server. We do not see or store your ChatGPT password."
+        "text": "You can connect a ChatGPT Dot on supported web and desktop clients and then message it in MLAI Chat. The iPhone app does not sign you in to ChatGPT. On a supported client, the sign-in flow reads the ChatGPT session from the sign-in window and sends it once to MLAI, which passes it to a connector program (a bridge) that MLAI runs on its own private server. We do not see or store your ChatGPT password."
       },
       {
         "type": "list",
@@ -233,6 +249,32 @@ const sections: LegalSection[] = [
         ]
       },
       {
+        "type": "p",
+        "text": "When you choose your Dot to draft a Pulse monthly update, MLAI sends the draft request (your startup description and the reporting month) to your Dot in your private chat with it, then reads only your Dot’s reply to that request. If the reply contains a draft, MLAI saves it as a private draft for you to review before anything is published. MLAI does not read your other ChatGPT conversations."
+      },
+      {
+        "type": "h3",
+        "id": "mlai-connector",
+        "text": "Connecting MLAI to your AI assistant (MLAI connector)"
+      },
+      {
+        "type": "p",
+        "text": "Approved MLAI members can connect their AI assistant to https://api.mlai.au/mcp/mlai using the Model Context Protocol (MCP). You sign in to MLAI through OAuth. This is separate from the optional ChatGPT Dot bridge described above. The connector does not need or receive your ChatGPT session, your assistant’s password or credentials for its other connections. Setup steps are at https://mlai.au/mcp."
+      },
+      {
+        "type": "p",
+        "text": "For ChatGPT and Codex, you select one startup per connection. Depending on the permissions you approve, your assistant can check your Pulse connections, read your monthly brief and draft status, and save private Pulse updates. The owning founder can also allow the assistant to read and edit existing article drafts. This connection cannot publish, start new articles, change verified figures, spend points, access community channels or connect a Dot."
+      },
+      {
+        "type": "list",
+        "items": [
+          "MLAI uses your account identifier, selected startup, approved permissions, OAuth tokens and grant records to authenticate requests and enforce your choices. To carry out your requests we process the content your assistant sends, including draft text, article edits, source links and coverage notes. Verified financial figures come from your direct MLAI connections such as Xero and Stripe.",
+          "Your assistant’s provider, such as OpenAI or Anthropic, processes the information MLAI returns under that provider’s own terms and privacy policy. This can include your startup name, setup status, monthly brief, article text, revision details and private review links. We do not sell connector data or use it for advertising.",
+          "Other assistants, including Claude, Grok and Cursor, may offer additional permissions. Where enabled, we process article work you confirm and the channels and messages you select for reading or posting. Members of those channels can see messages you ask your assistant to post.",
+          "Manage startup connections at https://chat.mlai.au/my-startup/connections. Select your startup, open Manage app permissions and choose Disconnect AI for the relevant connection. For connections without a startup, open Manage app permissions at https://chat.mlai.au/connections/mcp. Revocation stops access immediately. If you lose access to a startup or leave a channel, the connector loses access to it too. Unused startup connections expire after 180 days by default. Saved drafts stay with your account under this policy after disconnection. For deletion requests or questions, contact hi@mlai.au."
+        ]
+      },
+      {
         "type": "h3",
         "text": "Permissions, reporting and security"
       },
@@ -242,7 +284,7 @@ const sections: LegalSection[] = [
       },
       {
         "type": "p",
-        "text": "When you report content or a member, we process the report reason, relevant content and identifiers, and moderation actions so authorised moderators can investigate. Blocking a member and reporting them are separate controls. For safety concerns or appeals, contact hi@mlai.au. Service logs and abuse records may be retained where needed for security, investigations or legal obligations."
+        "text": "When you report content or a member, we process the report reason, relevant content and identifiers, and moderation actions so authorised moderators can investigate. Reports about Pulse updates and mentor profiles go privately to MLAI support with your account identity, the record ID, your reason and any note you add. Your list of blocked member keys is visible to the community. Blocking and reporting are separate actions. For safety concerns or appeals, contact hi@mlai.au. Service logs and abuse records may be retained where needed for security, investigations or legal obligations."
       },
       {
         "type": "h3",
@@ -250,11 +292,11 @@ const sections: LegalSection[] = [
       },
       {
         "type": "p",
-        "text": "You can find Account and data deletion under Settings → Help and legal, or contact hi@mlai.au for an account or data-deletion request. Specify whether your request covers your shared MLAI account or particular Chat data. Signing out, removing a device, disconnecting Slack or uninstalling the app does not by itself delete your MLAI account or server-side content."
+        "text": "On iPhone, open Settings → Help and legal → Account privacy and deletion, or contact hi@mlai.au for an account or data-deletion request. Specify whether your request covers your shared MLAI account or particular Chat data. Signing out, removing a device, disconnecting Slack or uninstalling the app does not by itself delete your MLAI account or server-side content."
       },
       {
         "type": "p",
-        "text": "We verify requests to protect your account, explain their scope and any information we must retain, and confirm when processing is complete. Requests may cover your account profile, Chat messages and attachments, device bindings and connected-service credentials. We retain only information still needed for legal obligations, security, dispute resolution or records such as completed transactions, and explain applicable exceptions. Copies held independently by other participants or external platforms may remain under their control. Backups are removed through their retention cycle rather than immediately rewritten."
+        "text": "The MLAI committee manages requests through hi@mlai.au. Our completion target is 30 calendar days from your request. A receipt means we received your request. We verify requests to protect your account, explain their scope and any information we must retain, and confirm when processing is complete. Requests may cover your account profile, Chat messages and attachments, device bindings and connected-service credentials. We retain only information still needed for legal obligations, security, dispute resolution or records such as completed transactions, and explain applicable exceptions. Copies held independently by other participants or external platforms may remain under their control. Backups are removed through their retention cycle rather than immediately rewritten."
       },
       {
         "type": "p",
@@ -584,6 +626,7 @@ const sections: LegalSection[] = [
 
 const navLinks = [
   { href: "#mlai-chat", label: "MLAI Chat" },
+  { href: "#mlai-connector", label: "MLAI connector" },
   { href: "#information-we-collect", label: "Information we collect" },
   { href: "#product-specific-data", label: "Product-specific data" },
   { href: "#google-user-data", label: "Google user data" },
@@ -606,8 +649,8 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function Subsection({ title }: { title: string }) {
-  return <h3 className="mt-6 text-lg font-black leading-7 text-[var(--brutalist-orange)]">{title}</h3>;
+function Subsection({ id, title }: { id?: string; title: string }) {
+  return <h3 id={id} className="mt-6 scroll-mt-28 text-lg font-black leading-7 text-[var(--brutalist-orange)]">{title}</h3>;
 }
 
 function List({ children }: { children: ReactNode }) {
@@ -632,7 +675,7 @@ function PolicyLink({
 
 function RenderBlock({ block }: { block: LegalBlock }) {
   if (block.type === "h3") {
-    return <Subsection title={block.text} />;
+    return <Subsection id={block.id} title={block.text} />;
   }
 
   if (block.type === "list") {

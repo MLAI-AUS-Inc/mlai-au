@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "20 September 2026";
+const LAST_UPDATED = "15 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
@@ -68,7 +68,7 @@ const sections: LegalSection[] = [
     "blocks": [
       {
         "type": "p",
-        "text": "MLAI Chat is a member community service. Use your own eligible MLAI account, protect your sign-in details and respect other members. You must have the permissions and meet the age and other eligibility requirements applicable to the service. Do not misrepresent your identity or use someone else’s account."
+        "text": "MLAI Chat is a community service for members aged 18 and over. Use your own eligible MLAI account, protect your sign-in details and respect other members. You must have the permissions and meet the age and other eligibility requirements applicable to the service. Do not misrepresent your identity or use someone else’s account."
       },
       {
         "type": "p",
@@ -98,7 +98,11 @@ const sections: LegalSection[] = [
       },
       {
         "type": "p",
-        "text": "Roo Points are community contribution credits with no cash value, not currency or an investment. Availability of rewards depends on the programme and the relevant reward’s conditions. Points do not guarantee paid work, membership status or a particular opportunity."
+        "text": "You can earn community Roo Points through contributions. They have no cash value. Availability of rewards depends on the programme and the relevant reward’s conditions. Points do not guarantee paid work, membership status or a particular opportunity."
+      },
+      {
+        "type": "p",
+        "text": "On iPhone you can buy digital Roo Points through Apple for eligible digital tools. These points stay with your MLAI account, do not expire and are separate from your community points. They cannot be used for coworking, event tickets, merchandise or other physical rewards. Apple shows the price before you confirm. If Apple refunds a purchase, we remove the refunded points. If you already used them, you may need to replace them before using paid digital tools again."
       },
       {
         "type": "p",

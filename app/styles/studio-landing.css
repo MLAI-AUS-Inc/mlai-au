@@ -1492,3 +1492,22 @@
 @container (max-width: 760px) {
   .studio-page .studio-hero-grid { row-gap: 24px; }
 }
+
+.studio-page .studio-testimonial-transcript {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.studio-page .studio-testimonial-transcript summary {
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.studio-page .studio-testimonial-transcript summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.studio-page .studio-testimonial-transcript p {
+  margin: 8px 0 0;
+}

@@ -22,6 +22,7 @@ const VALID_STATIC_ROUTES = new Set([
   "/privacy",
   "/resources",
   "/roo",
+  "/mcp",
   "/mentors",
   "/sponsors",
   "/terms",

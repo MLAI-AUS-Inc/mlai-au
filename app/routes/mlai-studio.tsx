@@ -271,13 +271,15 @@ export default function MlaiStudio() {
                   <strong>Barney Howells</strong>
                   <span>Founder of present.studio</span>
                 </figcaption>
-                <div className="sr-only">
-                  <p>Video transcript</p>
-                  <p>Hi, my name’s Barney Howells. I’m the founder and creative director of an AI startup called present.studio. I’m building knowledge systems for creative work.</p>
-                  <p>So what I brought in, I would say, was a working concept. And what I got back was a really strong, solid foundation.</p>
-                  <p>It was a good working prototype of the systems and the processes, the workflows, the engineering, the software design. All of the parts were working. They were functional. But rather than see them as something to be built on top of, I saw them more as the blueprint. So what MLAI offered me was the ability to take that blueprint and turn it into enterprise-grade software.</p>
-                  <p>And so I walked away with two really important things. I walked away with my product in better shape than I brought it in, but I also walked away with an incredible amount of knowledge. And I’ve been able to be more self-sufficient than I was before because of the learning experience of working with the Studio.</p>
-                </div>
+                <details className="studio-testimonial-transcript">
+                  <summary>Read transcript</summary>
+                  <div>
+                    <p>Hi, my name’s Barney Howells. I’m the founder and creative director of an AI startup called present.studio. I’m building knowledge systems for creative work.</p>
+                    <p>So what I brought in, I would say, was a working concept. And what I got back was a really strong, solid foundation.</p>
+                    <p>It was a good working prototype of the systems and the processes, the workflows, the engineering, the software design. All of the parts were working. They were functional. But rather than see them as something to be built on top of, I saw them more as the blueprint. So what MLAI offered me was the ability to take that blueprint and turn it into enterprise-grade software.</p>
+                    <p>And so I walked away with two really important things. I walked away with my product in better shape than I brought it in, but I also walked away with an incredible amount of knowledge. And I’ve been able to be more self-sufficient than I was before because of the learning experience of working with the Studio.</p>
+                  </div>
+                </details>
               </figure>
             </div>
             <StudioBuilders />
