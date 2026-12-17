@@ -31,6 +31,19 @@ test('page two contains its own articles and crawlable previous and next links',
   await expect(pagination.getByRole('link', { name: 'Next', exact: true })).toBeVisible();
 });
 
+test('signed-out homepage offers Join the community on the existing join page', async ({ page }) => {
+  const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
+  expect(response?.status()).toBe(200);
+  const join = page.getByRole('link', { name: 'Join the community' });
+  await expect(join).toBeVisible();
+  await expect(join).toHaveAttribute('href', '/join');
+  await expect(page.getByRole('link', { name: 'Sign into community' })).toBeVisible();
+  await join.click();
+  await expect(page).toHaveURL(/\/join$/);
+  await expect(page.getByRole('link', { name: 'Continue to MLAI' })).toHaveAttribute('href', 'https://chat.mlai.au/home?intent=explore');
+  await expect(page.getByRole('link', { name: 'Member sign in' })).toHaveAttribute('href', 'https://chat.mlai.au/home');
+});
+
 test('member login hands navigation to Chat', async ({ request }) => {
   const response = await request.get('/platform/login', { maxRedirects: 0 });
   expect(response.status()).toBe(302);

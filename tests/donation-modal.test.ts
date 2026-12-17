@@ -20,8 +20,17 @@ describe("homepage donation modal", () => {
     expect(hero).toContain('import DonationModal from "~/components/DonationModal"');
     const document = new Window().document;
     document.body.innerHTML = renderToStaticMarkup(createElement(Hero));
+    const join = [...document.querySelectorAll("a")].find(link => link.textContent.includes("Join the community"));
+    expect(join?.getAttribute("href")).toBe("/join");
+    expect(join?.closest("#hero")).not.toBeNull();
+    expect(join?.className).toContain("min-h-11");
+    expect(join?.className).toContain("focus-visible:outline-2");
+    for (let node: Element | null = join ?? null; node; node = node.parentElement) {
+      expect(String(node.className)).not.toMatch(/(?:^|\s)(?:hidden|lg:hidden|max-lg:hidden)(?:\s|$)/);
+    }
     const login = [...document.querySelectorAll("a")].find(link => link.textContent.includes("Sign into community"));
     expect(login?.getAttribute("href")).toBe(memberSignInUrl());
+    expect(hero.indexOf("Join the community")).toBeLessThan(hero.indexOf("Sign into community"));
     expect(hero.indexOf("Sign into community")).toBeLessThan(hero.indexOf("<DonationModal"));
     expect(hero.indexOf("<DonationModal")).toBeLessThan(hero.indexOf("See Events"));
     expect(hero).toContain("lg:grid-cols-[1fr_auto_1fr]");
