@@ -245,3 +245,31 @@ test("static Join document preserves member-entry privacy while query variants u
   expect(renders).toBe(1);
   expect(assets).toHaveLength(2);
 });
+
+test("Kindness bookmarks reach the recap in one temporary hop without session or action handling", async () => {
+  const h = harness();
+  const retired = [
+    ...["", "/team", "/briefs", "/pitch", "/updates", "/submit", "/credits", "/location", "/resources/1/0"]
+      .flatMap(suffix => [`/kindness/app${suffix}`, `/kindness/app${suffix}.data`]),
+    "/kindness/login", "/kindness/login.data", "/KINDNESS/app/team/", "/kindness/%61pp/briefs",
+    "/kindness/login?next=/kindness/app/team",
+    "/verify-email?app=kindness&token=secret", "/verify-email.data?app=kindness&next=/kindness/app",
+  ];
+  for (const path of [...retired, "/kindness/logout"]) {
+    for (const method of ["GET", "HEAD"]) {
+      const response = await h.fetch(path, { method });
+      expect(response.status).toBe(302);
+      expect(response.headers.get("Location")).toBe("/kindness");
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+    }
+  }
+  for (const path of retired) {
+    const response = await h.fetch(path, { method: "POST", body: "private" });
+    expect(response.status).toBe(410);
+    expect(response.headers.has("Location")).toBe(false);
+  }
+  expect(h.renders()).toBe(0);
+  expect((await h.fetch("/kindness")).status).toBe(200);
+  expect(h.renders()).toBe(1);
+});

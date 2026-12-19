@@ -1,57 +1,32 @@
-// Page shell for /kindness: frame, grain, chrome and the sections in page order.
-// Wrapper order follows the shell part's Page ground: filter SVG, skip link,
-// corner button, top links, frame, grain overlay, rail, <main>, footer.
-import { useEffect } from "react";
-import { chrome } from "~/data/kindness";
-import { mountMotion } from "~/lib/kindness/motion";
-import { CornerButton, Frame, GrainOverlay, InkDefs, MotionScript, Rail, SkipLink, TopLinks } from "./Chrome";
-import Hero from "./Hero";
-import WhatsInIt from "./WhatsInIt";
-import Crew from "./Crew";
-import WhatYouDo from "./WhatYouDo";
-import CareTapes from "./CareTapes";
-import Briefs from "./Briefs";
-import HopIn from "./HopIn";
-import Faq from "./Faq";
-import Why from "./Why";
-import Behind from "./Behind";
-import Sponsors from "./Sponsors";
-import LastTime from "./LastTime";
-import Encore from "./Encore";
+const finalists = ["More Hacks Less Yachts", "Fable and Astra", "The Silk Road Squad"];
 
 export default function KindnessPage() {
-  // The page's only hook: re-runs the motion bootstrap after hydration and after
-  // client-side navigation (inline scripts do not run then). Its cleanup unbinds
-  // the switch listener and removes every rk- class from <html>.
-  useEffect(() => mountMotion(chrome.motion), []);
-
   return (
-    <div className="rk-page rk-quest">
-      <MotionScript />
-      <InkDefs />
-      <SkipLink />
-      <CornerButton />
-      <TopLinks />
-      <Frame />
-      <GrainOverlay />
-      <Rail />
-      <main id="rk-main">
-        <Hero />
-        <div className="rk-ground">
-          <WhatsInIt />
-          <Crew />
-          <WhatYouDo />
-          <CareTapes />
-          <Briefs />
-          <HopIn />
-          <Faq />
-          <Why />
-        </div>
-        <Behind />
-        <Sponsors />
-        <LastTime />
-      </main>
-      <Encore />
-    </div>
+    <main id="main" className="rk-page rk-recap">
+      <div>
+        <img className="rk-recap-logo" src="/kindness/wordmark.webp" width="1400" height="609" alt="Hacks of Kindness" />
+        <p className="rk-recap-date">4–5 December 2026</p>
+        <h1>Thank you!</h1>
+        <p>
+          To all our participants, volunteers, mentors, judges and partners in Sydney, Melbourne and online,
+          thank you for spending your weekend building tools for organisations doing good in our communities.
+        </p>
+        <section aria-labelledby="finalists">
+          <img src="/kindness/roo-bust-192.webp" width="192" height="192" alt="" />
+          <h2 id="finalists">The finalists</h2>
+          <ul>
+            {finalists.map((team) => (
+              <li key={team}>{team}</li>
+            ))}
+          </ul>
+        </section>
+        <p className="rk-recap-pitches">
+          <a href="https://youtu.be/foA3Iio0Uzs?t=6965">Watch the finalist pitches at AI Engineer Sydney</a>
+          <br />
+          The video starts at Dr Sam’s introduction.
+        </p>
+        <a href="/">← Back to MLAI</a>
+      </div>
+    </main>
   );
 }

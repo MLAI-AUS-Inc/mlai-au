@@ -25,4 +25,11 @@ const hit = await worker.fetch(new Request("https://mlai.au/"), env, ctx);
 await hit.text();
 const anonymousRenders = renders;
 const handoff = await worker.fetch(new Request("https://mlai.au/platform/login?app=founder-tools&next=/founder-tools", { headers: { Cookie: "refresh_token=fixture" } }), env, ctx);
-console.log(JSON.stringify({ anonymousRenders, renders, networkCalls, firstCache: first.headers.get("X-MLAI-Homepage-Cache"), hitCache: hit.headers.get("X-MLAI-Homepage-Cache"), hitSecurity: hit.headers.get("X-Content-Type-Options"), handoff: { status: handoff.status, location: handoff.headers.get("Location"), referrer: handoff.headers.get("Referrer-Policy"), cookies: handoff.headers.getSetCookie() } }));
+const archived = await worker.fetch(new Request("https://mlai.au/kindness/app/team?token=private", {
+  headers: { Cookie: "refresh_token=fixture" },
+}), env, ctx);
+const kindness = {
+  status: archived.status, location: archived.headers.get("Location"),
+  referrer: archived.headers.get("Referrer-Policy"), cookies: archived.headers.getSetCookie(),
+};
+console.log(JSON.stringify({ kindness, anonymousRenders, renders, networkCalls, firstCache: first.headers.get("X-MLAI-Homepage-Cache"), hitCache: hit.headers.get("X-MLAI-Homepage-Cache"), hitSecurity: hit.headers.get("X-Content-Type-Options"), handoff: { status: handoff.status, location: handoff.headers.get("Location"), referrer: handoff.headers.get("Referrer-Policy"), cookies: handoff.headers.getSetCookie() } }));

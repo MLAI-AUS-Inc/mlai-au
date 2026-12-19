@@ -9,6 +9,6 @@ export default defineConfig({
   ],
   webServer: [
     { command: 'node e2e/fixtures/kindness-api.mjs', url: 'http://127.0.0.1:8017/health', reuseExistingServer: false },
-    { command: 'bun run dev --host 127.0.0.1 --port 4197', url: 'http://127.0.0.1:4197/kindness/login', reuseExistingServer: false, timeout: 120000, env: { VITE_API_URL: 'http://127.0.0.1:8017', CLOUDFLARE_INSPECTOR_PORT: 'false', WRANGLER_SEND_METRICS: 'false' } },
+    { command: 'bun run dev --host 127.0.0.1 --port 4197', url: 'http://127.0.0.1:4197/kindness', reuseExistingServer: false, timeout: 120000, env: { VITE_API_URL: 'http://127.0.0.1:8017', CLOUDFLARE_INSPECTOR_PORT: 'false', WRANGLER_SEND_METRICS: 'false' } },
   ],
 });

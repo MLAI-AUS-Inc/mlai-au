@@ -1,3 +1,4 @@
+import { isKindnessManagementPath } from "../app/lib/kindness-app/archive";
 import { CHAT_URL, PULSE_EDITOR_URL } from "../app/lib/chat-destinations";
 
 // Handle old bookmarks before URL normalization, caching, or any app rendering.
@@ -14,9 +15,19 @@ export function retiredAppResponse(request: Request): Response | null {
   const reject = (status: number) => new Response(null, { status, headers });
   let destination: string;
   if (path === "/founder-tools/start" || path === "/vibe-raising") return null;
-  // Hacks of Kindness sign-in links are verified on this site (routes/kindness.verify-email.tsx).
-  if (path === "/verify-email" && request.method === "GET" && url.searchParams.get("app") === "kindness") return null;
-  if (path === "/founder-tools/link-roo") {
+  // Match React Router's decoded document and single-fetch paths before any session work.
+  let route = path;
+  try { route = decodeURI(path).toLowerCase(); } catch { /* Leave malformed URLs to the router. */ }
+  route = route.replace(/\.data$/, "").replace(/\/+$/, "");
+  const management = isKindnessManagementPath(url.searchParams.get("next"));
+  const verification = route === "/verify-email" && url.searchParams.get("app") === "kindness";
+  if (verification && management && request.method === "GET") return null;
+  if ((/^\/kindness\/app(?:\/|$)/.test(route) && !isKindnessManagementPath(route))
+    || (route === "/kindness/login" && !management)
+    || (route === "/kindness/logout" && request.method !== "POST")
+    || verification) {
+    destination = "/kindness";
+  } else if (path === "/founder-tools/link-roo") {
     // Chat captures this one-time capability before displaying account confirmation.
     const tokens = url.searchParams.getAll("token");
     if (url.origin !== "https://mlai.au" || tokens.length !== 1 || !/^[A-Za-z0-9_-]{43}$/.test(tokens[0])) {
