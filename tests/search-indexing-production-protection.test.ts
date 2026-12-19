@@ -11,5 +11,6 @@ test("production Worker keeps public caching and hands off old logins without re
   expect(data.hitSecurity).toBe("nosniff");
   expect(data.renders).toBe(1);
   expect(data.networkCalls).toBe(0);
+  expect(data.kindness).toEqual({ status: 302, location: "/kindness", referrer: "no-referrer", cookies: [] });
   expect(data.handoff).toEqual({ status: 302, location: "https://chat.mlai.au/my-startup/updates?view=new", referrer: "no-referrer", cookies: [] });
 });

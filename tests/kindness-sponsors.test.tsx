@@ -2,13 +2,12 @@ import { expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { Window } from "happy-dom";
 import { renderToStaticMarkup } from "react-dom/server";
-import KindnessPage from "../app/components/kindness/KindnessPage";
+import Sponsors from "../app/components/kindness/Sponsors";
 
-test("the public Kindness page has linked sponsor credits grouped by role", () => {
+test("the archived sponsor section has linked sponsor credits grouped by role", () => {
   const document = new Window().document;
-  document.body.innerHTML = renderToStaticMarkup(<KindnessPage />);
+  document.body.innerHTML = renderToStaticMarkup(<Sponsors />);
   const section = document.querySelector("#sponsors")!;
-  expect(document.querySelector('[aria-label="Chapters"] a[href="#sponsors"]')!.textContent).toContain("Sponsors");
   expect(section.querySelector("h2 .rk-sr")!.textContent).toBe("SPONSORS & PARTNERS");
   expect(section.querySelector("#rk-sponsors-presenters")!.parentElement!.textContent).toContain("John Allsopp");
   expect([...section.querySelectorAll("#rk-sponsors-tools + ul h4")].map(h => h.textContent)).toEqual(["Prune", "Exa", "AutoHand AI"]);

@@ -1,8 +1,8 @@
 import type { Route } from "./+types/kindness.app";
-import { data, Form, isRouteErrorResponse, Link, NavLink, Outlet, redirect, useLoaderData, useMatches } from "react-router";
+import { data, Form, isRouteErrorResponse, NavLink, Outlet, redirect, useLoaderData } from "react-router";
 import { KindnessGround, kindnessAppLinks, kindnessAppMeta, kindnessHeaders } from "~/components/kindness-app/ui";
 import { BackendError, displayName, requireUser, responseHeaders } from "~/lib/kindness-app/backend.server";
-import { LOCATION_PATH, locationLabel } from "~/lib/kindness-app/organisers";
+import { LOCATION_PATH } from "~/lib/kindness-app/organisers";
 import { getParticipant } from "~/lib/kindness-app/teams.server";
 
 
@@ -33,41 +33,19 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export const headers: Route.HeadersFunction = kindnessHeaders;
 
-const NAV = [
-  { to: "/kindness/app", label: "Home", end: true },
-  { to: "/kindness/app/updates", label: "Updates", end: false },
-  { to: "/kindness/app/team", label: "Team", end: false },
-  { to: "/kindness/app/briefs", label: "Briefs", end: false },
-  { to: "/kindness/app/pitch", label: "Pitch", end: false },
-];
-
 export default function KindnessAppLayout() {
-  const { name, isStaff, isJudge, location } = useLoaderData<typeof loader>();
-  // Presentation only. Child loaders already fetch membership; Credits still checks it
-  // on every server request and the backend independently authorizes the content.
-  const hasTeam = useMatches().some(match => (match.data as { hasTeam?: boolean } | undefined)?.hasTeam === true);
+  const { name, isStaff, isJudge } = useLoaderData<typeof loader>();
   return (
     <div className="rk-page ka-quest">
       <div className="ka-shell">
         <header className="ka-top">
           <a className="ka-brand" href="/kindness">Hacks of Kindness</a>
           <nav className="ka-nav" aria-label="Hackathon">
-            {NAV.map(item => (
-              <NavLink key={item.to} to={item.to} end={item.end}>
-                {item.label}
-              </NavLink>
-            ))}
-            {hasTeam ? <NavLink to="/kindness/app/credits">Credits</NavLink> : null}
             {isJudge ? <NavLink to="/kindness/app/judging">Judging</NavLink> : null}
             {isStaff ? <NavLink to="/kindness/app/organisers">Organisers</NavLink> : null}
           </nav>
           <div className="ka-who">
             <span>{name}</span>
-            {location ? (
-              <Link className="ka-plain-button" to={LOCATION_PATH} title="Change where you're taking part from">
-                {locationLabel(location)}
-              </Link>
-            ) : null}
             <Form method="post" action="/kindness/logout">
               <button type="submit" className="ka-plain-button">Sign out</button>
             </Form>
@@ -90,7 +68,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <div className="ka-card" role="alert">
         <p>That page didn't load. Try again in a moment, or let an organiser know if it keeps happening.</p>
         <p>
-          <a className="ka-link" href="/kindness/app">Back to the hackathon</a>
+          <a className="ka-link" href="/kindness">Back to the recap</a>
         </p>
       </div>
     </KindnessGround>

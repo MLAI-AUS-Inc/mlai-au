@@ -72,12 +72,12 @@ export const phase = {
 };
 
 export const meta = {
-  title: "Hacks of Kindness: build in one day for a for-purpose business",
+  title: "Hacks of Kindness 2026 finalists | MLAI",
   description:
-    "A free hackathon: Friday 4 Dec in Sydney and Melbourne only, Saturday 5 Dec in Sydney, Melbourne and online. Build for a for-purpose business.",
+    "Watch the Hacks of Kindness 2026 finalists pitch at AI Engineer Sydney. Thank you to everyone who took part in Sydney, Melbourne and online.",
   image: "https://mlai.au/kindness/social-card.jpg",
   imageAlt:
-    "Hacks of Kindness: Roo the kangaroo in pixel sunglasses over a teal hand-lettered wordmark. Sydney and Melbourne, 4 to 5 December 2026. Free.",
+    "Hacks of Kindness: Roo the kangaroo in pixel sunglasses over a teal hand-lettered wordmark. Sydney and Melbourne, 4 to 5 December 2026.",
   themeColor: "#def7fc",
 };
 
