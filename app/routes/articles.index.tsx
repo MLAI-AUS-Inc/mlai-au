@@ -89,7 +89,7 @@ export default function ArticlesIndex({ loaderData }: Route.ComponentProps) {
     const paginatedSummaries = filteredSummaries.slice(start, start + PAGE_SIZE);
 
     return (
-        <main className="min-h-screen bg-[var(--brutalist-beige)]" data-cf-slot="directory-container"><meta name="mlai-artifact-digest" content="b428e02791b723996c52f3fe051b4632a48d39f86bbfe84779edc9d0a86d48c7" />
+        <main className="min-h-screen bg-[var(--brutalist-beige)]" data-cf-slot="directory-container"><meta name="mlai-artifact-digest" content="900d5230bf47e4e49ed0e8eb931097678bdec1e83c23d4aef035768a01288e00" />
             {/* Hero Section */}
             <HeroSection
                 title={PAGE_TITLE}
