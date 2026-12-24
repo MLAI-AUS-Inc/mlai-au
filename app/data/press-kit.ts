@@ -1,3 +1,4 @@
+import { PUBLIC_CALENDAR_URL } from "~/lib/events";
 /* ============================================================
    MLAI PRESS KIT — content model
    Ported from the Claude Design handoff (design_handoff_press_kit/
@@ -130,7 +131,7 @@ export const PK_EVENTS: PkEvent[] = [
 export const PK_SOCIAL: PkSocial[] = [
   { label: "Website", handle: "mlai.au", href: "https://mlai.au", c: "#ff3c00", t: "#fff" },
   { label: "Slack", handle: "MLAI community", href: "https://join.slack.com/t/mlai-aus/shared_invite/zt-3zxshyhls-LhyXSFSy4feq4UM~5a511g", c: "#4b0db3", t: "#fff" },
-  { label: "Luma", handle: "luma.com/mlai_au", href: "https://luma.com/mlai_au", c: "#00ffd7", t: "#1a1a1a" },
+  { label: "Luma", handle: PUBLIC_CALENDAR_URL.slice("https://".length), href: PUBLIC_CALENDAR_URL, c: "#00ffd7", t: "#1a1a1a" },
   { label: "Substack", handle: "mlaiaus.substack.com", href: "https://mlaiaus.substack.com", c: "#ff003d", t: "#fff" },
   { label: "LinkedIn", handle: "company/mlai-aus-inc", href: "https://www.linkedin.com/company/mlai-aus-inc", c: "#3637dc", t: "#fff" },
   { label: "Instagram", handle: "@mlai_aus", href: "https://instagram.com/mlai_aus", c: "#fefc22", t: "#1a1a1a" },

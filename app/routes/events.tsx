@@ -4,34 +4,18 @@ import type { Route } from "./+types/events";
 import UpcomingEvents from "~/components/UpcomingEvents";
 import EventFormatPreference from "~/components/EventFormatPreference";
 import EventsCalendar from "~/components/EventsCalendar";
-import { fetchEvents, type Event } from "~/lib/events";
+import type { Event } from "~/lib/events";
+import { fetchEvents } from "~/lib/events.server";
 import { getEnv } from "~/lib/env.server";
 
 export const meta: Route.MetaFunction = () => [
     { title: "AI & Machine Learning Events in Australia | MLAI" },
-    { name: "description", content: "Upcoming AI and Machine Learning events, meetups, and workshops hosted by MLAI across Australia. Browse dates, register, and join our community of builders and learners." },
+    { name: "description", content: "Upcoming AI and Machine Learning events, meetups, and workshops from the Australian AI community. Browse dates, register, and join our community of builders and learners." },
 ];
 
-interface LoaderData {
-  events: Promise<Event[]>;
-}
-
 export async function loader({ context }: Route.LoaderArgs) {
-  const env = getEnv(context) as unknown as Record<string, any>;
-  const lumaApiKey = env.LUMA_API_KEY;
-
-  if (!lumaApiKey) {
-    console.error("No Luma API key is configured");
-    return { events: Promise.resolve([]) };
-  }
-
-  // Return promise WITHOUT awaiting - this enables streaming
-  const eventsPromise = fetchEvents({
-    lumaApiKey,
-  });
-
   return {
-    events: eventsPromise,
+    events: fetchEvents(getEnv(context)),
     serverDate: new Date().toISOString(),
   };
 }
