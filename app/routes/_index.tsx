@@ -8,7 +8,7 @@ export const meta: Route.MetaFunction = () => [
 import HackathonPage from "./hackathon";
 import HomePage from "./home";
 import { fetchSubstackPosts } from "~/lib/substack";
-import { fetchEvents } from "~/lib/events";
+import { fetchEvents } from "~/lib/events.server";
 import { getEnv } from "~/lib/env.server";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -25,10 +25,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     let substackPostsPromise;
 
     if (!isEsafety) {
-        const env = getEnv(context) as unknown as Record<string, any>;
-        eventsPromise = fetchEvents({
-            lumaApiKey: env.LUMA_API_KEY,
-        });
+        eventsPromise = fetchEvents(getEnv(context));
         substackPostsPromise = fetchSubstackPosts();
     }
 

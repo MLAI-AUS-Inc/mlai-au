@@ -89,6 +89,22 @@ separate manual command. `bun run typecheck` also validates internal article lin
 See [`AGENTS.md`](AGENTS.md) for the invariants that apply when porting code
 from other frontend projects.
 
+### Public event feeds
+
+The homepage, events calendar and article cards read two server-only Worker
+secrets. `LUMA_AUSTRALIAN_AI_API_KEY` belongs to [Australian AI](https://luma.com/australian-ai).
+`LUMA_API_KEY` keeps existing MLAI events visible during the transition. Each
+source can run independently. When retiring MLAI, remove its binding only
+after checking that Australian AI covers every required public event.
+
+The [Luma calendar API](https://docs.luma.com/reference/get_v1-calendars-events-list)
+returns both managed and listed events when both access levels are requested.
+The website keeps public Luma events only, prefers Australian AI on shared
+event IDs and caches each source independently for ten minutes. Inspect
+`/events.data` after a release and confirm the registration URLs and private
+event exclusions. Initial document snapshots are built without credentials,
+then the browser refreshes these feeds after hydration.
+
 ## Documentation map
 
 - [`docs/NEW_DEVELOPER_SETUP.md`](docs/NEW_DEVELOPER_SETUP.md): onboarding for

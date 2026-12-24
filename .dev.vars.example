@@ -11,6 +11,8 @@ VITE_MLAI_CHAT_ANDROID_URL=
 # Public Stripe Buy Button values for the one-time AUD donation Payment Link.
 VITE_STRIPE_DONATION_BUY_BUTTON_ID=
 VITE_STRIPE_PUBLISHABLE_KEY=
+# Optional server secrets for public events. Keep the legacy MLAI key during the transition.
+LUMA_AUSTRALIAN_AI_API_KEY=
 LUMA_API_KEY=
 # IndexNow ownership key used by the manual submit:indexnow command. Public by design
 # (served at https://mlai.au/<key>.txt). Set in the build env; leave blank to

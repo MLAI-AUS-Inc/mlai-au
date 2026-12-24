@@ -68,7 +68,7 @@ for (const target of ["join", "events", "sign-in", "moved-away", "body", "signed
   reply = () => Response.json({ signedIn: false });
   await revisit();
   const join = joinLink()!;
-  const events = browser.document.querySelector('a[href="https://luma.com/mlai_au"]')!;
+  const events = browser.document.querySelector('a[href="https://luma.com/australian-ai"]')!;
   let resolveSession!: (response: Response) => void;
   reply = () => new Promise<Response>(resolve => { resolveSession = resolve; });
   await revisit();

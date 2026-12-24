@@ -11,7 +11,8 @@ import { ArticleLayout } from "~/components/articles/ArticleLayout";
 import { ArticleHydrationCommit, ArticleHydrationScope } from "~/components/articles/ArticleHydration";
 import { ArticleReadTime } from "~/components/articles/ArticleReadTime";
 import ContentFactoryArticleAnalytics from "~/articles/ContentFactoryArticleAnalytics";
-import { fetchEvents, type Event } from "~/lib/events";
+import type { Event } from "~/lib/events";
+import { fetchEvents } from "~/lib/events.server";
 import { getEnv } from "~/lib/env.server";
 import type { Route } from "./+types/articles.slug";
 
@@ -126,10 +127,7 @@ export async function loader({ params, context, request }: Route.LoaderArgs) {
     // Fetch upcoming events for the CTA
     let upcomingEvents: Event[] = [];
     try {
-        const env = getEnv(context) as unknown as Record<string, any>;
-        upcomingEvents = await fetchEvents({
-            lumaApiKey: env.LUMA_API_KEY,
-        });
+        upcomingEvents = await fetchEvents(getEnv(context));
     } catch (e) {
         console.error('Failed to fetch events for article CTA', e);
     }

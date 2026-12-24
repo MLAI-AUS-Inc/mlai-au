@@ -1,3 +1,4 @@
+import { PUBLIC_CALENDAR_URL } from "~/lib/events";
 import { useEffect, useRef, useState } from "react";
 import { publicApiOrigin } from "~/lib/api";
 import { memberSignInUrl } from "~/lib/member-entry";
@@ -93,7 +94,7 @@ export default function Hero() {
 
           {/* See Events - Top Right */}
           <a
-            href="https://luma.com/mlai_au"
+            href={PUBLIC_CALENDAR_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3 sm:px-6 sm:py-3 sm:text-base lg:justify-self-end"
