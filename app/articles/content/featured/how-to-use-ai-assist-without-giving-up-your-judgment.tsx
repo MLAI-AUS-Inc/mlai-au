@@ -36,7 +36,7 @@ export default function ArticleContent() {
         <h3>{"How do I get AI to assist me?"}</h3>
         <p>{"Start with one routine, easily checked task, such as drafting replies from a public FAQ. Use fictional inputs in an approved tool, name a reviewer and require human approval before any customer-facing use. Keep the first task small."}</p>
         <h3>{"What is assist AI?"}</h3>
-        <p>{"AI assistance means using generative AI to prepare content from instructions, such as a customer-enquiry draft. A person checks facts against current source material, handles exceptions and makes the final decision."}</p>
+        <p>{"AI assistance means using generative AI to prepare content from instructions, such as a customer-enquiry draft. A person checks facts against current source material, handles exceptions and makes the final decision. Write that decision down."}</p>
         <h3>{"How can I tell whether an AI pilot is useful?"}</h3>
         <p>{"Compare manual and AI-assisted completion time for equivalent cases, including checking, editing and approval. Assess both against the same quality checklist, record tool costs in Australian dollars and apply preset continue-or-stop thresholds."}</p>
         <h2 id="section-2">{"AI can draft the work without owning the decision"}</h2>
