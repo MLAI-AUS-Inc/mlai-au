@@ -34,7 +34,7 @@ export function meta({ data }: Route.MetaArgs) {
     const canonicalUrl = `https://mlai.au${articlePath}`;
     const suffix = " | MLAI";
     const fullTitle = `${data.article.title}${suffix}`;
-    const title = fullTitle.length > 70 ? data.article.title : fullTitle;
+    const title = data.article.seoTitle || (fullTitle.length > 70 ? data.article.title : fullTitle);
     const robots = isArticleIndexable(data.article)
         ? "index, follow, max-image-preview:large"
         : "noindex, follow";

@@ -493,7 +493,7 @@ export function ArticleLayout({
     faqItems: structuredFaqItems,
     howTo: mergedHowTo,
   })
-  const structuredDataJson = structuredDataObject ? JSON.stringify(structuredDataObject) : null
+  const structuredDataJson = structuredDataObject ? JSON.stringify(structuredDataObject).replace(/</g, '\\u003c') : null
   const hasManualHowTo = Boolean(mergedHowTo?.steps && mergedHowTo.steps.length > 0)
 
   const professionalsStructuredData = hasProfessionals
