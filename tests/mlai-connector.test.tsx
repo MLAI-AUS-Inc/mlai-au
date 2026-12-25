@@ -21,14 +21,14 @@ test("the guide opens with personal agents and keeps app permissions separate", 
   expect(guide.body.textContent).toContain("Manage app permissions");
 });
 
-test("setup works before listing and requires an eligible single-startup connection", () => {
+test("setup opens the approved listing and requires an eligible single-startup connection", () => {
   expect(guide.querySelector("code")?.textContent).toBe("https://api.mlai.au/mcp/mlai");
   expect(guide.body.textContent).toContain("approved MLAI membership");
   expect(guide.body.textContent).toContain("Only the owning founder");
-  const openai = guide.querySelector('a[href="https://chatgpt.com/plugins"]')?.closest("section");
-  expect(openai?.textContent).toContain("if available");
-  expect(openai?.textContent).toContain("Add custom MCP server");
-  expect(openai?.textContent).toContain("OAuth");
+  const openai = guide.querySelector('a[href^="https://chatgpt.com/plugins/plugin_"]')?.closest("section");
+  expect(openai?.textContent).toContain("Allow monthly updates");
+  expect(openai?.textContent).toContain("Draft with ChatGPT");
+  expect(openai?.querySelector('a[href="https://chat.mlai.au/my-startup/updates"]')).toBeTruthy();
   expect(openai?.textContent).toContain("Streamable HTTP");
   expect(openai?.textContent).toContain("only the startup you selected");
 });
