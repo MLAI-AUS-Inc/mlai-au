@@ -83,6 +83,19 @@ export function removeCategoryPrefix(slug: string): string {
 
 // Registry Data
 export const ARTICLE_REGISTRY: Record<string, ArticleWithSlug> = {
+    'featured/how-to-use-ai-assist-without-giving-up-your-judgment': {
+        title: "How to Use AI Assist Without Giving Up Your Judgment",
+        seoTitle: "AI assist for small business",
+        date: "2026-12-24",
+        dateModified: "2026-12-24",
+        description: "Plan a low-risk AI assist pilot for your small business: choose safe inputs, keep human approval and measure total time, quality and cost before expanding.",
+        author: "Dr Sam Donegan",
+        slug: "featured/how-to-use-ai-assist-without-giving-up-your-judgment",
+        image: "https://mlai.au/article-images/how-to-use-ai-assist-without-giving-up-your-judgment/two-people-look-at-a-laptop-one-holding-a-pen-and-the-other.jpg",
+        imageAlt: "Two people look at a laptop, one holding a pen and the other gesturing with a hand.",
+        authorUrl: "https://www.linkedin.com/in/samueldonegan/",
+        downloads: [{"name": "AI Assist Pilot Planning Worksheet", "url": "/downloads/how-to-use-ai-assist-without-giving-up-your-judgment/how-to-use-ai-assist-without-giving-up-your-judgment-worksheet-6aa65fe9.pdf"}],
+    },
     'featured/build-an-ai-personal-assistant-for-one-small-business-task': {
         title: "Build an AI Personal Assistant for One Small Business Task",
         date: "2026-09-25",
