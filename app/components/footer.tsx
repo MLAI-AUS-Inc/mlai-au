@@ -9,6 +9,7 @@ const footerNavigation = {
       href: "/volunteers",
     },
     { name: "Mentor at MLAI", href: "/mentors" },
+    { name: "Articles", href: "/articles" },
   ] as Array<{ name: string; href: string; target?: string; rel?: string }>,
   Sponsoring: [{ name: "Info for sponsors", href: "/sponsors" }],
   About: [
@@ -152,8 +153,7 @@ export default function Events() {
                       </a>
                     </li>
                   ))}
-                      <li><a href="/articles">Articles</a></li>
-</ul>
+                </ul>
               </div>
             </div>
           </div>
