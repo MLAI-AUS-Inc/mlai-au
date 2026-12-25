@@ -7,6 +7,7 @@ export const ARTICLE_FALLBACK_IMAGE =
 export type ArticleWithSlug = {
   editorial?: { schemaVersion: number; audienceId: string; audienceVersion: number; actionId: string | null; actionVersion: number | null; conversionIntent: "offer" | "none" } | null;
   title: string;
+  seoTitle?: string;
   date: string; // YYYY-MM-DD
   description: string;
   author: string;
