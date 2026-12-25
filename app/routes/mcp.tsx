@@ -4,7 +4,9 @@ import SectionDivider from "~/components/SectionDivider";
 const SERVER_URL = "https://api.mlai.au/mcp/mlai";
 const CONNECTIONS_URL = "https://chat.mlai.au/connections/mcp";
 const CLAUDE_DIRECTORY_URL = "https://claude.ai/plugins/id/plugin_01V3Yq6wyS4vXA1DCFauHV4J";
-const LAST_UPDATED = "14 December 2026";
+const OPENAI_DIRECTORY_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6b1e6c3723a48191b8ac8ae13d330acd";
+const PULSE_URL = "https://chat.mlai.au/my-startup/updates";
+const LAST_UPDATED = "25 December 2026";
 
 const agents = [
   { id: "claude-duet", name: "Claude Duet", description: "Ask Duet to check your private MLAI inbox, or set a schedule in Claude." },
@@ -30,16 +32,20 @@ const hosts: { name: string; steps: Step[] }[] = [
     name: "ChatGPT and Codex",
     steps: [
       {
-        title: "In ChatGPT",
-        text: "Search Plugins for MLAI and install it if available. If it isn’t listed and your workspace allows custom servers, select +, then Add custom MCP server. Enter MLAI and the server address above, choose OAuth, review the details and install the custom plugin.",
-        link: { href: "https://chatgpt.com/plugins", label: "Open ChatGPT Plugins" },
+        title: "Add MLAI from the directory",
+        text: "MLAI is listed in ChatGPT. Open it and choose Connect. ChatGPT and Codex share the listing. On a work or school plan, an admin may need to allow it first.",
+        link: { href: OPENAI_DIRECTORY_URL, label: "Open MLAI in ChatGPT" },
       },
       {
-        title: "Or in Codex",
+        title: "Or add it to Codex by hand",
         text: "In the ChatGPT desktop app, open Settings, then MCP servers. Add MLAI using Streamable HTTP and the server address above. Save, restart and select Authenticate.",
       },
-      { title: "Sign in to MLAI", text: "Choose one startup and review the permissions. Approve only what you need, then return to your assistant." },
-      { title: "Check the connection", text: "Ask “Which startup did I connect to MLAI?” You should see only the startup you selected." },
+      { title: "Sign in to MLAI", text: "Choose one startup, then choose Allow monthly updates. For articles, open Choose permissions and tick only what you need." },
+      {
+        title: "Draft your update",
+        text: "On your Pulse page, choose ChatGPT, then Draft with ChatGPT. A chat opens with your request filled in. Check it and press Send. Your private draft opens in Pulse, and covers only the startup you selected.",
+        link: { href: PULSE_URL, label: "Open Pulse" },
+      },
     ],
   },
   {
@@ -51,7 +57,11 @@ const hosts: { name: string; steps: Step[] }[] = [
         link: { href: CLAUDE_DIRECTORY_URL, label: "Open MLAI in Claude" },
       },
       { title: "Sign in to MLAI", text: "Claude opens MLAI's sign-in page. Sign in with your MLAI account, choose your startup and tick only the permissions you want Claude to have." },
-      { title: "Try it", text: "Ask “Draft my MLAI Pulse update for this month.” In Claude Code, a custom connector with the server address above works the same way." },
+      {
+        title: "Draft your update",
+        text: "On your Pulse page, choose Claude, then Draft with Claude, or ask “Draft my MLAI Pulse update for this month from my connected apps.” In Claude Code, a custom connector with the server address above works the same way.",
+        link: { href: PULSE_URL, label: "Open Pulse" },
+      },
     ],
   },
   {
@@ -74,7 +84,7 @@ const hosts: { name: string; steps: Step[] }[] = [
 
 const draftPermissions = [
   { name: "Read startup details and Pulse briefs", lets: "Check your startup setup, reporting month and draft status, and get a private review link." },
-  { name: "Save private Pulse drafts", lets: "Save or revise the written part of a monthly update using the notes you supply." },
+  { name: "Save private Pulse drafts", lets: "Save or revise the written part of a monthly update using your notes and anything you ask your assistant to use." },
   { name: "Read article drafts", lets: "List your startup’s private drafts and read the current text of a draft that’s ready for review." },
   { name: "Edit private article drafts", lets: "Revise the text of an existing draft. Review the saved changes in MLAI Chat." },
 ];
@@ -88,6 +98,7 @@ const otherPermissions = [
 ];
 
 const prompts = [
+  "Draft my MLAI Pulse update for this month from the work apps I connected. Save it as a private draft.",
   "Is there a Pulse draft for this month? Show me its status and private review link.",
   "Save a private Pulse draft from these notes. We released onboarding checklists and completed five café trials.",
   "List my MLAI article drafts and show me the latest introduction.",
