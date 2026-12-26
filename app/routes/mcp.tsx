@@ -6,7 +6,7 @@ const CONNECTIONS_URL = "https://chat.mlai.au/connections/mcp";
 const CLAUDE_DIRECTORY_URL = "https://claude.ai/plugins/id/plugin_01V3Yq6wyS4vXA1DCFauHV4J";
 const OPENAI_DIRECTORY_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6b1e6c3723a48191b8ac8ae13d330acd";
 const PULSE_URL = "https://chat.mlai.au/my-startup/updates";
-const LAST_UPDATED = "25 December 2026";
+const LAST_UPDATED = "26 December 2026";
 
 const agents = [
   { id: "claude-duet", name: "Claude Duet", description: "Ask Duet to check your private MLAI inbox, or set a schedule in Claude." },
