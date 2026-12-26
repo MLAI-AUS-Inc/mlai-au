@@ -21,6 +21,7 @@ const hrefs = (html: string) => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)]
 test('every current published article has an explicit reading decision, with no notices or orphan source files', () => {
   expect(published).toHaveLength(
     58
+    + 1 // /articles/featured/how-to-use-ai-assist-without-giving-up-your-judgment
   );
   expect(Object.keys(ARTICLE_READING_PATHS).sort()).toEqual(published.map(a => path(a.slug)).sort());
   for (const article of published) {

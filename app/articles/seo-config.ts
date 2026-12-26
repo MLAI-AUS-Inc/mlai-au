@@ -56,6 +56,11 @@ export type ArticleSeoConfig = {
 }
 
 export const BASE_ARTICLE_SEO_CONFIG: Record<string, ArticleSeoConfig> = {
+    "/articles/featured/how-to-use-ai-assist-without-giving-up-your-judgment": {
+        internalLinks: ARTICLE_READING_PATHS["/articles/featured/how-to-use-ai-assist-without-giving-up-your-judgment"].map(({ href }) => href),
+        readingPaths: ARTICLE_READING_PATHS["/articles/featured/how-to-use-ai-assist-without-giving-up-your-judgment"],
+        conversion: { primary: "events", primaryIcp: "COMMUNITY", version: "community-events-v1" },
+    },
     '/articles/featured/build-an-ai-personal-assistant-for-one-small-business-task': {
         toc: true, howTo: false, mediaObject: false, citations: true,
         contentOwnsConversion: true, contentOwnsDisclaimer: true,
