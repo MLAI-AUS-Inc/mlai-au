@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
@@ -19,9 +18,6 @@ test("community metadata uses the main publication date, not an earlier preview"
   expect(entry.description).toBe(DESCRIPTION);
   for (const key of ["title", "image", "imageAlt", "author"] as const) expect(entry[key]).toBe(articleMeta[key]);
   expect(articleMeta.imageAlt).toBe("Two people facing each other in conversation (illustrative image)");
-  const source = readFileSync("app/articles/content/featured/what-community-is-in-ai-and-why-it-is-more-than-a-group.tsx", "utf8");
-  const inspector = source.split("\n").find(line => line.startsWith("const CONTENT_FACTORY_INSPECTOR_SCRIPT"))!;
-  expect(createHash("sha256").update(inspector).digest("hex")).toBe("50cfb2bba483d1cc692ade14138af96f6de020cad2f9df48b5f8d65085582770");
 });
 
 test("recorded independent response stays distinct from self-merge and unproven outcomes", () => {

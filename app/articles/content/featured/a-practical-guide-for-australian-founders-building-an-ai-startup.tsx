@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Home } from 'lucide-react'
 import { DEFAULT_AUTHOR_KEY, getAuthorProfile, DEFAULT_AUTHOR_AVATAR_FALLBACK_URL } from '../../authors'
@@ -122,30 +121,12 @@ export const articleMeta = {
 
 
 
-const CONTENT_FACTORY_INSPECTOR_SCRIPT = `(function(){var p=3,q=new URLSearchParams(location.search);if(!q.has('cfInspector'))return;function post(x){try{parent.postMessage(Object.assign({source:'content-factory-inspector',protocolVersion:p},x),'*')}catch(e){}}if(window.__cfArticleInspectorInstalled){post({type:'ready',mode:window.__cfArticleInspectorMode||'comment'});return}window.__cfArticleInspectorInstalled=true;window.__cfArticleInspectorMode='comment';var style=document.createElement('style');style.textContent='[data-cf-component-id]{cursor:crosshair}.cf-inspector-hover,.cf-inspector-selected{outline:2px solid #7c3aed!important;outline-offset:3px}.cf-inspector-selected{outline-color:#2563eb!important}';document.head.appendChild(style);var selected;function nodes(){return[].slice.call(document.querySelectorAll('[data-cf-component-id]')).filter(function(el){var r=el.getBoundingClientRect();return r.width>=24&&r.height>=16})}function data(el,type,event){var r=el.getBoundingClientRect(),text=(el.textContent||'').replace(/\\s+/g,' ').trim(),id=el.getAttribute('data-cf-component-id')||'',payload={type:type,componentId:id,componentType:el.getAttribute('data-cf-component-type')||'',sourceSectionId:el.getAttribute('data-cf-source-section-id')||'',label:el.getAttribute('data-cf-component-label')||id,selector:'[data-cf-component-id="'+id.replace(/"/g,'\\\\"')+'"]',textExcerpt:text.slice(0,500),rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight,scrollX:scrollX,scrollY:scrollY,devicePixelRatio:devicePixelRatio||1},pageUrl:location.href,previewMode:q.get('cfPreviewMode')||q.get('previewMode')||''};if(event)payload.click={x:event.clientX,y:event.clientY,pageX:event.pageX,pageY:event.pageY};return payload}function measure(){post({type:'measure',components:nodes().map(function(el){return data(el,'component')})})}function set(id){if(selected)selected.classList.remove('cf-inspector-selected');selected=nodes().find(function(el){return el.getAttribute('data-cf-component-id')===id});if(selected)selected.classList.add('cf-inspector-selected')}document.addEventListener('mouseover',function(e){var el=e.target.closest&&e.target.closest('[data-cf-component-id]');if(el)el.classList.add('cf-inspector-hover')},true);document.addEventListener('mouseout',function(e){var el=e.target.closest&&e.target.closest('[data-cf-component-id]');if(el)el.classList.remove('cf-inspector-hover')},true);document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-cf-component-id]');if(!el)return;e.preventDefault();e.stopPropagation();set(el.getAttribute('data-cf-component-id'));post(data(el,window.__cfArticleInspectorMode==='comment'?'comment:create':'select',e));measure()},true);addEventListener('resize',measure);addEventListener('scroll',measure,true);addEventListener('message',function(e){var m=e.data;if(!m||m.source!=='founder-tools-inspector')return;if(m.type==='setMode'){window.__cfArticleInspectorMode=m.mode==='inspect'?'inspect':'comment';post({type:'ready',mode:window.__cfArticleInspectorMode})}if(m.type==='measureComponents')measure();if(m.type==='setSelectedComponent')set(m.componentId);if(m.type==='scrollToComponent'){set(m.componentId);if(selected)selected.scrollIntoView({block:'center',inline:'nearest'})}});post({type:'ready',mode:window.__cfArticleInspectorMode});setTimeout(measure,0)})()`
-
-function ContentFactoryInspectorBridge() {
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (!new URLSearchParams(window.location.search).has('cfInspector')) return
-    const script = document.createElement('script')
-    script.dataset.contentFactoryInspector = 'true'
-    script.textContent = CONTENT_FACTORY_INSPECTOR_SCRIPT
-    document.body.appendChild(script)
-    return () => {
-      script.remove()
-    }
-  }, [])
-  return null
-}
-
 export default function ArticleContent() {
   const authorDetails = { name: AUTHOR, role: AUTHOR_ROLE, bio: AUTHOR_BIO, avatarUrl: AUTHOR_AVATAR }
   const totals = founderTestTotals()
 
   return (
     <>
-      <ContentFactoryInspectorBridge />
       <ArticleHeroHeader
         breadcrumbs={[
           { label: 'Home', href: '/', icon: Home },
