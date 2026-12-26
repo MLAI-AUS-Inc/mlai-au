@@ -10,7 +10,8 @@ import { ArticleLayout } from '../app/components/articles/ArticleLayout';
 
 const published = Object.values(ARTICLE_REGISTRY).filter(a => isArticleIndexable(a) && a.publicationStatus !== 'under-review');
 const path = (slug: string) => '/articles/' + slug;
-const first = published[0];
+// Navigation tests need a curated article, not necessarily the newest one.
+const first = ARTICLE_REGISTRY['featured/build-an-ai-personal-assistant-for-one-small-business-task'];
 const currentPath = path(first.slug);
 const entry = ARTICLE_READING_PATHS[currentPath][0];
 const markup = (value: React.ReactNode) => renderToStaticMarkup(<MemoryRouter>{value}</MemoryRouter>);
@@ -18,7 +19,9 @@ const text = (value: string) => renderToStaticMarkup(<span>{value}</span>).slice
 const hrefs = (html: string) => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(match => match[1]);
 
 test('every current published article has an explicit reading decision, with no notices or orphan source files', () => {
-  expect(published).toHaveLength(58);
+  expect(published).toHaveLength(
+    58
+  );
   expect(Object.keys(ARTICLE_READING_PATHS).sort()).toEqual(published.map(a => path(a.slug)).sort());
   for (const article of published) {
     const route = path(article.slug);
@@ -123,7 +126,7 @@ test('withheld correction notices do not display acquisition offers', () => {
   }
 });
 
-test('all 58 current modules in their shared layout render every configured path once, in order, with the current title and reason', async () => {
+test('all published modules in their shared layout render every configured path once, in order, with the current title and reason', async () => {
   for (const article of published) {
     const { default: Article } = await import('../app/articles/content/' + article.slug + '.tsx');
     // articles.slug owns this wrapper; a content-only export omits navigation.
