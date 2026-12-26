@@ -6,7 +6,7 @@ const CONNECTIONS_URL = "https://chat.mlai.au/connections/mcp";
 const CLAUDE_DIRECTORY_URL = "https://claude.ai/plugins/id/plugin_01V3Yq6wyS4vXA1DCFauHV4J";
 const OPENAI_DIRECTORY_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6b1e6c3723a48191b8ac8ae13d330acd";
 const PULSE_URL = "https://chat.mlai.au/my-startup/updates";
-const LAST_UPDATED = "25 December 2026";
+const LAST_UPDATED = "26 December 2026";
 
 const agents = [
   { id: "claude-duet", name: "Claude Duet", description: "Ask Duet to check your private MLAI inbox, or set a schedule in Claude." },
@@ -92,7 +92,7 @@ const draftPermissions = [
 const otherPermissions = [
   { name: "Article setup and progress", lets: "Check article settings, work in progress and costs where the assistant supports them." },
   { name: "Generate articles", lets: "Research topics and start an article. This spends Roo Points, and your assistant must show you the quote first." },
-  { name: "Publish articles", lets: "Publish an article revision you have already approved in MLAI. It cannot approve a draft for you." },
+  { name: "Check article publishing", lets: "See where an article stands on your website and get the link where you publish it. Your assistant can’t publish for you." },
   { name: "Read community", lets: "Read and search the MLAI Chat channels you pick during sign-in." },
   { name: "Post in community", lets: "Post or reply in the channels you picked, only when you ask. Posts are labelled as coming from your connected assistant." },
 ];
@@ -231,7 +231,7 @@ export default function McpSetup() {
             <Heading>Other assistants</Heading>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
               Claude, Grok and Cursor may offer additional permissions. Check what’s available when you sign in.
-              Publishing requires a website connected through GitHub in MLAI. Community access requires membership
+              You publish an article yourself, with one press in MLAI Chat. Community access requires membership
               of each selected channel.
             </p>
             <ul className="mt-6 grid max-w-4xl list-disc gap-3 pl-6 text-lg leading-8">

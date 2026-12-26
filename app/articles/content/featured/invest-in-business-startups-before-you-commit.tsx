@@ -107,16 +107,11 @@ export const articleMeta = {
 
 
 
-function ContentFactoryInspectorBridge() {
-  return null
-}
-
 export default function ArticleContent() {
   const authorDetails = { name: AUTHOR, role: AUTHOR_ROLE, bio: AUTHOR_BIO, avatarUrl: AUTHOR_AVATAR }
 
   return (
     <>
-      <ContentFactoryInspectorBridge />
       <ArticleHeroHeader
         breadcrumbs={[
           { label: 'Home', href: '/', icon: Home },

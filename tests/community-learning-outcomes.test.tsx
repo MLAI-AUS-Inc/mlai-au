@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import * as Clubs from '../app/articles/content/featured/why-founders-clubs-work-for-early-stage-growth';
@@ -58,7 +57,4 @@ test('feedback guide delivers a bounded experiment and removes unrelated search 
  for (const text of ['top 10 startups', '$100K', '$91 million', 'Fourth, write down', 'Download the PDF', 'Dr Sam Donegan']) {
   expect(html).not.toContain(text);
  }
- const source = readFileSync('app/articles/content/featured/' + Feedback.SLUG + '.tsx', 'utf8');
- expect(source).toContain("if (!new URLSearchParams(window.location.search).has('cfInspector'))");
- expect(source).toContain("window.__cfArticleInspectorInstalled=true;try{window.parent.postMessage({source:'content-factory-inspector',protocolVersion:3,type:'ready',mode:'comment'},'*')}catch(e){}");
 });

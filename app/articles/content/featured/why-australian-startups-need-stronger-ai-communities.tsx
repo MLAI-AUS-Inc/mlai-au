@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Home } from 'lucide-react'
 import { Link } from 'react-router'
 import { ArticleHeroHeader } from '~/components/articles/ArticleHeroHeader'
@@ -29,34 +28,8 @@ export const faqItems = [
  { id: 4, question: 'What is a useful outcome if nobody agrees with my idea?', answer: 'A specific objection, alternative explanation or missing fact can help you decide what to investigate. Record it without implying that one conversation proves the idea wrong. No response is not evidence of demand or rejection.' },
 ]
 
-const CONTENT_FACTORY_INSPECTOR_SCRIPT = `window.__cfArticleInspectorInstalled=true;try{window.parent.postMessage({source:'content-factory-inspector',protocolVersion:3,type:'ready',mode:'comment'},'*')}catch(e){}`;
-
-function ContentFactoryInspectorBridge() {
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
-
-    if (!new URLSearchParams(window.location.search).has('cfInspector')) {
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.dataset.contentFactoryInspector = 'true';
-    script.textContent = CONTENT_FACTORY_INSPECTOR_SCRIPT;
-    document.body.appendChild(script);
-
-    return (): void => {
-      script.remove();
-    };
-  }, []);
-
-  return null;
-}
-
 export default function ArticleContent() {
  return <div className="bg-white">
-  <ContentFactoryInspectorBridge />
   <ArticleHeroHeader breadcrumbs={[{ label: 'Home', href: '/', icon: Home }, { label: 'Articles', href: '/articles' }, { label: TITLE, current: true }]}
    title={TITLE} titleHighlight="a testable next step" headerBgColor="cyan"
    heroImage={HERO_IMAGE} heroImageAlt={HERO_ALT}

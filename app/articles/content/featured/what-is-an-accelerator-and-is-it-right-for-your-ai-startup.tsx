@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Home } from "lucide-react";
 import { Link } from "react-router";
 import { ArticleHeroHeader } from "~/components/articles/ArticleHeroHeader";
@@ -40,27 +39,8 @@ export const ACCELERATOR_DECISION_SHEET = [
   "Decision: apply, clarify, defer or decline / reason / review trigger:",
 ].join("\n");
 
-const CONTENT_FACTORY_INSPECTOR_SCRIPT = "(function(){var p=new URLSearchParams(window.location.search);if(!p.has('cfInspector')||window.__cfArticleInspectorInstalled)return;window.__cfArticleInspectorInstalled=true;var post=function(payload){try{window.parent.postMessage(Object.assign({source:'content-factory-inspector',protocolVersion:3},payload),'*')}catch(e){}};var components=function(){return Array.prototype.slice.call(document.querySelectorAll('[data-cf-component-id]'))};var data=function(el,type,event){var r=el.getBoundingClientRect();var id=el.getAttribute('data-cf-component-id')||'';var payload={type:type,componentId:id,componentType:el.getAttribute('data-cf-component-type')||'',sourceSectionId:el.getAttribute('data-cf-source-section-id')||'',label:el.getAttribute('data-cf-component-label')||id,selector:'[data-cf-component-id=\\\"'+id+'\\\"]',rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},textExcerpt:String(el.textContent||'').replace(/\\s+/g,' ').trim().slice(0,500),pageUrl:window.location.href};if(event)payload.anchor={x:Math.max(0,Math.min(1,(event.clientX-r.left)/(r.width||1))),y:Math.max(0,Math.min(1,(event.clientY-r.top)/(r.height||1))),createdFrom:'live_preview_click'};return payload};var measure=function(){post({type:'measure',components:components().map(function(el){return data(el,'component')})})};document.addEventListener('click',function(event){var target=event.target&&event.target.closest?event.target.closest('[data-cf-component-id]'):null;if(!target)return;event.preventDefault();event.stopPropagation();post(data(target,'comment:create',event));measure()},true);window.addEventListener('resize',measure);window.addEventListener('message',function(event){var message=event.data;if(!message||message.source!=='founder-tools-inspector')return;if(message.type==='measureComponents')measure();if(message.type==='scrollToComponent'){var target=document.querySelector('[data-cf-component-id=\\\"'+(message.componentId||'')+'\\\"]');if(target)target.scrollIntoView({block:'center',inline:'nearest'})}});post({type:'ready',mode:'comment'});setTimeout(measure,0)})();"
-
-function ContentFactoryInspectorBridge() {
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (!new URLSearchParams(window.location.search).has('cfInspector')) return
-    const script = document.createElement('script')
-    script.dataset.contentFactoryInspector = 'true'
-    script.textContent = CONTENT_FACTORY_INSPECTOR_SCRIPT
-    document.body.appendChild(script)
-    return () => {
-      script.remove()
-    }
-  }, [])
-  return null
-}
-
-
 export default function ArticleContent() {
   return <div>
-    <ContentFactoryInspectorBridge />
     <ArticleHeroHeader breadcrumbs={[{ label: "Home", href: "/", icon: Home }, { label: "Articles", href: "/articles" }, { label: articleMeta.title, current: true }]} title={articleMeta.title} titleHighlight="A decision worksheet" headerBgColor="cyan" summary={summaryHighlights} heroImage={articleMeta.image} heroImageAlt={articleMeta.imageAlt} />
     <div className="mx-auto max-w-4xl px-4 py-8 prose prose-lg prose-indigo">
       <p><strong>An accelerator is a way of obtaining structured startup support—not proof that your startup needs it.</strong> Before preparing an application, name the constraint you need help with and compare the programme with addressing that constraint directly. This guide helps you decide whether to pursue a programme; the separate <Link to="/articles/featured/startup-accelerator-australia">Australian accelerator finder</Link> helps you investigate named options and their dated source records.</p>
