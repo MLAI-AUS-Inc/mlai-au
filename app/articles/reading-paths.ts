@@ -8,7 +8,6 @@ const issue = (number: number) => `/articles/community/weekly-deep-dive-into-ai-
 const read = (href: string, reason: string): ArticleReadingPath => ({ href, reason });
 
 export const ARTICLE_READING_PATHS: Record<string, readonly ArticleReadingPath[]> = {
-  "/articles/featured/how-to-use-ai-assist-without-giving-up-your-judgment": [],
   // Recovered published guides retain their original optional learning offer.
   [f('build-an-ai-personal-assistant-for-one-small-business-task')]: [
     read(f('how-small-business-owners-can-get-started-with-ai-2026'), 'After testing the draft-only assistant, compare full pilot costs and corrections before deciding whether to continue.'),
