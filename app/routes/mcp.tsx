@@ -3,10 +3,11 @@ import SectionDivider from "~/components/SectionDivider";
 
 const SERVER_URL = "https://api.mlai.au/mcp/mlai";
 const CONNECTIONS_URL = "https://chat.mlai.au/connections/mcp";
+const SOCIALS_URL = "https://chat.mlai.au/admin/socials";
 const CLAUDE_DIRECTORY_URL = "https://claude.ai/plugins/id/plugin_01V3Yq6wyS4vXA1DCFauHV4J";
 const OPENAI_DIRECTORY_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6b1e6c3723a48191b8ac8ae13d330acd";
 const PULSE_URL = "https://chat.mlai.au/my-startup/updates";
-const LAST_UPDATED = "26 December 2026";
+const LAST_UPDATED = "29 December 2026";
 
 const agents = [
   { id: "claude-duet", name: "Claude Duet", description: "Ask Duet to check your private MLAI inbox, or set a schedule in Claude." },
@@ -20,7 +21,7 @@ export const meta: MetaFunction = () => [
   {
     name: "description",
     content:
-      "Set up Claude Duet, ChatGPT Dot, Grok Bot or Meta Muse in MLAI Chat. Find setup instructions and manage existing app permissions.",
+      "Set up personal agents and the MLAI MCP connector. Choose permissions for private drafts and learn how MLAI admins and committee members can schedule social posts.",
   },
   { tagName: "link", rel: "canonical", href: "https://mlai.au/mcp" },
 ];
@@ -40,7 +41,7 @@ const hosts: { name: string; steps: Step[] }[] = [
         title: "Or add it to Codex by hand",
         text: "In the ChatGPT desktop app, open Settings, then MCP servers. Add MLAI using Streamable HTTP and the server address above. Save, restart and select Authenticate.",
       },
-      { title: "Sign in to MLAI", text: "Choose one startup, then choose Allow monthly updates. For articles, open Choose permissions and tick only what you need." },
+      { title: "Sign in to MLAI", text: "For Pulse, select one startup and choose Allow monthly updates. For articles, open Choose permissions. For Socials, select Socials calendar and choose each account." },
       {
         title: "Draft your update",
         text: "On your Pulse page, choose ChatGPT, then Draft with ChatGPT. A chat opens with your request filled in. Check it and press Send. Your private draft opens in Pulse, and covers only the startup you selected.",
@@ -56,7 +57,7 @@ const hosts: { name: string; steps: Step[] }[] = [
         text: "MLAI is listed in Claude's connector directory. Open it and choose Connect, or in Claude open Customize, then Connectors, and search for MLAI. On a Team or Enterprise plan, an owner adds it for your organisation first.",
         link: { href: CLAUDE_DIRECTORY_URL, label: "Open MLAI in Claude" },
       },
-      { title: "Sign in to MLAI", text: "Claude opens MLAI's sign-in page. Sign in with your MLAI account, choose your startup and tick only the permissions you want Claude to have." },
+      { title: "Sign in to MLAI", text: "Sign in with your MLAI account and choose the permissions you want Claude to have. Select a startup for Pulse or articles." },
       {
         title: "Draft your update",
         text: "On your Pulse page, choose Claude, then Draft with Claude, or ask “Draft my MLAI Pulse update for this month from my connected apps.” In Claude Code, a custom connector with the server address above works the same way.",
@@ -68,7 +69,7 @@ const hosts: { name: string; steps: Step[] }[] = [
     name: "Grok",
     steps: [
       { title: "Add a custom connector", text: "Go to grok.com/connectors, choose New Connector, then Custom, and paste the server address above. On Grok Business or Enterprise, your team admin adds it first." },
-      { title: "Sign in to MLAI", text: "Grok sends you to MLAI's sign-in page. Sign in, choose your startup and tick the permissions you want Grok to have." },
+      { title: "Sign in to MLAI", text: "Sign in with your MLAI account and choose the permissions you want Grok to have. Select a startup for Pulse or articles." },
       { title: "Try it", text: "Ask Grok “Use MLAI to show this month's Pulse brief for my startup.”" },
     ],
   },
@@ -102,6 +103,7 @@ const prompts = [
   "Is there a Pulse draft for this month? Show me its status and private review link.",
   "Save a private Pulse draft from these notes. We released onboarding checklists and completed five café trials.",
   "List my MLAI article drafts and show me the latest introduction.",
+  "Check the Socials calendar for our MLAI Instagram account next week. Suggest two free times in Melbourne and wait for my approval.",
 ];
 
 function Heading({ children }: { children: string }) {
@@ -153,10 +155,11 @@ export default function McpSetup() {
           </header>
 
           <details className="mt-8" id="connector">
-            <summary className="cursor-pointer text-xl font-bold">App permissions and MCP connector setup</summary>
+            <summary className="cursor-pointer text-xl font-bold">MCP connector setup, draft permissions and Socials calendar</summary>
             <p className="mt-4 max-w-3xl text-lg leading-8">
               Use these instructions for apps that access MLAI from another service. For private Pulse
               and article drafts, choose one startup per connection and review saved drafts in MLAI Chat.
+              For the <a className="underline" href="#socials">Socials calendar</a>, you can connect without a startup.
             </p>
             <div className="mt-8 rounded-[1.5rem] bg-[var(--brutalist-black)] p-5 text-white sm:p-6">
               <p className="text-xs font-black uppercase tracking-[0.24em] text-[var(--brutalist-mint)]">Server address</p>
@@ -195,12 +198,13 @@ export default function McpSetup() {
               ))}
             </div>
 
-            <Heading>ChatGPT and Codex permissions</Heading>
+            <Heading>ChatGPT and Codex draft permissions</Heading>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
-              These connections are for private drafts. You can grant read access alone. Saving a Pulse draft
+              These four permissions cover up to eight private draft tools. You can grant read access alone. Saving a Pulse draft
               requires Pulse read access, and editing an article requires article read access.
-              The connector cannot publish, generate new articles, spend points, change verified financial figures,
-              access community channels or set up a Dot.
+              ChatGPT and Codex cannot publish articles or Pulse updates, generate new articles, spend points,
+              change verified financial figures, access community channels or set up a Dot.{" "}
+              <strong>Allow monthly updates</strong> grants Pulse access only.
             </p>
             <div className="mt-6 overflow-x-auto">
               <table className="w-full border-collapse text-left text-base leading-7">
@@ -220,6 +224,43 @@ export default function McpSetup() {
                 </tbody>
               </table>
             </div>
+
+            <section id="socials" className="max-w-4xl scroll-mt-24">
+              <Heading>Socials calendar</Heading>
+              <p className="mt-4 text-lg leading-8">
+                Where your assistant offers Socials, the same rules apply. You need a verified MLAI Chat
+                installation and a current MLAI admin or committee role linked to your account.
+                You can use shared MLAI accounts and your own personal accounts. Even another admin
+                cannot see your personal calendar, schedule to your accounts or reuse your media.
+              </p>
+              <ol className="mt-6 grid list-decimal gap-3 pl-6 text-lg leading-8">
+                <li>
+                  <strong>Choose your accounts.</strong> Connect or reconnect MLAI. Select <strong>Socials calendar</strong> and
+                  tick each account you want your assistant to use. Existing connections keep their original permissions.
+                  Leave startup permissions off for calendar access alone.
+                </li>
+                <li>
+                  <strong>Check the calendar.</strong> Ask your assistant to check for duplicates using{" "}
+                  <code className="break-all">get_social_calendar</code>. Dates use Melbourne time.
+                  If an account fails to load, check it before assuming a slot is free.
+                </li>
+                <li>
+                  <strong>Review each post.</strong> Confirm the exact account, caption, media, date, time
+                  and platform settings before your assistant uses <code className="break-all">schedule_social_post</code>.
+                  This schedules one post per account for automatic publication. MLAI Chat won’t ask again.
+                </li>
+                <li>
+                  <strong>Check delivery.</strong> A booking confirms the schedule. Check the published post
+                  after it’s due. To move or cancel a booking, open the{" "}
+                  <a className="underline" href={SOCIALS_URL}>Socials calendar in MLAI Chat</a>.
+                  Disconnecting your assistant does not cancel scheduled posts.
+                </li>
+              </ol>
+              <p className="mt-4 text-lg leading-8">
+                If your app supports custom remote MCP servers, you can also open the calendar and choose{" "}
+                <strong>Connect your AI to this calendar</strong> to set up a separate Socials connection.
+              </p>
+            </section>
 
             <Heading>Things to ask</Heading>
             <ul className="mt-6 grid max-w-4xl list-disc gap-3 pl-6 text-lg leading-8">
@@ -258,8 +299,9 @@ export default function McpSetup() {
 
             <Heading>Privacy and support</Heading>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--brutalist-black)]/78">
-              MLAI records your account, selected startup, permissions and connection details. It receives content
-              your assistant submits, such as draft text and source links. Your assistant’s provider processes the
+              MLAI records your account, permissions, connection details and any startup or social accounts you select.
+              It receives content your assistant submits, such as draft text and source links. For Socials, MLAI sends
+              approved posts and media to the scheduler and selected platforms. Your assistant’s provider processes the
               information MLAI returns. This connection uses MLAI sign-in and does not require your assistant’s
               password or session credentials. Read the{" "}
               <a className="underline" href="/privacy#mlai-connector">connector privacy policy</a> and <a className="underline" href="/terms">terms</a>.

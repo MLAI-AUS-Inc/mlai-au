@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { MetaFunction } from "react-router";
 import SectionDivider from "~/components/SectionDivider";
 
-const LAST_UPDATED = "15 December 2026";
+const LAST_UPDATED = "29 December 2026";
 
 type LegalBlock =
   | { type: "p"; text: string }
@@ -263,12 +263,20 @@ const sections: LegalSection[] = [
       },
       {
         "type": "p",
-        "text": "For ChatGPT and Codex, you select one startup per connection. Depending on the permissions you approve, your assistant can check your Pulse connections, read your monthly brief and draft status, and save private Pulse updates. The owning founder can also allow the assistant to read and edit existing article drafts. This connection cannot publish, start new articles, change verified figures, spend points, access community channels or connect a Dot."
+        "text": "For private drafts in ChatGPT and Codex, you select one startup per connection. Depending on the permissions you approve, your assistant can check your Pulse connections, read your monthly brief and draft status, and save private Pulse updates. The owning founder can also allow the assistant to read and edit existing article drafts. ChatGPT and Codex cannot publish articles or Pulse updates, start new articles, change verified figures, spend points, access community channels or connect a Dot."
+      },
+      {
+        "type": "p",
+        "text": "Socials calendar access is optional and works without a startup. We check that you have a current MLAI admin or committee role linked to your account and a verified MLAI Chat installation. You choose which shared MLAI accounts and which of your own personal accounts your assistant can use. Other admins and committee members cannot use the connector to access your personal accounts."
+      },
+      {
+        "type": "p",
+        "text": "For selected accounts, your assistant’s provider can receive account names, captions, media references, scheduled times and post status. When you confirm a post, MLAI sends the destination, content, media, timing and platform settings to our scheduling provider, Zernio, for automatic publication on the selected social platform. Disconnecting your assistant stops new requests. To change or cancel an existing booking, use the Socials calendar at https://chat.mlai.au/admin/socials."
       },
       {
         "type": "list",
         "items": [
-          "MLAI uses your account identifier, selected startup, approved permissions, OAuth tokens and grant records to authenticate requests and enforce your choices. To carry out your requests we process the content your assistant sends, including draft text, article edits, source links and coverage notes. Verified financial figures come from your direct MLAI connections such as Xero and Stripe.",
+          "MLAI uses your account identifier, any startup or social accounts you select, approved permissions, OAuth tokens and grant records to authenticate requests and enforce your choices. To carry out your requests we process the content your assistant sends, including draft text, article edits, source links and coverage notes. Verified financial figures come from your direct MLAI connections such as Xero and Stripe.",
           "Your assistant’s provider, such as OpenAI or Anthropic, processes the information MLAI returns under that provider’s own terms and privacy policy. This can include your startup name, setup status, monthly brief, article text, revision details and private review links. We do not sell connector data or use it for advertising.",
           "Other assistants, including Claude, Grok and Cursor, may offer additional permissions. Where enabled, we process article work you confirm and the channels and messages you select for reading or posting. Members of those channels can see messages you ask your assistant to post.",
           "Manage startup connections at https://chat.mlai.au/my-startup/connections. Select your startup, open Manage app permissions and choose Disconnect AI for the relevant connection. For connections without a startup, open Manage app permissions at https://chat.mlai.au/connections/mcp. Revocation stops access immediately. If you lose access to a startup or leave a channel, the connector loses access to it too. Unused startup connections expire after 180 days by default. Saved drafts stay with your account under this policy after disconnection. For deletion requests or questions, contact hi@mlai.au."
